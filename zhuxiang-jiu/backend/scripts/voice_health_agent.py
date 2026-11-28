@@ -13,7 +13,7 @@
               + voice-health.log(人读流水); 出问题先看这里, 不再盲猜
   ④ 防复发 —— 健康基准固化: 任何部署后首轮即校验, 回归当场暴露
 
-设计红线: 纯标准库 + 机内自包含(密钥从 nssm 服务注册表读, 不出机器);
+设计红线: 纯标准库 + 机内自包含(密钥从 C:/backend/.env 读, 兼容旧 nssm 注册表形态, 不出机器);
 处置动作全部有界且有日志; 探针失败只计数不惊动用户(面板仍有兜底)。
 """
 import asyncio
@@ -75,7 +75,18 @@ def save_state(st: dict) -> None:
 
 
 def jwt_secret_from_service() -> str:
-    """从 nssm 服务注册表提取 JWT_SECRET(不出机器, 不落盘)"""
+    """取 JWT_SECRET: 进程环境 -> C:\\backend\\.env -> nssm 注册表(旧部署兼容)"""
+    sec = os.environ.get("JWT_SECRET", "").strip()
+    if sec:
+        return sec
+    try:
+        for line in (ROOT / ".env").read_text(
+                encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if line.startswith("JWT_SECRET="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    except Exception:
+        pass
     try:
         out = subprocess.run(
             ["reg", "query",

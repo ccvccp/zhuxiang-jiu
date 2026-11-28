@@ -22,6 +22,13 @@ import logging
 import os
 import time
 
+try:  # 生产密钥统一放本目录 .env(不落服务注册表/不入发布镜像)
+    from dotenv import load_dotenv
+
+    load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+except ImportError:  # 未装 python-dotenv 的精简环境保持原行为
+    pass
+
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
