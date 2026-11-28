@@ -24,7 +24,7 @@
 #   闸门     : backend/test_scriptstyle_gate.py 校验清单一致性与 banner 存在性
 # ---------------------------------------------------------------------------
 
-import test_support  # noqa: F401 (直跑自举: 内存模式; 首行约定)
+import test_support
 
 import asyncio
 import os

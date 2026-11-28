@@ -1,0 +1,58 @@
+{
+  "name": "product-catalog",
+  "version": "0.1.0",
+  "description": "商品建档、价格查询、促销试算与酒类知识检索",
+  "visibility": "internal",
+  "extensions": {
+    "com.doubao": {
+      "display": {
+        "zh": {
+          "name": "商品与素材",
+          "description": "商品建档、价格查询、促销试算与酒类知识检索"
+        }
+      },
+      "icon": "./com.doubao/assets/plugin-icon.png",
+      "mcp_servers": [
+        "catalog"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "product.new",
+      "status": "implemented"
+    },
+    {
+      "name": "product.price",
+      "status": "implemented"
+    },
+    {
+      "name": "promo.query",
+      "status": "implemented"
+    },
+    {
+      "name": "wine.recommend",
+      "status": "implemented"
+    },
+    {
+      "name": "wine.craft",
+      "status": "implemented"
+    },
+    {
+      "name": "wine.verify",
+      "status": "implemented"
+    },
+    {
+      "name": "wine.reviews",
+      "status": "implemented"
+    },
+    {
+      "name": "ingest_material",
+      "status": "planned"
+    },
+    {
+      "name": "batch_edit",
+      "status": "planned"
+    }
+  ]
+}

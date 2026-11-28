@@ -36,6 +36,7 @@ client = TestClient(app)
 # 已知产品ID(用于详情/评价测试)
 PID_CLASSIC_42 = "ZX42-2026L07"     # 经典系列 42° 500ml  ¥268 stock=500
 PID_CLASSIC_45 = "ZX45-2026L05"     # 经典系列 45° 500ml  ¥368 stock=300
+PID_CLASSIC_52 = "ZX52-2026L08"     # 经典系列 52° 500ml  ¥468 2026-10-19 上架
 PID_TREASURE = "ZX53-2026Z01"       # 珍藏系列 53° 500ml  ¥698 stock=200
 PID_PORTABLE = "ZX42-2026B01"       # 便携系列 42° 100ml  ¥88  stock=800
 PID_PORTABLE_52 = "ZX52-2026B01"    # 便携系列 52° 100ml  ¥98  stock=500
@@ -45,7 +46,7 @@ PID_BAMBOO_X3 = "ZX52-2026X03"     # 竹香系列 52° 500ml×2 ¥1888 stock=60
 
 @pytest.fixture(autouse=True)
 def _reset_product_store():
-    """每个测试前重置 store 到初始状态(12 款产品 + 2 条种子评价)"""
+    """每个测试前重置 store 到初始状态(13 款产品 + 2 条种子评价)"""
     reset_store()
     yield
 
@@ -110,23 +111,23 @@ class TestProductList:
     """产品列表(15): 筛选+排序+分页+错误"""
 
     def test_list_default(self):
-        """默认参数: 返回全部 12 款(分页 1/12)"""
+        """默认参数: 全 13 款, 默认 pageSize=12 → 分 2 页, 首页返回 12 条"""
         resp = client.get("/api/product/list")
         assert resp.status_code == 200
         data = resp.json()
         assert data["success"] is True
-        assert data["total"] == 12
+        assert data["total"] == 13
         assert data["page"] == 1
         assert data["pageSize"] == 12
-        assert data["totalPages"] == 1
+        assert data["totalPages"] == 2  # ceil(13/12)
         assert data["count"] == 12
         assert data["sort"] == "comprehensive"
 
     def test_list_filter_series(self):
-        """按系列筛选: 经典系列 → 2 款"""
+        """按系列筛选: 经典系列 → 3 款(42°/45°/52°)"""
         resp = client.get("/api/product/list?series=经典系列")
         data = resp.json()
-        assert data["total"] == 2
+        assert data["total"] == 3
         for p in data["products"]:
             assert p["series"] == "经典系列"
 
@@ -134,7 +135,7 @@ class TestProductList:
         """category 字段是 series 的别名"""
         resp = client.get("/api/product/list?category=经典系列")
         data = resp.json()
-        assert data["total"] == 2
+        assert data["total"] == 3
 
     def test_list_filter_alcohol(self):
         """按度数筛选: 53° → 3 款(Z/Z01/N10/N20 中 Z01/N10/N20)"""
@@ -222,10 +223,10 @@ class TestProductList:
         assert prices == sorted(prices, reverse=True)
 
     def test_list_sort_new(self):
-        """排序 new: 上架时间降序, 顶部应是最新的便携 52°(2026-09-26)"""
+        """排序 new: 上架时间降序, 顶部应是最新的经典 52°(2026-10-19)"""
         resp = client.get("/api/product/list?sort=new")
         data = resp.json()
-        assert data["products"][0]["product_id"] == PID_PORTABLE_52
+        assert data["products"][0]["product_id"] == PID_CLASSIC_52
 
     def test_list_sort_rating(self):
         """排序 rating: 评分降序"""
@@ -239,21 +240,21 @@ class TestProductList:
         data = resp.json()
         assert data["page"] == 1
         assert data["pageSize"] == 5
-        assert data["total"] == 12
-        assert data["totalPages"] == 3  # ceil(12/5)
+        assert data["total"] == 13
+        assert data["totalPages"] == 3  # ceil(13/5)
         assert data["count"] == 5
 
     def test_list_pagination_last_page(self):
-        """分页: 末页 page=3 (page_size=5) 应返回 2 条"""
+        """分页: 末页 page=3 (page_size=5) 覆盖第 11-13 项 → 3 条"""
         resp = client.get("/api/product/list?page=3&page_size=5")
         data = resp.json()
-        assert data["count"] == 2
+        assert data["count"] == 3
 
     def test_list_pagination_empty_page(self):
         """分页: 超出范围页 → 空列表但 total 正确"""
         resp = client.get("/api/product/list?page=99&page_size=10")
         data = resp.json()
-        assert data["total"] == 12
+        assert data["total"] == 13
         assert data["count"] == 0
         assert data["products"] == []
 
@@ -328,11 +329,11 @@ class TestProductSearch:
     """搜索(7)"""
 
     def test_search_by_name(self):
-        """按名称搜索: 竹奕·竹香经典 → 经典系列 2 款"""
+        """按名称搜索: 竹奕·竹香经典 → 经典系列 3 款"""
         resp = client.get("/api/product/search?keyword=竹香经典")
         data = resp.json()
         assert data["success"] is True
-        assert data["total"] == 2
+        assert data["total"] == 3
 
     def test_search_by_series(self):
         """按系列搜索: 珍藏 → 1 款"""
@@ -348,10 +349,10 @@ class TestProductSearch:
         assert data["total"] == 3
 
     def test_search_by_brand(self):
-        """按品牌搜索: 竹奕 → 全部 12 款"""
+        """按品牌搜索: 竹奕 → 全部 13 款"""
         resp = client.get("/api/product/search?keyword=竹奕")
         data = resp.json()
-        assert data["total"] == 12
+        assert data["total"] == 13
 
     def test_search_no_match(self):
         """无命中关键词"""
@@ -370,7 +371,7 @@ class TestProductSearch:
         """搜索分页: keyword=竹奕 page_size=5 → totalPages=3"""
         resp = client.get("/api/product/search?keyword=竹奕&page_size=5")
         data = resp.json()
-        assert data["total"] == 12
+        assert data["total"] == 13
         assert data["count"] == 5
         assert data["totalPages"] == 3
         assert data["page"] == 1
@@ -442,12 +443,12 @@ class TestProductFeatured:
     def test_featured_all_featured_products(self):
         """获取所有主推产品(limit 足够大)
 
-        featured=True 的产品有: ZX42-2026L07, ZX53-2026Z01, ZX53-2026N20,
-        ZX52-2026L02, ZX52-2026X03 共 5 款
+        featured=True 的产品有: ZX42-2026L07, ZX52-2026L08, ZX53-2026Z01,
+        ZX53-2026N20, ZX52-2026L02, ZX52-2026X03 共 6 款
         """
         resp = client.get("/api/product/featured?limit=20")
         data = resp.json()
-        assert data["count"] == 5
+        assert data["count"] == 6
 
     def test_featured_sorted_by_hot_rank(self):
         """按 hot_rank 升序: 第一条应是 ZX42-2026L07(hot_rank=1)"""
@@ -843,12 +844,23 @@ class TestProductIntegration:
         assert detail_resp.json()["product"]["product_id"] == pid
 
     def test_hot_and_featured_distinct(self):
-        """热销与主推返回不同视角的产品集合"""
-        hot = client.get("/api/product/hot?limit=11").json()["products"]
+        """热销与主推返回不同视角的产品集合
+
+        /hot 按 sales_monthly 降序, /featured 按 hot_rank 升序 —— 两个排序键。
+        limit=12 = 13 款里只截掉销量垫底那款(ZX52-2026B01 便携 52°,
+        sales_monthly=0 且 featured=False)。原写 limit=11 是 12 款时代的
+        "总数-1", 2026-10-19 新增 ZX52-2026L08 后须同步 +1, 否则 top11 会连带
+        截掉一款主推品(L08 自身 sales_monthly=0 并列垫底) → issubset 破裂。
+        注意 L08 与 B01-52 销量并列 0, 谁被截掉取决于 list_all() 的定义序
+        (稳定排序, L08 定义在前故列第 12 位入选)。若后续给 L08 补真实销量,
+        本断言反而更稳健 —— 唯一垫底者收敛为 B01-52。
+        """
+        hot = client.get("/api/product/hot?limit=12").json()["products"]
         featured = client.get("/api/product/featured?limit=20").json()["products"]
         hot_ids = {p["product_id"] for p in hot}
         featured_ids = {p["product_id"] for p in featured}
-        # 主推 5 款均为热销 top11 的子集
-        assert featured_ids.issubset(hot_ids)
-        # 至少有 1 款非主推的热销产品
+        # 主推 6 款均落在热销 top12 内(失败时打印掉榜的是哪几款)
+        assert featured_ids.issubset(hot_ids), \
+            f"掉出热销 top12 的主推品: {sorted(featured_ids - hot_ids)}"
+        # 至少 6 款非主推品挤进热销榜(两个视角确有差异)
         assert len(hot_ids - featured_ids) >= 6

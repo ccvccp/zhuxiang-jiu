@@ -30,8 +30,8 @@ os.environ["XIAOZHU_JOYVOICE_MODE"] = "on"
 os.environ.pop("XIAOZHU_PERSONA_MODE", None)
 os.environ.pop("XIAOZHU_JOYVOICE_VOICE_MODE", None)
 
-from services import joyvoice_service as jv  # noqa: E402
-from services.xiaozhu_service import (  # noqa: E402
+from services import joyvoice_service as jv
+from services.xiaozhu_service import (
     XiaozhuService, _persona_line,
 )
 

@@ -29,7 +29,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dh_batch import (  # noqa: E402
+from dh_batch import (
     http, prod_token, prod_llm_key, ssh_connect, push, pull, run,
     REMOTE_ROOT, REMOTE_SVC, DH_SADTALKER_DIR, DH_IMAGES,
     dh_image_for, OUTFIT, wallet_balance,
@@ -46,6 +46,7 @@ def load_series(sid: str) -> dict:
     # 生产拉取(容器 /app/series84 经卷宿主 /opt/zhuxiang/series84)
     r = subprocess.run(
         ["ssh", "-o", "ConnectTimeout=15",
+         # DEPRECATED(2026-10-27): 跨境新加坡服务器已废弃, 迁移过渡期暂留 IP; 国内迁移完成确认无依赖后整行移除
          "root@47.236.61.117", "cat",
          f"/opt/zhuxiang/series84/{sid}.json"],
         capture_output=True, timeout=60)

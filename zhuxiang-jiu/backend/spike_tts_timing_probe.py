@@ -8,7 +8,7 @@ conn/up/acoustic/dl/total 分段——验证文档六段拆解归因:
 import sys
 
 sys.path.insert(0, "/app")
-from services.llm_client import provider_client  # noqa: E402
+from services.llm_client import provider_client
 
 _SAMPLES = [
     "好的——",                                   # 4字恒定首块

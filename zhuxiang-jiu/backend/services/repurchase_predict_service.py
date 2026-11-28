@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """无感复购预测·蓝图近期项②(repurchase_predict_service)
 
 IMTM f(Q_user) × 消耗周期 → 建议书留痕 + 人工确认后推送:

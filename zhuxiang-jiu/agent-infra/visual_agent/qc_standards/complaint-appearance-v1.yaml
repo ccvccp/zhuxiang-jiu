@@ -1,0 +1,16 @@
+standard: complaint-appearance-v1
+version: 1
+referenceStandard: 企标-QC-2026-2
+description: 客诉外观鉴定辅助(质检P1); 图像侧只出"建议关注区域", 定性永远人工
+items:
+  - id: complaint_keywords        # OCR 缺陷词典(主判据)
+    severity: review
+    rule:
+      defect_words: [破损, 破了, 碎, 裂, 漏液, 漏了, 渗漏, 洒, 歪, 斜, 霉, 异物, 沉淀, 变质, 跑酒]
+      info_words: [订单, 单号, 退款, 换货, 补发, 客服]
+  - id: region_proposal           # 块统计异常 -> 建议关注粗框(不定性)
+    severity: review
+    rule: {grid: 8, brightness_sigma: 2.5, variance_ratio: 3.0, min_blocks: 2, max_regions: 3}
+  - id: pii_guard                 # 客诉照片常含单号/手机号 -> 先脱敏再入工单
+    severity: reject
+    rule: {pii_allowed: false}

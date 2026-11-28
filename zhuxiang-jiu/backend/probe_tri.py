@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """三链形态判定: duanjubaike 热播榜 / douyin 搜索页 / rebang.vip 百度短剧榜
 每链: robots → GET 页面 → 结构化数据线索(剧名容器/榜单条目/热度字段)"""
 import io

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """AI 榜×红果漫剧池关联数据取数"""
 import io
 import re

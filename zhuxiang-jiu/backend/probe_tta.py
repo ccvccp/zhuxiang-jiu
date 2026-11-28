@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """toutiaoapi SERP 壳页形态定性: 有无 SSR 数据/剧卡片价值"""
 import io
 import re

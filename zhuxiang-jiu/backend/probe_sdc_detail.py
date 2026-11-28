@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """验证 sdc AI 分类定义: 聚宝仙盆第十三季详情页的分类标签"""
 import io
 import re

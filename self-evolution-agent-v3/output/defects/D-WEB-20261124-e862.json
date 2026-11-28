@@ -1,0 +1,52 @@
+{
+  "defect_id": "D-WEB-20261124-e862",
+  "layer": "behavior",
+  "detector": "user_behavior_probe",
+  "title": "页面白屏率显著上升",
+  "evidence": [
+    {
+      "metric": "white_screen_rate",
+      "baseline": 0.02,
+      "current": 0.0796,
+      "ci95": [
+        0.0546,
+        0.0646
+      ],
+      "window": "验证窗口12h"
+    }
+  ],
+  "scope": {
+    "site_id": "main_site",
+    "config_version": "v3.0",
+    "env": "prod",
+    "pages": [
+      "首页",
+      "商品详情页",
+      "结算页"
+    ]
+  },
+  "severity": {
+    "score": 0.623,
+    "grade": "S2",
+    "impact": 1.0,
+    "prevalence": 0.3,
+    "confidence": 0.85,
+    "fixability": 0.6,
+    "risk": 0.4
+  },
+  "hypothesized_causes": [
+    "前端资源加载失败",
+    "JS执行报错",
+    "接口超时"
+  ],
+  "replay": {
+    "reproduce_cmd": "e2e/run --pages checkout",
+    "artifacts": [
+      "trace/white_screen_snapshot.tar"
+    ]
+  },
+  "status": "open",
+  "false_positive_history": 0,
+  "scene": "website",
+  "type": "white_screen_rise"
+}

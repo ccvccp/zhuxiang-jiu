@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """D+1 补充查证: djgc/sdc 10-16 新期 vs 批3 8 部收录; djgc 两期名册变动与 linked 构成"""
 import io
 import sys

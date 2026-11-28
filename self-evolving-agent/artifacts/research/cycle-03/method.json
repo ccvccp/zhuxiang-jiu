@@ -1,0 +1,12 @@
+{
+  "hypothesis_id": "H3",
+  "variant_name": "diversity_selector",
+  "description": "在候选池中优先覆盖不同激活族，再按效用补足",
+  "template": "diversity_selector.py.tpl",
+  "params": {
+    "DEFAULT_K": 2
+  },
+  "experiment": "selector_benchmark",
+  "baseline": "utility_topk",
+  "success_criterion": "最终选中方案的复合效用高于纯 Top-k"
+}

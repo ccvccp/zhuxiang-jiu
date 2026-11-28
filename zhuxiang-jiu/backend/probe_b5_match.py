@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批5 25 新剧匹配矩阵: 全源快照命中 + L1 互链状态 + 口径分野验证"""
 import io
 import sys

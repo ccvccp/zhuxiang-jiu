@@ -1,0 +1,14 @@
+schema_version: "2.0"
+app:
+  name: channel-distribution
+  display_name: 渠道分销
+entities:
+  channel_task:
+    display_name: 分销任务
+    schema:
+      task_id:
+        type: string
+        is_entity_id: true
+      title:
+        type: string
+    tool_card_binding: channel_card

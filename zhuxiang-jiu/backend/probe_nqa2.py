@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """定位 series_title / &quot; 转义数据的真实容器(非 script 区域)"""
 import io
 import re

@@ -1,0 +1,13 @@
+{
+  "hypothesis_id": "H1",
+  "variant_name": "hybrid_lstm_ridge",
+  "description": "用验证集选择权重的 LSTM 集成 + 岭回归混合预判器",
+  "template": "hybrid_predictor.py.tpl",
+  "params": {
+    "RIDGE_LAMBDA": 0.01,
+    "DEFAULT_WEIGHT": 0.5
+  },
+  "experiment": "predictor_benchmark",
+  "baseline": "LSTM ensemble",
+  "success_criterion": "留出轨迹 MAE 低于 LSTM，且配对 bootstrap 95% CI 下界 > 0"
+}

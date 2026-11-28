@@ -54,6 +54,7 @@ import os
 import re
 import sys
 import time
+from decimal import Decimal, InvalidOperation
 from urllib import robotparser
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -132,9 +133,10 @@ def _to_int(value) -> int:
         except ValueError:
             return 0
     num, unit = m.group(1), m.group(2)
+    # Decimal 精确换算: float 幂乘会截断(int(float("8.2")*1e8)==819999999, 实测)
     try:
-        base = float(num)
-    except ValueError:
+        base = Decimal(num)
+    except InvalidOperation:
         return 0
     return int(base * _CN_UNITS.get(unit, 1))
 

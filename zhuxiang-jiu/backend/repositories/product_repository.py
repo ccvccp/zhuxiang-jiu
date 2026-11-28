@@ -225,7 +225,7 @@ def _build_product(pid, name, subtitle, series, alcohol, volume, price,
     }
 
 
-# 初始产品清单(12 款), created_at 用 ISO8601 区分新品排序
+# 初始产品清单(13 款), created_at 用 ISO8601 区分新品排序
 _INITIAL_PRODUCTS = [
     _build_product(
         "ZX42-2026L07", "竹奕·竹香经典 42° 500ml", "经典入门·绵柔顺喉",
@@ -236,7 +236,15 @@ _INITIAL_PRODUCTS = [
         created_at="2026-08-01T00:00:00+00:00",
         sales_monthly=1280, sales_total=15360, rating_avg=4.8, rating_count=320,
         featured=True, hot_rank=1,
-        images={"main": f"{_PROD_IMG_BASE}/zz-classic42.jpg", "gallery": []},
+        # [进化 2026-10-19] 图集含实拍背面/瓶及盒/全套包装(素材库 master/ 处理产物)
+        images={
+            "main": f"{_PROD_IMG_BASE}/zx42-classic-front.jpg",
+            "gallery": [
+                f"{_PROD_IMG_BASE}/zx42-classic-back.jpg",
+                f"{_PROD_IMG_BASE}/zx42-classic-box.jpg",
+                f"{_PROD_IMG_BASE}/zx42-classic-fullset.jpg",
+            ],
+        },
     ),
     _build_product(
         "ZX45-2026L05", "竹奕·竹香经典 45° 500ml", "经典进阶·醇厚饱满",
@@ -248,6 +256,17 @@ _INITIAL_PRODUCTS = [
         sales_monthly=960, sales_total=11520, rating_avg=4.7, rating_count=210,
         featured=False, hot_rank=2,
         images={"main": f"{_PROD_IMG_BASE}/zz-classic45.jpg", "gallery": []},
+    ),
+    _build_product(
+        "ZX52-2026L08", "竹奕·竹香经典 52° 500ml", "经典高度·醇厚劲爽",
+        "经典系列", 52, "500ml", 468, 568,
+        tags=["主打", "热销"], scenes=["老友小聚", "商务宴请"],
+        attributes_extra={"taste": "醇厚劲爽·回味悠长"},
+        description="经典系列高度款，52°市场在售经典产品，醇厚劲爽，宴请尽兴之选。",
+        created_at="2026-10-19T00:00:00+00:00",
+        sales_monthly=0, sales_total=0, rating_avg=5.0, rating_count=0,
+        featured=True, hot_rank=2,
+        images={"main": f"{_PROD_IMG_BASE}/zx52-classic-front.jpg", "gallery": []},
     ),
     _build_product(
         "ZX53-2026Z01", "竹奕·竹香珍藏 53° 500ml", "珍藏佳酿·品鉴典藏",
@@ -461,6 +480,8 @@ class ProductRepository:
             await client.delete(key)
             await client.hset(key,
                               mapping=self._serialize_product(product))
+            # 维护产品 ID 索引(list_all 免 KEYS 全库扫描)
+            await client.sadd(_k("product", "ids"), product_id)
         else:
             self._ensure_store()
             self.store["products"][product_id] = product
@@ -921,10 +942,17 @@ class ProductRepository:
         return result
 
     async def _inject_stock(self, products: list[dict]) -> list[dict]:
-        """批量注入库存字段(stock/reserved)"""
+        """批量注入库存字段(stock/reserved)
+
+        库存一次批量取回(Redis pipeline 单次往返), 避免逐产品 HGETALL 的 N+1。
+        """
+        if not products:
+            return []
+        inv_map = await self.inventory_repo.get_many(
+            [p.get("product_id") for p in products])
         result = []
         for p in products:
-            inv = await self.inventory_repo.get(p.get("product_id"))
+            inv = inv_map.get(str(p.get("product_id")))
             new_p = dict(p)
             new_p["stock"] = inv["stock"] if inv else 0
             new_p["reserved"] = inv["reserved"] if inv else 0
@@ -1109,19 +1137,41 @@ class ProductRepository:
         return self._deserialize_product(data)
 
     async def _redis_list_all(self) -> list[dict]:
+        """全量产品: 走产品 ID 索引 Set + pipeline 批量 HGETALL
+
+        索引键 zhuxiang:product:ids(Set) 由 save_product/seed 维护。
+        不再用 KEYS(实测生产 326k key 时单次 ≈23ms 且阻塞 Redis 服务端);
+        索引缺失(历史数据)时回退 KEYS 并自愈写入索引。
+        """
         client = await get_redis_client()
+        ids = await client.smembers(_k("product", "ids"))
+        if not ids:
+            return await self._redis_list_all_legacy(client)
+        pipe = client.pipeline(transaction=False)
+        for product_id in sorted(ids):
+            pipe.hgetall(_k("product", product_id))
+        return [self._deserialize_product(data)
+                for data in await pipe.execute() if data]
+
+    async def _redis_list_all_legacy(self, client) -> list[dict]:
+        """索引缺失时的兜底扫描(仅首次), 顺带把产品 ID 补进索引"""
         keys = await client.keys(_k("product", "*"))
         result = []
+        ids = []
         for key in keys:
-            # 排除 categories / reviews:* / review:*(回复/点赞/举报/索引) 键
+            # 排除 categories / ids / reviews:* / review:*(回复/点赞/举报/索引) 键
             # (2026-10-12 修复: 原过滤漏 ":review:" 单数键——回复 List/
             #  点赞 Set/举报 String 会被 hgetall 命中 WRONGTYPE 崩溃)
-            if (key.endswith(":product:categories") or ":reviews:" in key
-                    or ":review:" in key):
+            if (key.endswith(":product:categories")
+                    or key.endswith(":product:ids")
+                    or ":reviews:" in key or ":review:" in key):
                 continue
             data = await client.hgetall(key)
             if data:
                 result.append(self._deserialize_product(data))
+                ids.append(key.rsplit(":", 1)[-1])
+        if ids:
+            await client.sadd(_k("product", "ids"), *ids)
         return result
 
     async def _redis_get_categories(self) -> dict:

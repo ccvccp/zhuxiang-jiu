@@ -1,0 +1,107 @@
+{
+  "id": "vad-202610200546-3783",
+  "scene": "qc",
+  "type": "QC_REVIEW",
+  "priority": "P1",
+  "evidence": {
+    "image_sha256": "b776194ce19c4ec55b58ff01af87ef46243fb3cdaa2f853beda0dd6dc083db19",
+    "phash": "c0838c9c0c030000",
+    "standard": "complaint-appearance-v1",
+    "standard_version": 1,
+    "reference_standard": "企标-QC-2026-2",
+    "overall": "REVIEW",
+    "counts": {
+      "PASS": 0,
+      "REVIEW": 1,
+      "REJECT": 0
+    },
+    "defects": [
+      {
+        "word": "破损",
+        "category": "包装破损",
+        "box": [
+          74.5,
+          45.5,
+          213.0,
+          35.5
+        ]
+      },
+      {
+        "word": "漏液",
+        "category": "漏液",
+        "box": [
+          288.5,
+          48.0,
+          67.0,
+          32.5
+        ]
+      }
+    ],
+    "info_words": [
+      "订单",
+      "退款"
+    ],
+    "regions": [
+      {
+        "box": [
+          562.5,
+          250.0,
+          225.0,
+          250.0
+        ],
+        "blocks": 3
+      }
+    ],
+    "pii_hits": [
+      {
+        "type": "phone",
+        "masked": "138****5678"
+      }
+    ],
+    "ocr_chars": 70,
+    "evidence_labels": [
+      "疑似包装破损(词典命中)",
+      "疑似漏液(词典命中)",
+      "建议关注区域(待人工定性)"
+    ]
+  },
+  "action": {
+    "level": "HUMAN_REVIEW_ONLY",
+    "summary": "[qc/QC_REVIEW] complaint-appearance-v1: 缺陷词 2, 关注区域 1, PII 1 -> REVIEW",
+    "suggestions": [
+      "命中缺陷词典 ['破损', '漏液'](人工定性确认后成立)",
+      "建议关注区域 1 处(块统计异常, 仅辅助定位)",
+      "检出 PII 1 处, 对外工单必须用脱敏副本: C:\\Users\\ccvcc\\AppData\\Local\\Temp\\complaint_e2e_sanitized.png",
+      "人工定性后执行: qc-confirm <决策ID> --verdict 成立/不成立 --note 原因(回写审计+知识库候选)"
+    ],
+    "ticket_fields": {
+      "现象": "包装破损、漏液",
+      "命中词": [
+        "破损",
+        "漏液"
+      ],
+      "信息词": [
+        "订单",
+        "退款"
+      ],
+      "建议关注区域": [
+        [
+          562.5,
+          250.0,
+          225.0,
+          250.0
+        ]
+      ],
+      "建议处置": "建议补发/换货(核实物流责任)；建议退款/补发(留证照片归档)",
+      "图片SHA256": "b776194ce19c4ec55b58ff01af87ef46243fb3cdaa2f853beda0dd6dc083db19",
+      "对外附件": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\complaint_e2e_sanitized.png",
+      "标注凭证图": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\complaint_e2e_evidence.png"
+    }
+  },
+  "confidence": 0.9,
+  "requires_human_review": true,
+  "created_at": "2026-10-20T05:46:54",
+  "rule_version": "visual-agent-p1",
+  "recorded_at": "2026-10-19T21:46:54+00:00",
+  "kb_candidate": true
+}

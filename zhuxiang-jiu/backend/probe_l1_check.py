@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """验证 L1 补链: 三部 DataEye 榜单剧主行 + 其跨源快照互链"""
 import io
 import sys

@@ -1,0 +1,98 @@
+{
+  "schema_version": "gate/3.0",
+  "scene": "website",
+  "gate": "G1_proxy",
+  "change_spec_id": "CS-WEB-2026-004",
+  "change_type": "cdn_optimization",
+  "status": "PASS",
+  "exit_code": 0,
+  "reasons": [],
+  "reason_details": [],
+  "metrics": {
+    "psi": {
+      "role": "guardrail",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 3,
+      "baseline_mean": 0.03,
+      "candidate_mean": 0.031,
+      "gain": -0.001,
+      "ci95": [
+        -0.001,
+        -0.001
+      ],
+      "p_value": 1.0,
+      "sigma_native": 0.03,
+      "se": 0.017321,
+      "guardrail": {
+        "mode": "abs",
+        "tolerance": 0.05,
+        "tolerance_native": 0.05,
+        "worsen_native": 0.001,
+        "floor_native": 0.05,
+        "breached": false
+      }
+    },
+    "cdn_hit_rate": {
+      "role": "delta",
+      "direction": "higher_is_better",
+      "delta_mode": "absolute",
+      "n": 3,
+      "baseline_mean": 80.0,
+      "candidate_mean": 86.0,
+      "gain": 6.0,
+      "ci95": [
+        6.0,
+        6.0
+      ],
+      "p_value": 0.0,
+      "sigma_native": 1.2,
+      "se": 0.69282,
+      "effect_floor": 5.0,
+      "threshold": 5.0,
+      "n_min": 1,
+      "passed": true,
+      "q_value": 0.0,
+      "fdr_significant": true
+    }
+  },
+  "threshold_snapshot": {
+    "calibration_mode": "noise_aware",
+    "alpha": 0.05,
+    "power": 0.8,
+    "per_metric": {
+      "psi": {
+        "n": 3,
+        "se": 0.017321,
+        "noise": {
+          "sigma": 0.03,
+          "n": 3,
+          "unit": "abs"
+        }
+      },
+      "cdn_hit_rate": {
+        "n": 3,
+        "se": 0.69282,
+        "noise": {
+          "sigma": 1.2,
+          "n": 5,
+          "unit": "pct"
+        },
+        "effect_floor": 5.0,
+        "threshold": 5.0,
+        "n_min": 1
+      }
+    }
+  },
+  "warnings": [],
+  "audit": {
+    "config_sha256": "14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b",
+    "overlay_sha256": "1b5285b8879bd9e22a56978fe527e284a6005404683f29efe8760b2b7345f265",
+    "manifest_sha256": "edcb2e6710cf96fb333223e6ee5868e2677fa2e5860b93bf49e380e8e698936c",
+    "git_commit": null,
+    "data_snapshot_id": null,
+    "eval_set_version": null,
+    "generated_at": "2026-11-24T10:19:28.398993+00:00"
+  },
+  "verdict_id": "1adf1d387fcfa345"
+}

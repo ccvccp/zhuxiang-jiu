@@ -1,0 +1,31 @@
+{
+  "change_spec_id": "CS-WEB-20261124-9bfa",
+  "hypothesis_id": "H-WEB-20261124-c84e",
+  "change_type": "frontend_performance",
+  "targets": [
+    "frontend_asset"
+  ],
+  "diff_uri": "diff/frontend_performance_H-WEB-20261124-c84e.sql",
+  "experiment_plan": {
+    "stage": "G2",
+    "pressure_test": true,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "pass_criteria": [
+    "white_screen_rate"
+  ],
+  "rollback_target": "rollback_H-WEB-20261124-c84e",
+  "diff_content": "启用路由懒加载，拆分主包体积",
+  "rollback_content": "回退到前端版本v{prev_version}"
+}

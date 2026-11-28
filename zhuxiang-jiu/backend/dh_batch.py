@@ -43,7 +43,13 @@
                          ——口播基准图 2026-10-02 换版(竹林美女解说
                          竹奕酒), 每次跑批自动从本地
                          assets/ip/zhuxiaomei_front.jpg 上传校验)
-  SV73_API               生产 API 基址(默认 https://zyjiu.com)
+  SV73_API               生产 API 基址(默认 https://zyjiu.com)——
+                         2026-10-25 §5.6 修真 bug: 旧第 68 行是纯字面量
+                         赋值, 本条声明设了也不生效
+  ZX_PROD_SSH_HOST       生产机 SSH 目标(root@<IP>), prod_token /
+                         prod_llm_key 的 ssh 落点(2026-10-25 起从源码
+                         移除硬编码, 未配则 fail-hard)
+  ZX_PROD_CONTAINER      生产 backend 容器名(docker exec 目标)
 """
 
 import argparse
@@ -60,44 +66,48 @@ from pathlib import Path
 
 import paramiko
 
-# 长跑进度实时(2026-10-17): 管道下 python 块缓冲曾致 30 分钟无输出
-print = functools.partial(print, flush=True)  # noqa: A001
+# 硬编码消除(2026-10-25 §5.6 / 附录 C.8): 运维坐标单一事实源在 core.config
+from core.config import (ADH_SSH_HOST, ADH_SSH_PASSWORD, ADH_SSH_PORT,
+                         ADH_SSH_USER, SV73_API, ZX_PROD_CONTAINER,
+                         ZX_PROD_SSH_HOST)
 
-PROD_HOST = "root@47.236.61.117"
-PROD_CONTAINER = "zhuxiang-backend-1"
-API = "https://zyjiu.com"
-ADL_API = "https://api.autodl.com"
+# 长跑进度实时(2026-10-17): 管道下 python 块缓冲曾致 30 分钟无输出
+print = functools.partial(print, flush=True)
+
+# 生产坐标 + API 基址一律 env 注入(旧 65-68 行字面量已移除);
+# ADL_API 常量删除——余额查询收口到 AutoDLPool.balance() 复用
+# adh_power.API_HOST, 不再各存一份。
+PROD_HOST = ZX_PROD_SSH_HOST
+PROD_CONTAINER = ZX_PROD_CONTAINER
+API = SV73_API
+
+
+def _prod_target() -> tuple:
+    """生产 SSH 目标 + 容器名; 缺失 fail-hard 给明确指令(不静默走旧字面量)"""
+    if not (PROD_HOST and PROD_CONTAINER):
+        raise RuntimeError(
+            "ZX_PROD_SSH_HOST / ZX_PROD_CONTAINER 未配置(环境变量注入, "
+            "本脚本不读 .env; 见 .env.example 第七节)——"
+            "2026-10-25 起生产坐标已从源码移除")
+    return PROD_HOST, PROD_CONTAINER
 
 
 def wallet_balance() -> float | None:
-    """AutoDL 余额(¥)——Token 未配/查询失败返回 None(跳过检查)"""
-    import os
-    tok = os.environ.get("ADH_API_TOKEN", "").strip()
-    f = os.environ.get("ADH_TOKEN_FILE", "").strip()
-    if not tok and f and os.path.isfile(f):
-        tok = open(f, encoding="utf-8").read().strip()
-    if not tok:
-        return None
-    req = urllib.request.Request(
-        ADL_API + "/api/v1/dev/wallet/balance", data=b"{}",
-        method="POST",
-        headers={"Authorization": tok,
-                 "Content-Type": "application/json"})
-    try:
-        b = json.loads(urllib.request.urlopen(req, timeout=20).read())
-        if b.get("code") == "Success":
-            return int((b.get("data") or {}).get("assets") or 0) / 1000
-    except Exception:  # noqa: BLE001
-        return None
-    return None
+    """AutoDL 余额(¥)——Token 未配/查询失败返回 None(跳过检查)。
+
+    收口到 AutoDLPool.balance()(§5.6): 旧实现用 json body 调
+    wallet/balance, 与"全端点仅认 query 参数"实证矛盾(铁律2/3)。
+    """
+    from core.compute.autodl_pool import AutoDLPool
+    return AutoDLPool("dh").balance()
 
 # 凭证治理(2026-10-17): 明文默认已移除, ADH_* env 注入(同 adh_run;
 # Pro 实例经 --pro/snapshot 动态覆盖不受影响)
 ADH = {
-    "host": os.environ.get("ADH_HOST", "connect.westd.seetacloud.com"),
-    "port": int(os.environ.get("ADH_PORT", "31568")),
-    "user": os.environ.get("ADH_USER", "root"),
-    "password": os.environ.get("ADH_PASSWORD", "").strip(),
+    "host": ADH_SSH_HOST,
+    "port": ADH_SSH_PORT,
+    "user": ADH_SSH_USER,
+    "password": ADH_SSH_PASSWORD,
 }
 # 口播基准图: persona → (本地, 远端)——每次跑批前全部自动上传远端
 # (md5 校验); 2026-10-05 第二人设小竹帅哥入列(竹林帅哥解说竹奕酒
@@ -249,9 +259,10 @@ def prod_token() -> str:
         "asyncio.run(m())\n"
     )
     b64 = base64.b64encode(pipe.encode()).decode()
+    host, container = _prod_target()
     out = subprocess.run(
-        ["ssh", "-o", "ConnectTimeout=15", PROD_HOST,
-         "docker", "exec", PROD_CONTAINER, "python", "-c",
+        ["ssh", "-o", "ConnectTimeout=15", host,
+         "docker", "exec", container, "python", "-c",
          f'"import base64;exec(base64.b64decode(\'{b64}\'))"'],
         capture_output=True, text=True, timeout=90)
     lines = [l for l in (out.stdout or "").splitlines() if l.strip()]
@@ -261,9 +272,10 @@ def prod_token() -> str:
 
 
 def prod_llm_key() -> str:
+    host, container = _prod_target()
     out = subprocess.run(
-        ["ssh", "-o", "ConnectTimeout=15", PROD_HOST,
-         "docker", "exec", PROD_CONTAINER, "printenv", "LLM_API_KEY"],
+        ["ssh", "-o", "ConnectTimeout=15", host,
+         "docker", "exec", container, "printenv", "LLM_API_KEY"],
         capture_output=True, text=True, timeout=60)
     key = (out.stdout or "").strip()
     if not key:
@@ -412,7 +424,7 @@ def push_many(ssh, items, parallel=1, label="", reconnect=None):
             try:
                 push(ssh, local, remote)
                 return
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 if i == 2 or reconnect is None:
                     raise
                 print(f"    [断线重连] {Path(local).name}: "

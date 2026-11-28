@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """85号·持久化层连接入口(Day1)
 
 - 连接串从环境变量 DRAMA85_DB_URL 读取(落 backend/.env, 已 gitignore);
@@ -7,11 +6,14 @@
 """
 from __future__ import annotations
 
+import logging
 import os
 from contextlib import contextmanager
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_DB_URL = "mysql+pymysql://root:drama85_root_2026@127.0.0.1:3306/drama85?charset=utf8mb4"
 
@@ -32,7 +34,12 @@ def _load_env_var(key: str) -> str | None:
     return None
 
 
-DB_URL = _load_env_var("DRAMA85_DB_URL") or DEFAULT_DB_URL
+_raw_db_url = _load_env_var("DRAMA85_DB_URL")
+if not _raw_db_url:
+    # 只报"env 缺失"这一事实; 绝不打印连接串(含密码), 见本文件顶部纪律
+    logger.warning(
+        "DRAMA85_DB_URL 未配置(回落内置默认连接串; 生产必须显式注入)")
+DB_URL = _raw_db_url or DEFAULT_DB_URL
 
 # pool_pre_ping: 容器重启/断连后自动恢复; echo 永远关闭(防 SQL+凭据泄日志)
 engine = create_engine(DB_URL, pool_pre_ping=True, pool_recycle=3600, echo=False)

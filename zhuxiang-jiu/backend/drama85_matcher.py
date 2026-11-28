@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """85号·清洗与跨源合并(Day5, docs/短剧榜单采集持久化落地方案.md)
 
 输入现状: drama 主表 215 部(share 池) + 快照 69 条(xinbang 29 / dataeye 16 / kuaishou 24, drama_id 全 NULL)。
@@ -38,8 +37,72 @@ FUZZY_LO, FUZZY_HI = 0.70, 0.90     # L3 复核带(≥0.90 才可自动, 当前�
 CONTAIN_MIN, CONTAIN_DIFF = 4, 3     # containment 下限/长度差上限
 
 
+# ---------- C2 归一: 不可见字符清理 + 别名表 + 季号记法统一 ----------
+
+# 不可见字符: OCR 与各榜 SSR 页夹带的控制符/零宽/不换行空白。Python 的 \s 只覆盖
+# [\t\n\r\f\v ] 与 \x1c-\x1f, 下面这些会**穿过**归一, 让「肉眼同名」的两条剧名判
+# 不等 ⇒ L1 精确链静默漏链(台账只表现为 unlinked 偏高, 与真·不同剧无法区分)。
+_INVISIBLE = re.compile(
+    r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00a0\u1680\u2000-\u200f"
+    r"\u2028\u2029\u202f\u205f\ufeff\ufff9-\ufffb]")
+
+# 全角 ASCII(！-～) → 半角: 榜单排版与 OCR 常把数字/字母打成全角,
+# 「第２季」与「第2季」不折叠则跨榜同名判不等。
+_FULLWIDTH = {i: i - 0xFEE0 for i in range(0xFF01, 0xFF5F)}
+
+# 别名表(单一真值源): 只做「同一字符的不同记法」归一, **不做语义同义合并** ——
+# 后者会把同名不同剧误链(实证: 《二嫁有喜》(dataeye) vs 《二嫁》(池), 见 L3 复核带)。
+# 只收全角 ASCII 折叠覆盖不到的码位; 长键先替换, 防子串截断。
+ALIASES: tuple[tuple[str, str], ...] = (
+    ("・", "·"), ("•", "·"), ("‧", "·"),      # 点号三形 → 统一中点(随后被标点类清掉)
+    ("﹕", "："), ("︰", "："),                # 竖排冒号 → 全角冒号
+    ("―", "-"),                                 # 破折号 → ASCII 连字符(随后被标点类清掉)
+)
+
+# 季号记法 → 统一「第N季」/「第N部」(N 为阿拉伯数字)。
+# ★ 季数必须**保留**(C2): 《X》与《X第二季》是两部独立作品, 抹掉季号会让跨季快照互链
+#   到同一主行, 榜单出现「同一部剧同时占两个名次」。
+#   实证: 更新日志「42 季长寿 IP」——《谁说没灵根不能修仙的？之无灵证道》入池 78 集为
+#   无季数版, 而 djgc 快照早已观测其第 40/41/42 季三季同榜, L3 复核正确拦截季数差异留人工。
+# 记法必须归一: 各榜分别写 第二季 / 第2季 / S2 / 2季, 不归一则 L1 精确链漏链。
+_CN_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
+           "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+_SEASON_RE = re.compile(
+    r"第([一二两三四五六七八九十\d]{1,3})([季部])|([Ss])(\d{1,2})|(\d{1,2})季")
+
+
+def _cn2int(s: str) -> int | None:
+    """中文数字→整数(一~九十九/阿拉伯直转); 不识别返回 None —— 不猜值。"""
+    if s.isdigit():
+        return int(s)
+    if s == "十":
+        return 10
+    if "十" in s:
+        a, _, b = s.partition("十")
+        return (_CN_NUM.get(a, 1) if a else 1) * 10 + (_CN_NUM.get(b, 0) if b else 0)
+    return _CN_NUM.get(s)
+
+
+def _season_repl(m: re.Match) -> str:
+    """季号三记法 → 「第N季」/「第N部」; 中文数字转不动则原样返回。"""
+    if m.group(1):                                  # 第N季 / 第N部
+        n = _cn2int(m.group(1))
+        return f"第{n}{m.group(2)}" if n else m.group(0)
+    if m.group(3):                                  # S2 / s2 → 第2季
+        return f"第{m.group(4)}季"
+    return f"第{m.group(5)}季"                      # 2季 → 第2季
+
+
 def norm(s: str) -> str:
-    """规范化: 去空白/全半角标点/书名号引号——OCR 与各榜标点口径差异归一。"""
+    """规范化: 清不可见字符 → 折全角 → 别名表 → 季号归一 → 去标点空白。
+
+    季号只归一**记法**不抹除(见 _SEASON_RE 注释): 归一后「第二季」==「第2季」,
+    但两者都 != 无季号版本 —— 这是季数保留的硬约束, 由测试钉死。
+    """
+    s = _INVISIBLE.sub("", s).translate(_FULLWIDTH)
+    for a, b in ALIASES:
+        s = s.replace(a, b)
+    s = _SEASON_RE.sub(_season_repl, s)
     return re.sub(r"[\s\u3000：:，,．.·！!？?《》「」''\"\"'（）()【】\[\]-]+", "", s)
 
 
@@ -185,5 +248,6 @@ if __name__ == "__main__":
         raise SystemExit(2)
     st = audit()
     m = match(do_run=args.run)
-    report(st, m)
-    raise SystemExit(0 if True else 1)
+    # 退出码接 report() 的验收判定(原写法 `0 if True else 1` 是死代码, 恒 0 ⇒
+    # DAY5_ACCEPT_FAIL 也报成功)。与 media/xinbang 的 `0 if verify() else 1` 同口径。
+    raise SystemExit(0 if report(st, m) else 1)

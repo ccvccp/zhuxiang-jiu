@@ -35,8 +35,8 @@ import sys
 os.environ["LOCK_MODE"] = "asyncio"
 os.environ["STORE_MODE"] = "asyncio"
 
-from services import knowledge_crawl_scheduler as sched  # noqa: E402
-from services.knowledge_service import KnowledgeService  # noqa: E402
+from services import knowledge_crawl_scheduler as sched
+from services.knowledge_service import KnowledgeService
 
 PASS = 0
 FAIL = 0
@@ -120,7 +120,7 @@ async def main():
         "白酒酿造工艺以粮谷为原料, 经蒸煮、发酵、蒸馏而成, "
         "窖藏年份直接影响品鉴与收藏价值。")
     _FAKE_PAGES.pop(s3["id"], None)
-    await svc.repo.get_crawl_source(s3["id"])  # noqa: B018 触碰无意义省略
+    await svc.repo.get_crawl_source(s3["id"])
     src3 = await svc.repo.get_crawl_source(s3["id"])
     src3["status"] = "paused"
     await svc.repo.save_crawl_source(src3)

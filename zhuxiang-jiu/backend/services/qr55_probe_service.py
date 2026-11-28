@@ -48,7 +48,7 @@ RETRY_LIMIT = 2
 
 # route 前缀域白名单(复用 P0 注册表口径——
 # 单一事实源, 杜绝双清单漂移)
-from services.qr55_registry import (  # noqa: E402
+from services.qr55_registry import (
     ROUTE_PREFIX_WHITELIST as ROUTE_PREFIXES,
 )
 

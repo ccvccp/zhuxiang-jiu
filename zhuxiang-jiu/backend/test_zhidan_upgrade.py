@@ -35,7 +35,7 @@ os.environ["STORE_MODE"] = "asyncio"
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from repositories.store import _mock_store  # noqa: E402
+from repositories.store import _mock_store
 
 PASS = 0
 FAIL = 0

@@ -101,10 +101,6 @@ async def main():
            and extract_abv("预算800元") is None,
            "")
     print("[A2 v81 商品定位前置]")
-    from services.xiaozhu_service import XiaozhuService
-    from services.xiaozhu_wine_service import (
-        XiaozhuWineService,
-    )
     _kw1 = XiaozhuService._extract_product_kw("竹香珍藏怎么样")
     _kw2 = XiaozhuService._extract_product_kw("推荐竹香经典")
     _kw3 = XiaozhuService._extract_product_kw("小竹看看新品")

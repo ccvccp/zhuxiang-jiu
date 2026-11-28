@@ -1,0 +1,14 @@
+schema_version: "2.0"
+app:
+  name: trade-order
+  display_name: 交易订单
+entities:
+  order_view:
+    display_name: 订单视图
+    schema:
+      order_id:
+        type: string
+        is_entity_id: true
+      title:
+        type: string
+    tool_card_binding: order_card

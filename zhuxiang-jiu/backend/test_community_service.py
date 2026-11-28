@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """站内内容社区 MVP 单测(community_service + 路由冒烟)
 
 蓝图对照分析近期项③: sv73 六平台发布内容站内化 feed + 商品挂载 + UGC 评测容器。

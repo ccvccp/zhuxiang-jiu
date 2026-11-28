@@ -1,0 +1,63 @@
+{
+  "experiment": "external_replication",
+  "hypothesis_id": "H6",
+  "success": true,
+  "metrics": {
+    "dataset": "task2",
+    "fixed_mean": 0.04623747784566541,
+    "ridge_mean": 0.04710766061409961,
+    "selected_mean": 0.04896831916893477,
+    "fixed_std": 0.005101074816069282,
+    "selected_std": 0.007022181984099751,
+    "ci_low_vs_ridge": -0.00012993993042301959,
+    "ci_low_vs_selected": 0.0005604000321972469,
+    "n_seeds": 10
+  },
+  "tables": [
+    {
+      "caption": "表 6：第二任务族（4 类、28 维）的集成策略稳健性",
+      "headers": [
+        "策略",
+        "平均 MAE",
+        "标准差"
+      ],
+      "rows": [
+        [
+          "ridge",
+          "0.0471",
+          "0.0060"
+        ],
+        [
+          "lstm",
+          "0.0621",
+          "0.0091"
+        ],
+        [
+          "fixed_0.1",
+          "0.0462",
+          "0.0051"
+        ],
+        [
+          "validation_selected",
+          "0.0490",
+          "0.0070"
+        ]
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "caption": "图 2：第二任务族的平均 MAE（误差线为标准差）",
+      "path": "figures/h6_external.png"
+    }
+  ],
+  "artifacts": [
+    "artifacts\\research\\figures\\h6_external.png",
+    "artifacts\\research\\cycle-06\\external_replication.json"
+  ],
+  "seconds": 7.075578399992082,
+  "notes": [
+    "task2: 4 类、28 维、教师深度 2、48 条轨迹 × 6 步；10 次按轨迹分组划分"
+  ],
+  "error": null
+}

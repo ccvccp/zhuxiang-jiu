@@ -8,6 +8,7 @@ line-length = 120  # 宽松, 仅警告不强制修正
 # 第三方依赖 + 工具目录(顶层数组, 必须在 [lint] 表之前)
 exclude = [
     ".lint_libs",
+    ".pip_libs",
     ".deps",
     "site-packages",
     "node_modules",

@@ -66,9 +66,9 @@ def test_flush_pending_after_started(monkeypatch):
     # 分块回放: 拼接后与原序一致(块边界按 _FLUSH_CHUNK)
     assert b"".join(s._ws.frames) == b"\x01\x02\x03\x04"
     assert s._pending == []
-    # 后续 feed 直通(不再缓冲)
-    asyncio.run(s.feed(b"\x05"))
-    assert s._ws.frames[-1] == b"\x05"
+    # 后续 feed 直通(不再缓冲; XZ-B-05: 帧须 16bit 对齐)
+    asyncio.run(s.feed(b"\x05\x06"))
+    assert s._ws.frames[-1] == b"\x05\x06"
 
 
 def test_flush_chunked_pacing(monkeypatch):
@@ -87,7 +87,7 @@ def test_flush_failure_sets_failed(monkeypatch):
     """补投失败快速置败(finish 立即 fallback, 不拖 8s 超时)"""
     monkeypatch.setattr(asm, "_PACING_MAX_RATE", 1000.0)
     s = _mk()
-    asyncio.run(s.feed(b"\x01"))
+    asyncio.run(s.feed(b"\x01\x02"))   # XZ-B-05: 帧须 16bit 对齐
     s._started.set()
     s._ws.fail = True
     asyncio.run(s._flush_pending())
@@ -102,6 +102,9 @@ def test_pending_guard_and_no_ws(monkeypatch):
     asyncio.run(s.feed(b"\x01"))           # 不抛
     assert s._pending == []
     s2 = _mk()
+    # XZ-B-05 单帧上限默认 64KB: 本用例验的是 _pending 512KB 丢最旧,
+    # 故放大帧上限(env 实时读取)让 300KB 帧合规
+    monkeypatch.setenv("ASR_STREAM_MAX_FRAME_KB", "512")
     big = b"\x00" * (300 * 1024)
     asyncio.run(s2.feed(big))
     asyncio.run(s2.feed(big))              # 累计 600KB > 512KB → 丢最旧

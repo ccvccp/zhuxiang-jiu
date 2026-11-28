@@ -234,17 +234,24 @@ def lat_report_enabled() -> bool:
 
 
 def tts_cache_key(text: str, voice: str, speed: float) -> str:
-    """TTS Redis 缓存键(text|voice|speed 三维)
+    """TTS Redis 缓存键(text|voice|speed|engine|ver 五维, V12 M2)
 
     /tts 路由与 78号P1.5 服务端预合成共用本函数——键构造
     必须逐字节一致, 预合成写入的缓存前端 /tts 才能命中
     (等值重构自 routes /tts 内联键, 行为零变更)。
+    XZ-V12-M2: engine|ver 维度(voice_router.cache_dims)入键
+    ——切换引擎/模型后不再误命中旧引擎音频(路由与预合成
+    共用键函数, 自动同源; 旧键随 TTL 600s 自然淘汰不串音色)。
+    XZ-V12-M3: text 全文入哈希(不再 [:200] 截断, 与分句
+    拼接完整播报同源)。
     """
     import hashlib
-    t = str(text or "").strip()[:200]
+
+    from services.voice_router import cache_dims
+    t = str(text or "").strip()
     return ("xiaozhu:tts:mp3:" + hashlib.sha256(
         (t + "|" + str(voice or "") + "|"
-         + f"{float(speed):g}").encode("utf-8")
+         + f"{float(speed):g}" + "|" + cache_dims()).encode("utf-8")
     ).hexdigest()[:24])
 
 

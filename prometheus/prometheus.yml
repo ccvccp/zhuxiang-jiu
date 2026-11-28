@@ -60,3 +60,17 @@ scrape_configs:
           service: 'backend'
           env: 'local'
     metrics_path: '/metrics'
+
+  # ============================
+  # 自进化系统指标端点 (P1-8, 2026-11-14)
+  # scripts/metrics_exporter.py 于 ECS 本机 127.0.0.1:18100 起 /metrics
+  # 统一标签六元组在导出器侧强制(metrics_caliber.v1.yaml collection_rules)
+  # ============================
+  - job_name: 'selfevo'
+    static_configs:
+      - targets: ['127.0.0.1:18100']
+        labels:
+          service: 'selfevo'
+          env: 'local'
+    metrics_path: '/metrics'
+

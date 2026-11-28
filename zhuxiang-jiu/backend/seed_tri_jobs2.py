@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """三链 crawl_job 登记(修正版): 先清错位行, 统一 7 字段重插"""
 import io
 import sys

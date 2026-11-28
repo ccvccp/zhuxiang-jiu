@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """三轮: duanjubaike rebo.html 条目结构解剖(剧名/热度/集数容器, 100名分布)"""
 import io
 import re

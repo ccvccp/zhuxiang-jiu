@@ -1,0 +1,12 @@
+tbl,conname,def
+audit_log,audit_log_pkey,PRIMARY KEY (audit_id)
+audit_log,audit_log_verdict_id_fkey,FOREIGN KEY (verdict_id) REFERENCES gate_verdict(verdict_id)
+change_spec,change_spec_hypothesis_id_fkey,FOREIGN KEY (hypothesis_id) REFERENCES hypothesis(hypothesis_id)
+change_spec,change_spec_pkey,PRIMARY KEY (change_spec_id)
+defect_event,defect_event_pkey,PRIMARY KEY (event_id)
+gate_verdict,gate_verdict_change_spec_id_fkey,FOREIGN KEY (change_spec_id) REFERENCES change_spec(change_spec_id)
+gate_verdict,gate_verdict_pkey,PRIMARY KEY (verdict_id)
+hypothesis,hypothesis_defect_event_id_fkey,FOREIGN KEY (defect_event_id) REFERENCES defect_event(event_id)
+hypothesis,hypothesis_pkey,PRIMARY KEY (hypothesis_id)
+schema_version,schema_version_pkey,PRIMARY KEY (version)
+threshold_overlay,threshold_overlay_pkey,PRIMARY KEY (overlay_id)

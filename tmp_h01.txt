@@ -1,0 +1,12 @@
+﻿usage: zhuyi [-h] <子命令> ...
+
+竹医逻辑审查与修正 Agent（79号, P0 骨架）——业务链审查/契约对齐/修正处方
+
+positional arguments:
+  <子命令>
+    audit     L1 业务链完整性审查（断链检测, M1=qr 事故回放）
+    contract  L2 前后端契约对齐（断契/死条目/未用端点）
+    consult   L3 修正处方（案例检索+Patch 建议+Blast Radius, 只出不施）
+
+options:
+  -h, --help  show this help message and exit

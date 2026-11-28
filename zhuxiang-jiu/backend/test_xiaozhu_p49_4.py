@@ -296,13 +296,15 @@ class TestChecklist:
         )
         from services.xiaozhu_explainability_service \
             import EXPLAINABLE_ACTIONS
-        # 1 Token 时效 ≤60s
+        # 1 Token 时效: consent ≤60s; confirm ≤300s
+        # [进化 2026-10-27] v113 confirm 60→300 放宽(真机
+        # TTS 播报+读码+逐格输入超时实证), 断言同步
         from services.xiaozhu_executor import (
             CONSENT_TOKEN_TTL, CONFIRM_TOKEN_TTL,
         )
-        record("① Token 时效 ≤60s",
+        record("① Token 时效 consent≤60/confirm≤300",
                CONSENT_TOKEN_TTL <= 60
-               and CONFIRM_TOKEN_TTL <= 60,
+               and CONFIRM_TOKEN_TTL <= 300,
                f"{CONSENT_TOKEN_TTL}/"
                f"{CONFIRM_TOKEN_TTL}")
         # 2 privacy_cost 描述与注册表一致

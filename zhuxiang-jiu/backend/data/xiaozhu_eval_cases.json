@@ -1,0 +1,275 @@
+{
+  "version": "1.0",
+  "note": "小竹语音离线评测集(批次4·m02)。reference=用户真实说法, hypothesis=ASR 转写文本, expect=路由期望(严格按 xiaozhu_service._handle_text_internal 现行顺序推导)。known_issue=true 的用例承载已知缺陷, 不计入意图/槽位指标, 仅作 CER 与回归留痕。",
+  "vocab": {
+    "products": [
+      {"productId": "ZX42-2026L07", "name": "竹奕·竹香经典 42° 500ml", "salesTotal": 15360},
+      {"productId": "ZX45-2026L05", "name": "竹奕·竹香经典 45° 500ml", "salesTotal": 11520},
+      {"productId": "ZX52-2026L08", "name": "竹奕·竹香经典 52° 500ml", "salesTotal": 0},
+      {"productId": "ZX53-2026Z01", "name": "竹奕·竹香珍藏 53° 500ml", "salesTotal": 3840},
+      {"productId": "ZX53-2026N10", "name": "竹奕·竹香年份10年 53° 500ml", "salesTotal": 2160},
+      {"productId": "ZX53-2026N20", "name": "竹奕·竹香二十年限量 53° 500ml", "salesTotal": 720},
+      {"productId": "ZX52-2026L02", "name": "竹奕·竹香礼盒 52° 500ml×2", "salesTotal": 2880},
+      {"productId": "ZX42-2026B01", "name": "竹奕·竹香便携 42° 100ml", "salesTotal": 28800},
+      {"productId": "ZX52-2026B01", "name": "竹奕·竹香便携 52° 100ml", "salesTotal": 0},
+      {"productId": "ZX50-2026D01", "name": "竹奕·竹香典藏 50° 750ml", "salesTotal": 1440},
+      {"productId": "ZX52-2026X01", "name": "竹奕·竹香尊享 52° 500ml", "salesTotal": 6720},
+      {"productId": "ZX52-2026X02", "name": "竹奕·竹香尊享 52° 750ml", "salesTotal": 3360},
+      {"productId": "ZX52-2026X03", "name": "竹奕·竹香尊享 52° 礼盒装", "salesTotal": 960}
+    ]
+  },
+  "cases": [
+    {
+      "id": "brand-01",
+      "category": "brand",
+      "reference": "小竹，竹奕竹香经典多少钱",
+      "hypothesis": "小竹，竹奕竹香经典多少钱",
+      "expect": {"intent": "product.price", "slots": {}}
+    },
+    {
+      "id": "brand-02",
+      "category": "brand",
+      "reference": "小竹，竹香珍藏还有吗",
+      "hypothesis": "小竹，竹香珍藏还有吗",
+      "expect": {"intent": "product.new", "slots": {}}
+    },
+    {
+      "id": "brand-03",
+      "category": "brand",
+      "reference": "帮我推荐一款竹香白酒",
+      "hypothesis": "帮我推荐一款竹香白酒",
+      "expect": {"intent": "wine.recommend", "slots": {}},
+      "ctx": {"wake_free": true}
+    },
+    {
+      "id": "brand-04",
+      "category": "brand",
+      "reference": "小竹，竹奕是什么香型",
+      "hypothesis": "小竹，竹奕是什么香型",
+      "expect": {"intent": "product.attr", "slots": {"kind": "aroma"}}
+    },
+    {
+      "id": "brand-05",
+      "category": "brand",
+      "reference": "小竹，竹香二十年限量",
+      "hypothesis": "小竹，竹香二十年限量",
+      "expect": {"intent": "product.name", "slots": {"productId": "ZX53-2026N20"}}
+    },
+    {
+      "id": "brand-06",
+      "category": "brand",
+      "reference": "小竹，给我讲讲竹香珍藏的工艺故事",
+      "hypothesis": "小竹，给我讲讲竹香珍藏的工艺故事",
+      "expect": {"intent": "wine.craft", "slots": {}}
+    },
+    {
+      "id": "liquor-01",
+      "category": "liquor",
+      "reference": "小竹，竹香珍藏",
+      "hypothesis": "小竹，竹香珍藏",
+      "expect": {"intent": "product.spec", "slots": {"series_kw": "珍藏"}}
+    },
+    {
+      "id": "liquor-02",
+      "category": "liquor",
+      "reference": "小竹，竹香礼盒有吗",
+      "hypothesis": "小竹，竹香礼盒有吗",
+      "expect": {"intent": "product.spec", "slots": {"series_kw": "礼盒"}}
+    },
+    {
+      "id": "liquor-03",
+      "category": "liquor",
+      "reference": "小竹，竹香便携",
+      "hypothesis": "小竹，竹香便携",
+      "expect": {"intent": "product.spec", "slots": {"series_kw": "便携"}}
+    },
+    {
+      "id": "liquor-04",
+      "category": "liquor",
+      "reference": "小竹，竹香典藏",
+      "hypothesis": "小竹，竹香典藏",
+      "expect": {"intent": "product.spec", "slots": {"series_kw": "典藏"}}
+    },
+    {
+      "id": "liquor-05",
+      "category": "liquor",
+      "reference": "小竹，竹香尊享",
+      "hypothesis": "小竹，竹香尊享",
+      "expect": {"intent": "product.spec", "slots": {"series_kw": "尊享"}},
+      "known_issue": true,
+      "note": "尊享三款同系列不同规格, 系列词命中即归 product.spec, 品名轨不可达; 语义上用户可能只想要其中一款"
+    },
+    {
+      "id": "liquor-06",
+      "category": "liquor",
+      "reference": "小竹，竹香珍藏 53 度 500ml 那款",
+      "hypothesis": "小竹，竹香珍藏 53 度 500ml 那款",
+      "expect": {"intent": "product.spec", "slots": {"alcohol": 53, "volume": "500ml", "series_kw": "珍藏"}}
+    },
+    {
+      "id": "degree-01",
+      "category": "degree",
+      "reference": "小竹，四十二度的有哪些",
+      "hypothesis": "小竹，四十二度的有哪些",
+      "expect": {"intent": "product.spec", "slots": {"alcohol": 42}}
+    },
+    {
+      "id": "degree-02",
+      "category": "degree",
+      "reference": "小竹，52度的",
+      "hypothesis": "小竹，52度的",
+      "expect": {"intent": "product.spec", "slots": {"alcohol": 52}}
+    },
+    {
+      "id": "degree-03",
+      "category": "degree",
+      "reference": "小竹，五十度的酒",
+      "hypothesis": "小竹，五十度的酒",
+      "expect": {"intent": "product.spec", "slots": {"alcohol": 50}}
+    },
+    {
+      "id": "degree-04",
+      "category": "degree",
+      "reference": "小竹，一斤装的有吗",
+      "hypothesis": "小竹，一斤装的有吗",
+      "expect": {"intent": "product.spec", "slots": {"volume": "500ml"}}
+    },
+    {
+      "id": "degree-05",
+      "category": "degree",
+      "reference": "小竹，750毫升的有吗",
+      "hypothesis": "小竹，750毫升的有吗",
+      "expect": {"intent": "product.spec", "slots": {"volume": "750ml"}}
+    },
+    {
+      "id": "degree-06",
+      "category": "degree",
+      "reference": "小竹，半斤的有吗",
+      "hypothesis": "小竹，半斤的有吗",
+      "expect": {"intent": "product.spec", "slots": {"volume": "250ml"}}
+    },
+    {
+      "id": "negation-01",
+      "category": "negation",
+      "reference": "小竹，不要这个",
+      "hypothesis": "小竹，不要这个",
+      "expect": {"intent": "product.new", "slots": {}},
+      "ctx": {"has_product_card": true}
+    },
+    {
+      "id": "negation-02",
+      "category": "negation",
+      "reference": "小竹，不需要这个",
+      "hypothesis": "小竹，不需要这个",
+      "expect": {"intent": "general", "slots": {}}
+    },
+    {
+      "id": "negation-03",
+      "category": "negation",
+      "reference": "小竹，不想要这款了",
+      "hypothesis": "小竹，不想要这款了",
+      "expect": {"intent": "product.new", "slots": {}},
+      "ctx": {"has_product_card": true}
+    },
+    {
+      "id": "negation-04",
+      "category": "negation",
+      "reference": "小竹，不需要了",
+      "hypothesis": "小竹，不需要了",
+      "expect": {"intent": "product.new", "slots": {}},
+      "ctx": {"has_product_card": true}
+    },
+    {
+      "id": "negation-05",
+      "category": "negation",
+      "reference": "小竹，不要52度的",
+      "hypothesis": "小竹，不要52度的",
+      "expect": {"intent": "product.spec", "slots": {"alcohol": 52}},
+      "known_issue": true,
+      "note": "否定式规格排除被规格找酒先抢答成 product.spec(推荐 52 度), 与用户语义相反"
+    },
+    {
+      "id": "negation-06",
+      "category": "negation",
+      "reference": "小竹，不要竹香珍藏",
+      "hypothesis": "小竹，不要竹香珍藏",
+      "expect": {"intent": "product.spec", "slots": {"series_kw": "珍藏"}},
+      "known_issue": true,
+      "note": "否定式系列排除同样被 _parse_spec 抢答, 推荐了用户明确不要的系列"
+    },
+    {
+      "id": "quantity-01",
+      "category": "quantity",
+      "reference": "小竹，加购两件",
+      "hypothesis": "小竹，加购两件",
+      "expect": {"intent": "cart.add", "slots": {"qty": 2}},
+      "ctx": {"has_product_card": true}
+    },
+    {
+      "id": "quantity-02",
+      "category": "quantity",
+      "reference": "小竹，要三瓶",
+      "hypothesis": "小竹，要三瓶",
+      "expect": {"intent": "cart.setqty", "slots": {"qty": 3}},
+      "ctx": {"has_cart": true}
+    },
+    {
+      "id": "quantity-03",
+      "category": "quantity",
+      "reference": "小竹，少一件",
+      "hypothesis": "小竹，少一件",
+      "expect": {"intent": "cart.decqty", "slots": {"qty": 1}}
+    },
+    {
+      "id": "quantity-04",
+      "category": "quantity",
+      "reference": "小竹，去掉两瓶",
+      "hypothesis": "小竹，去掉两瓶",
+      "expect": {"intent": "cart.decqty", "slots": {"qty": 2}}
+    },
+    {
+      "id": "quantity-05",
+      "category": "quantity",
+      "reference": "小竹，只要三件",
+      "hypothesis": "小竹，只要三件",
+      "expect": {"intent": "cart.setqty", "slots": {"qty": 3}}
+    },
+    {
+      "id": "quantity-06",
+      "category": "quantity",
+      "reference": "小竹，清单两件",
+      "hypothesis": "小竹，清单两件",
+      "expect": {"intent": "cart.setqty", "slots": {"qty": 2}}
+    },
+    {
+      "id": "asr-01",
+      "category": "asr",
+      "reference": "小竹，前往查看",
+      "hypothesis": "小竹，请我查看",
+      "expect": {"intent": "page.goto", "slots": {}}
+    },
+    {
+      "id": "asr-02",
+      "category": "asr",
+      "reference": "小竹，加入购物车",
+      "hypothesis": "小竹，加入国五车",
+      "expect": {"intent": "cart.add", "slots": {"qty": 1}}
+    },
+    {
+      "id": "asr-03",
+      "category": "asr",
+      "reference": "小竹，要一瓶",
+      "hypothesis": "小竹，药一瓶",
+      "expect": {"intent": "cart.add", "slots": {"qty": 1}},
+      "ctx": {"has_product_card": true}
+    },
+    {
+      "id": "asr-04",
+      "category": "asr",
+      "reference": "小竹，我要一瓶",
+      "hypothesis": "小竹，俺要一瓶",
+      "expect": {"intent": "cart.setqty", "slots": {"qty": 1}},
+      "ctx": {"has_cart": true}
+    }
+  ]
+}

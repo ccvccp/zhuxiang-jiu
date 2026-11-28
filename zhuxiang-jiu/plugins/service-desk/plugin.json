@@ -1,0 +1,42 @@
+{
+  "name": "service-desk",
+  "version": "0.1.0",
+  "description": "知识检索、优惠组合与小竹助手问答",
+  "visibility": "internal",
+  "extensions": {
+    "com.doubao": {
+      "display": {
+        "zh": {
+          "name": "智能客服",
+          "description": "知识检索、优惠组合与小竹助手问答"
+        }
+      },
+      "icon": "./com.doubao/assets/plugin-icon.png",
+      "mcp_servers": [
+        "desk"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "zs.search",
+      "status": "implemented"
+    },
+    {
+      "name": "xiaozhu.help",
+      "status": "implemented"
+    },
+    {
+      "name": "coupon.best_combo",
+      "status": "implemented"
+    },
+    {
+      "name": "chat.human",
+      "status": "planned"
+    },
+    {
+      "name": "kb.write",
+      "status": "planned"
+    }
+  ]
+}

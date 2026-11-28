@@ -1,0 +1,9 @@
+table_name
+audit_log
+change_spec
+defect_event
+gate_verdict
+hypothesis
+schema_version
+threshold_overlay
+website_optimization_kb

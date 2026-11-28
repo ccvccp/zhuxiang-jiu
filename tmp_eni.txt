@@ -1,0 +1,35 @@
+﻿InvokeId: t-wl070o2n8e5osn4  Status:   OK: FAIL: RUNNING:
+
+===== Instance i-0jl2lh29xbe4d0sownat  ExitCode: 0  Status: Success =====
+===== ipconfig 网卡摘要 =====
+PSHOST
+以太网适配器 以太网:
+PSHOST
+描述. . . . . . . . . . . . . . . : Red Hat VirtIO Ethernet Adapter
+PSHOST
+DHCP 已启用 . . . . . . . . . . . : 是
+PSHOST
+IPv4 地址 . . . . . . . . . . . . : 172.27.130.135(首选)
+PSHOST
+默认网关. . . . . . . . . . . . . : 172.27.143.253
+PSHOST
+DHCP 服务器 . . . . . . . . . . . : 172.27.143.253
+PSHOST
+DHCPv6 IAID . . . . . . . . . . . : 10066899DHCPv6 IAID . . . . . . . . . . . : 100668990
+DHCPv6 客户端 DUID  . . . . . . . : 00-01-00-01-32-45-6B-3C-00-16-3E-10-5D-93
+===== 网络适配器详细信息 =====
+adapter=以太网 ifDesc=Red Hat VirtIO Ethernet Adapter status=Up mac=00-16-3E-10-5D-93
+  ip=172.27.130.135/20
+===== ENI-DIAG-DONE =====
+0
+PSHOST
+DHCPv6 客户端 DUID  . . . . . . . : 00-01-00-01-32-45-6B-3C-00-16-3E-10-5D-93
+PSHOST
+===== 网络适配器详细信息 =====
+PSHOST
+adapter=以太网 ifDesc=Red Hat VirtIO Ethernet Adapter status=Up mac=00-16-3E-10-5D-93
+PSHOST
+  ip=172.27.130.135/20
+PSHOST
+===== ENI-DIAG-DONE =====
+PSHOST

@@ -1,0 +1,1 @@
+select count(*)||'|'||count(*) filter (where scene is null)||'|'||count(*) filter (where scene<>'ai_model') from gate.gate_verdict;

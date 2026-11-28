@@ -17,7 +17,7 @@ assert key
 # 复用 llm_client 的 TTS 请求构造(百炼原生协议)
 import sys
 sys.path.insert(0, "/app")
-from services.llm_client import LLMClient  # noqa: E402
+from services.llm_client import LLMClient
 
 TEXTS = [
     "42度 268.0 元;",

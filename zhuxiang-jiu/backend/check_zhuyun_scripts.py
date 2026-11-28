@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """竹韵话术入库后冲突检查器
 
 三段检查:
@@ -18,9 +17,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) or ".")
 
-from repositories.knowledge_repository import (  # noqa: E402
+from repositories.knowledge_repository import (
     KnowledgeRepository, build_vector, cosine)
-from seed_zhuyun_scripts import SCRIPTS  # noqa: E402
+from seed_zhuyun_scripts import SCRIPTS
 
 DUP = 0.85     # service 层硬挡阈值
 RAG = 0.50     # n-gram 轨 direct 命中阈值

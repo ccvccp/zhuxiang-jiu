@@ -161,13 +161,13 @@ class TestProductBrowse:
     """产品列表/详情端点测试"""
 
     def test_product_list_success(self):
-        """产品列表: 返回12款产品"""
+        """产品列表: 共 13 款, 默认 pageSize=12 → 首页 12 条"""
         resp = client.get("/api/product/list")
         assert resp.status_code == 200
         data = resp.json()
         assert data["success"] is True
         assert data["count"] == 12
-        assert data["total"] == 12
+        assert data["total"] == 13
         assert len(data["products"]) == 12
 
     def test_product_detail_success(self):

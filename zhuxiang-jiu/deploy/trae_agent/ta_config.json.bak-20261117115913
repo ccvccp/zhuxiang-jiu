@@ -1,0 +1,62 @@
+{
+  "version": "3.5.0",
+  "updated_at": "2026-11-17",
+  "pc_root": "D:\\网站架构设计",
+  "ecs_p_root": "C:\\mnt\\pcweb",
+  "ecs_ops_root": "E:\\ops\\trae_agent",
+  "hosts": {
+    "IZX9903XDSBI7MZ": {
+      "ecs_p_root": "C:\\mnt\\pcweb",
+      "ecs_ops_root": "E:\\ops\\trae_agent",
+      "note": "old box i-2zebz5dnx9903xdsbi7m: P: mount at C:\\mnt\\pcweb, ops on the local E: volume"
+    },
+    "IZZ8LSLM2PPTXKZ": {
+      "ecs_p_root": "C:\\网站架构设计",
+      "ecs_ops_root": "C:\\ops\\trae_agent",
+      "note": "new box i-2zeffnv2z8lslm2pptxk: single 80GB C: volume, no E:. The mount point is used instead of D: because subst drive letters are per-logon-session and invisible to SYSTEM tasks. Daemon intentionally NOT scheduled here: manifest-ecs.json and canary ack use fixed names in the shared dir and would race with the old box."
+    }
+  },
+  "sync_dir_name": ".trae-sync",
+  "services": [
+    {
+      "name": "postgresql-x64-18",
+      "monitor": true,
+      "auto_restart": false,
+      "note": "observe-only: postmaster uptime is audit-round gate evidence, never auto-restart"
+    }
+  ],
+  "probe": {
+    "strike_max": 3,
+    "backoff_sec": [5, 30, 120, 600],
+    "breaker_limit": 4,
+    "verify_delays_sec": [10, 30, 60],
+    "free_mem_min_mb": 800,
+    "cpu_max_pct": 80
+  },
+  "sync": {
+    "lag_sla_ms": 8000,
+    "canary_timeout_sec": 120
+  },
+  "sync_remote": {
+    "remote_root": "pc:/D:/网站架构设计",
+    "rclone_path": "C:\\mnt\\rclone\\rclone.exe",
+    "timeout_sec": 120
+  },
+  "disk": {
+    "warn_pct": 80,
+    "crit_pct": 90
+  },
+  "guard": {
+    "max_file_bytes": 20971520,
+    "max_files": 20000,
+    "verify_sample": 100,
+    "scan_ext": [".ps1", ".py", ".md", ".json", ".sql", ".txt", ".html", ".css", ".js", ".yml", ".yaml", ".toml", ".cfg", ".ini"],
+    "exclude_dirs": [".git", ".trae-sync", "node_modules", "__pycache__", ".venv", "venv", ".uploads"]
+  },
+  "evolve_bounds": {
+    "strike_max": [2, 5],
+    "lag_sla_ms": [3000, 20000],
+    "warn_pct": [70, 85],
+    "free_mem_min_mb": [400, 2048]
+  }
+}

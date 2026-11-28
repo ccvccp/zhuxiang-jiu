@@ -1,0 +1,52 @@
+{
+  "scriptId": "sv73_a5948afd05ca",
+  "modelVersion": "v1-sv73-script-registry",
+  "mode": "real",
+  "track": "rule",
+  "persona": "zhuxiaomei",
+  "hotspot": {
+    "title": "父亲节送礼选什么酒 中老年白酒消费回暖",
+    "platform": "wechat_channels",
+    "score": 82
+  },
+  "category": "竹香型白酒",
+  "template": {
+    "name": "dh_oral",
+    "pageW": 1080,
+    "pageH": 1440,
+    "sceneDuration": 15.0,
+    "fade": 0.6
+  },
+  "bgm": {
+    "mood": "warm",
+    "tempoBpm": 92,
+    "volume": 0.35
+  },
+  "scenes": [
+    {
+      "index": 0,
+      "role": "dh_oral",
+      "text": "竹小妹说父亲节送礼选什么",
+      "voiceover": "家人们, 父亲节送礼选什么这么火, 竹香酒好喝不上头。理性饮酒, 未满18岁请勿",
+      "highlightWords": [
+        "父亲节送礼选",
+        "竹香工艺"
+      ],
+      "duration": 15.0,
+      "ipOverlay": {
+        "anchor": "bottom-right",
+        "size": 200
+      }
+    }
+  ],
+  "totalDuration": 15.0,
+  "compliance": {
+    "hardFail": [],
+    "score": 65,
+    "violations": [
+      "缺少健康警示"
+    ],
+    "requiresManualReview": true
+  },
+  "generatedAt": "2026-10-17T11:24:11+00:00"
+}

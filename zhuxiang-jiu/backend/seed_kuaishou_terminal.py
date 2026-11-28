@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """快手 v.kuaishou.com 分享链 7 条终局留痕(crawl_job)
 robots 终局: 302 落地域 v.m.chenzhongtech.com robots.txt
 `User-agent: * | Disallow: /` —— 全站禁采一票否决(猫眼同款)。

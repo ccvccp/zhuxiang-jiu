@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批4投喂 23 链探针: 剧名对照 + 形态 + 池内/聚合榜联动预判"""
 import html as _h
 import io

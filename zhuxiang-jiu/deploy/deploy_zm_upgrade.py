@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 
+# DEPRECATED(2026-10-27): 跨境新加坡服务器已废弃, 迁移过渡期暂留 IP; 国内迁移完成确认无依赖后整行移除
 HOST = "root@47.236.61.117"
 
 # (本地路径, 服务器目标绝对路径)

@@ -1,4 +1,4 @@
-﻿# 竹香酒单端巡检(78号 T2.1, 2026-10-20)
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿# 竹香酒单端巡检(78号 T2.1, 2026-10-20)
 # 背景: 设计文档「库存巡检计划.md」中的 fa991160 双端巡检任务经三机实测(本地schtasks/ECS云助手/海外crontab)查无——从未落地;
 #       海外 47.236.61.117 于 2026-11-11 到期退役, 单端(ECS)为常态。本脚本接替该设计, 落地为真实巡检能力。
 # 内容: A6 单端预案(进化检查清单) + 业务键面探测 + 绝对阈值(外链图=0/零库存=0)
@@ -81,6 +81,31 @@ if ($zdLast -eq 'NEVER' -or [string]::IsNullOrEmpty($zdLast)) {
         Write-Host '  [WARN] last_run 解析失败——检查 zhudun:stats 键'
     }
 }
+
+Write-Host '===== [2.6/4] bugfix 学习回路只读断言(设计文档 §9.5, 熔断 F4/F1) ====='
+# 只读: verify_isolation() + accuracy() 都不写库不写文件; tampered 是唯一硬熔断项。
+# 探针自身失败只 WARN —— 本脚本 L11 已强依赖 ALIYUN AK, 本地段不得反过来拖垮 ECS 巡检。
+$bfBackend = Join-Path (Split-Path -Parent $DEP) 'backend'
+Push-Location $bfBackend
+try {
+    $bfOut = & python -c "from services import bugfix_rules_service as r; iso = r.verify_isolation(); acc = r.accuracy(limit_wrong=1); print('tampered=%s' % iso.get('tampered')); print('accuracy=%s' % acc.get('accuracy')); print('judged=%s' % acc.get('judged'))" 2>$null
+    $bf = Parse-KV ($bfOut -join "`n")
+    Write-Host ("  isolation.tampered = " + $bf['tampered'])
+    Write-Host ("  accuracy = " + $bf['accuracy'] + " (judged=" + $bf['judged'] + ")")
+    if ([string]::IsNullOrEmpty($bf['tampered'])) {
+        Write-Host '  [WARN] 探针无输出(模块未落地或 python 不可用)——不计 drift'
+    } elseif ($bf['tampered'] -ne 'False') {
+        Write-Host '  [DRIFT] security-hard-coded.md 基线漂移(熔断 F4)——人工底线被改写; 核对后重新登记基线'; $drift++
+    } else {
+        Write-Host '  [PASS] 硬规则零漂移(tampered=False)'
+    }
+    if (-not [string]::IsNullOrEmpty($bf['accuracy']) -and $bf['accuracy'] -ne 'None' -and [double]$bf['accuracy'] -lt 0.5) {
+        Write-Host '  [WARN] 滚动准确率 <0.50(熔断 F1)——只告警不计 drift; 查 /api/bugfix/accuracy 的 wrong_memories'
+    }
+} catch {
+    Write-Host ('  [WARN] bugfix 探针异常(已吞): ' + $_.Exception.Message)
+}
+Pop-Location
 
 Write-Host '===== [3/4] 绝对阈值检查(T2.3: 字段缺失=DRIFT 不放行) ====='
 foreach ($k in @('api_ext', 'stock_zero')) {

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """djb_parse 0 条调试: 分块与正则逐步验证"""
 import io
 import re

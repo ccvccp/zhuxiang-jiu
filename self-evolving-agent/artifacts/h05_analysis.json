@@ -1,0 +1,18 @@
+{
+ "n_e2e": 5356,
+ "n_bare": 5405,
+ "var_e2e_ms2": 107.865,
+ "var_bare_ms2": 68.518,
+ "var_ratio": 1.574,
+ "mean_e2e_ms": 41.1,
+ "mean_bare_ms": 35.4,
+ "p95_e2e_ms": 53.6,
+ "p95_bare_ms": 48.0,
+ "test": "scipy F-test(one-sided, e2e var > bare var)",
+ "p_value": 0.0,
+ "var_reduction_pct": 36.48,
+ "falsified_by": [],
+ "confirmed": true,
+ "claim": "裸机对照口径可分离隧道噪声(TTFT 方差降>=30% 且显著)",
+ "falsification": "裸机与端到端差异不显著(说明隧道非主要噪声源)"
+}

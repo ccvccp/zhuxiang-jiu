@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批3 12 新行画像: 构成确认(drama_id 最大 12) + 逐条与 13 源快照匹配状态"""
 import io
 import sys

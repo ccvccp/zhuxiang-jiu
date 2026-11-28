@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """归因分析前置核查: 三榜观测覆盖面 + 跨榜同现网络(严格口径)"""
 import io
 import sys

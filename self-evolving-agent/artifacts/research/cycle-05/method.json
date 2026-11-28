@@ -1,0 +1,13 @@
+{
+  "hypothesis_id": "H5",
+  "variant_name": "fixed_ridge_heavy_robustness",
+  "description": "10 次按轨迹分组的重复划分，比较岭回归、LSTM、固定 0.1 与验证选权",
+  "template": "hybrid_predictor.py.tpl",
+  "params": {
+    "RIDGE_LAMBDA": 0.01,
+    "DEFAULT_WEIGHT": 0.1
+  },
+  "experiment": "ensemble_robustness",
+  "baseline": "ridge / validation_selected",
+  "success_criterion": "固定 0.1 的平均 MAE 低于岭回归，且不高于验证选权"
+}

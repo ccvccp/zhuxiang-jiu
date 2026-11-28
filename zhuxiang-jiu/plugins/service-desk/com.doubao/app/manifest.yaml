@@ -1,0 +1,14 @@
+schema_version: "2.0"
+app:
+  name: service-desk
+  display_name: 智能客服
+entities:
+  reply_draft:
+    display_name: 回复草稿
+    schema:
+      reply_id:
+        type: string
+        is_entity_id: true
+      title:
+        type: string
+    tool_card_binding: reply_card

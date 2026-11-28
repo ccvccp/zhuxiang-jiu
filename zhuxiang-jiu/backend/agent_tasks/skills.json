@@ -13,261 +13,83 @@
    "prompt_template": "你是任务意图分类器。将用户输入分为以下之一, 只输出一个词:\nchat(闲聊/咨询) summary(要求总结/归纳) draft(要求写作/起草) unknown(无法判断)"
   },
   "metrics": {
-   "invocations": 384,
-   "successes": 384,
+   "invocations": 14,
+   "successes": 14,
    "recent": [
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1791835617
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1791835618
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1791836803
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1791836803
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1791836803
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1791836803
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1791836803
+     "at": 1793115556
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1791836803
+     "at": 1793115556
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1791836803
+     "at": 1793115556
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1791836803
+     "at": 1793115556
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1792124114
+     "at": 1793115557
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1792124114
+     "at": 1793115557
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1792124114
+     "at": 1793115557
     },
     {
      "ok": true,
      "latency_ms": 3,
-     "at": 1792124114
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124120
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124120
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124121
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124121
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124176
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124176
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124177
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124177
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124186
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124186
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124186
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124186
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124289
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124289
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124289
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124289
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124296
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124297
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124297
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792124297
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792217792
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792217792
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792217792
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792217792
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792217802
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792217802
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792217802
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792217802
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792219037
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 3,
-     "at": 1792219038
+     "at": 1793115557
     }
    ],
-   "avg_latency_ms": 3
+   "avg_latency_ms": 3,
+   "shadow_runs": 0,
+   "shadow_recent": []
   },
   "source": "builtin",
   "created_at": "",
@@ -284,254 +106,21 @@
   "roles": null,
   "spec": {
    "model_id": "glm-reason",
-   "prompt_template": "你是竹香酒品牌网站 zxjiu.com 的站内助手, 用中文简洁友好地回答用户, 涉及产品时自然提及竹香型白酒特点, 不夸大功效、不劝酒。"
+   "prompt_template": "你是竹香酒品牌网站 zyjiu.com 的站内助手, 用中文简洁友好地回答用户, 涉及产品时自然提及竹香型白酒特点, 不夸大功效、不劝酒。"
   },
   "metrics": {
-   "invocations": 48,
-   "successes": 48,
+   "invocations": 1,
+   "successes": 1,
    "recent": [
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791209773
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791209799
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791209827
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791210258
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791210315
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791210373
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791210625
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791210952
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791212404
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791212886
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791213809
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791214830
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791214866
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791215816
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791216376
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791216428
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791217132
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791217168
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791217196
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791218301
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791218817
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791224790
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791224828
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791235680
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791240667
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791361848
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791545490
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791548348
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791759237
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791762765
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791765067
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791767480
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791771611
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791775147
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791777198
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791788308
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791789394
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791801966
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791804351
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791810147
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791816351
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791835617
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791836803
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124114
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124176
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124289
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792217792
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792219038
+     "at": 1793115556
     }
    ],
-   "avg_latency_ms": 5
+   "avg_latency_ms": 5,
+   "shadow_runs": 0,
+   "shadow_recent": []
   },
   "source": "builtin",
   "created_at": "",
@@ -551,261 +140,78 @@
    "prompt_template": "你是站内摘要助手, 将用户给出的内容压缩为要点清晰的中文简报, 保留关键数字与结论。"
   },
   "metrics": {
-   "invocations": 336,
-   "successes": 336,
+   "invocations": 13,
+   "successes": 13,
    "recent": [
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791816352
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791835617
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791835617
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791835617
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791835617
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791835617
+     "at": 1793100176
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791835617
+     "at": 1793115556
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791835618
+     "at": 1793115556
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791836803
+     "at": 1793115556
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791836803
+     "at": 1793115557
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791836803
+     "at": 1793115557
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791836803
+     "at": 1793115557
     },
     {
      "ok": true,
      "latency_ms": 5,
-     "at": 1791836803
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791836803
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1791836803
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124114
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124114
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124114
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124120
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124120
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124121
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124121
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124176
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124177
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124177
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124186
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124186
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124186
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124186
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124289
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124289
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124289
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124297
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124297
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124297
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792124297
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792217792
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792217792
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792217792
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792217802
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792217802
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792217802
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792217802
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792219038
-    },
-    {
-     "ok": true,
-     "latency_ms": 5,
-     "at": 1792219038
+     "at": 1793115557
     }
    ],
-   "avg_latency_ms": 5
+   "avg_latency_ms": 5,
+   "shadow_runs": 0,
+   "shadow_recent": []
   },
   "source": "builtin",
   "created_at": "",
@@ -828,7 +234,9 @@
    "invocations": 0,
    "successes": 0,
    "recent": [],
-   "avg_latency_ms": 0
+   "avg_latency_ms": 0,
+   "shadow_runs": 0,
+   "shadow_recent": []
   },
   "source": "builtin",
   "created_at": "",
@@ -850,7 +258,9 @@
    "invocations": 0,
    "successes": 0,
    "recent": [],
-   "avg_latency_ms": 0
+   "avg_latency_ms": 0,
+   "shadow_runs": 0,
+   "shadow_recent": []
   },
   "source": "builtin",
   "created_at": "",
@@ -895,10 +305,58 @@
    "successes": 0,
    "recent": [],
    "avg_latency_ms": 0,
-   "shadow_runs": 445,
+   "shadow_runs": 27,
    "shadow_recent": [
     {
      "ok": true,
+     "latency_ms": 1
+    },
+    {
+     "ok": true,
+     "latency_ms": 1
+    },
+    {
+     "ok": true,
+     "latency_ms": 1
+    },
+    {
+     "ok": true,
+     "latency_ms": 1
+    },
+    {
+     "ok": true,
+     "latency_ms": 1
+    },
+    {
+     "ok": true,
+     "latency_ms": 1
+    },
+    {
+     "ok": true,
+     "latency_ms": 1
+    },
+    {
+     "ok": true,
+     "latency_ms": 1
+    },
+    {
+     "ok": true,
+     "latency_ms": 1
+    },
+    {
+     "ok": true,
+     "latency_ms": 1
+    },
+    {
+     "ok": true,
+     "latency_ms": 5
+    },
+    {
+     "ok": false,
+     "latency_ms": 5
+    },
+    {
+     "ok": true,
      "latency_ms": 5
     },
     {
@@ -916,146 +374,6 @@
     {
      "ok": false,
      "latency_ms": 5
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
-    },
-    {
-     "ok": true,
-     "latency_ms": 1
     },
     {
      "ok": true,

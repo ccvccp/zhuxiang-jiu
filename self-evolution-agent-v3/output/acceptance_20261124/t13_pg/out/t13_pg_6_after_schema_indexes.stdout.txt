@@ -1,0 +1,13 @@
+tablename,indexname,indexdef
+audit_log,audit_log_pkey,CREATE UNIQUE INDEX audit_log_pkey ON gate.audit_log USING btree (audit_id)
+change_spec,change_spec_pkey,CREATE UNIQUE INDEX change_spec_pkey ON gate.change_spec USING btree (change_spec_id)
+defect_event,defect_event_pkey,CREATE UNIQUE INDEX defect_event_pkey ON gate.defect_event USING btree (event_id)
+gate_verdict,gate_verdict_pkey,CREATE UNIQUE INDEX gate_verdict_pkey ON gate.gate_verdict USING btree (verdict_id)
+hypothesis,hypothesis_pkey,CREATE UNIQUE INDEX hypothesis_pkey ON gate.hypothesis USING btree (hypothesis_id)
+change_spec,idx_change_spec_hypothesis,CREATE INDEX idx_change_spec_hypothesis ON gate.change_spec USING btree (hypothesis_id)
+defect_event,idx_defect_event_type,CREATE INDEX idx_defect_event_type ON gate.defect_event USING btree (defect_type)
+hypothesis,idx_hypothesis_defect,CREATE INDEX idx_hypothesis_defect ON gate.hypothesis USING btree (defect_event_id)
+gate_verdict,idx_verdict_spec,CREATE INDEX idx_verdict_spec ON gate.gate_verdict USING btree (change_spec_id)
+schema_version,schema_version_pkey,CREATE UNIQUE INDEX schema_version_pkey ON gate.schema_version USING btree (version)
+threshold_overlay,threshold_overlay_pkey,CREATE UNIQUE INDEX threshold_overlay_pkey ON gate.threshold_overlay USING btree (overlay_id)
+website_optimization_kb,website_optimization_kb_pkey,CREATE UNIQUE INDEX website_optimization_kb_pkey ON gate.website_optimization_kb USING btree (kb_id)

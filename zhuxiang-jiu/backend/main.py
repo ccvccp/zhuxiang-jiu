@@ -165,6 +165,11 @@ from routes import (
     register_agent_control_routes,
 )
 
+# Hive 任务平台接入(57章 双入口·入口 B): 站点侧统一出站客户端 +
+# 五端点(health/review/task/summarize/callback)。出站一律走
+# services/hive_client.py, 业务代码禁止直接拼 httpx(57章 P1197)。
+from routes.hive_routes import register_hive_routes
+
 __all__ = ["app", "_mock_store"]
 
 
@@ -363,6 +368,8 @@ register_arch_routes(app)
 # 时空情景感知模块(P0: IP 城市解析+天气+代理权益+情景问候)
 register_scene_routes(app)
 register_agent_control_routes(app)
+# Hive 任务平台接入(57章: 双入口入口 B——三灰度开关默认 off)
+register_hive_routes(app)
 register_security_routes(app)
 # AI智能API管理模块(44号)
 register_api_manager_routes(app)
@@ -516,6 +523,20 @@ register_store_wizard_routes(app)
 # 进化观测面(编年史/陈酿指数/Elo 角斗场, 生态地图短板补齐)
 from routes.evolution_routes import register_evolution_routes
 register_evolution_routes(app)
+# 代码BUG及代码错误修复Agent 观测面(全 GET: 学习回路/进化准确率/回滚台账;
+# 发布与回滚是决策动作, 刻意不暴露 HTTP 端点, 只由本机脚本/计划任务触发)
+from routes.bugfix_routes import register_bugfix_routes
+register_bugfix_routes(app)
+# 多模态文档解析观测面(全 GET: 能力探测/解析台账/知识镜像/落库降级;
+# 解析是分钟级重活, 刻意不暴露 POST /parse, 只由 omni_gateway 适配层与
+# Ensemble 示例脚本进程内直调)
+from routes.document_parser_routes import register_document_parser_routes
+register_document_parser_routes(app)
+# PG 运维自治回路 HTTP 面(20 个 GET 观测面 + 2 个写端点: Alertmanager 回调与
+# L1 人工审批; 执行动作刻意不暴露端点——Executor 按自己的 tick 读已批准行,
+# "谁批准了谁就顺手执行了"会让审计链断掉)
+from routes.pgops_routes import register_pgops_routes
+register_pgops_routes(app)
 
 
 # ============================================================
@@ -550,8 +571,9 @@ async def _on_startup():
             not _jwt_secret or _jwt_secret == DEFAULT_JWT_SECRET):
         raise RuntimeError(
             "JWT_SECRET 未注入或仍为公开默认值: strict 模式拒绝启动 "
-            "(生产必须在 /opt/zhuxiang/.env 配置强随机密钥, "
-            "如 openssl rand -hex 32)")
+            "(生产必须往服务运行环境注入强随机密钥, 如 openssl rand -hex 32; "
+            "Windows/nssm 用 nssm set <svc> AppEnvironmentExtra, "
+            "Linux 容器用 env_file 如 /opt/zhuxiang/.env)")
     if not _jwt_secret or _jwt_secret == DEFAULT_JWT_SECRET:
         logger.warning("JWT_SECRET 未设置, 回退开发默认密钥(仅限开发环境)")
     # P4.1 部署加固: LLM 各轨开关状态日志(密钥遗漏/静默回退即时可见)
@@ -724,6 +746,12 @@ async def _on_startup():
     from services.nexus74_scheduler import (
         start_scheduler as start_nexus74_scan)
     start_nexus74_scan()
+    # 向量库三层架构·Agent 层定时体检(VECTORDB_AGENT_AUTO=off 可关闭;
+    # 阶段二验收标准1"下一个定时周期内输出告警日志"的驱动源。
+    # 未注入 hooks 时是纯本地空扫, 不开机、不出网)
+    from services.vectordb_agent_scheduler import (
+        start_scheduler as start_vectordb_agent)
+    start_vectordb_agent()
     # 86号·留资保留期 TTL: 90天到期匿名化(HOOK86_TTL_AUTO 默认 on
     # ——隐私合规义务优先, 与观测类默认 off 惯例不同; P2 落地
     # 隐私文案"保留期90天"的自动化兑现)
@@ -984,6 +1012,10 @@ async def _on_shutdown():
     from services.attract72_scheduler import (
         stop_scheduler as stop_attract72_health)
     stop_attract72_health()
+    # 向量库三层架构·Agent 层定时体检
+    from services.vectordb_agent_scheduler import (
+        stop_scheduler as stop_vectordb_agent)
+    stop_vectordb_agent()
     await close_redis_client()
     logger.info("清理完成")
 
@@ -1005,6 +1037,56 @@ async def health_check():
         "uptime": uptime(),
         "lockMode": _get_lock_mode(),
     }
+
+
+@app.get("/api/ready", tags=["系统"])
+async def readiness_check():
+    """就绪检查(readiness): 探测 DB / Redis 依赖
+
+    与 /api/health(liveness) 刻意分离 —— liveness 不依赖任何业务
+    模块, 否则业务层异常会让编排系统重启一个其实活着的进程
+    (重启风暴)。本端点探依赖, 不可用返回 503, 编排系统据此
+    摘流量而不重启。
+    Redis 仅在 LOCK_MODE=redis 时纳入判定(本地/CI 零凭证全绿)。
+    """
+    from fastapi.responses import JSONResponse
+    checks: dict = {}
+    healthy = True
+
+    # --- DB(MySQL): SELECT 1 往返; 探测异常记 unhealthy 但不抛 ---
+    try:
+        from sqlalchemy import text
+        from db import get_session
+        with get_session() as session:
+            session.execute(text("SELECT 1"))
+        checks["db"] = "ok"
+    except Exception as exc:
+        healthy = False
+        checks["db"] = f"fail: {type(exc).__name__}"
+
+    # --- Redis: 仅 redis 锁模式下才是硬依赖; 其余模式 skipped ---
+    mode = _get_lock_mode()
+    if mode == "redis":
+        try:
+            from core.locks import _get_redis_client
+            client = await _get_redis_client()
+            await client.ping()
+            checks["redis"] = "ok"
+        except Exception as exc:
+            healthy = False
+            checks["redis"] = f"fail: {type(exc).__name__}"
+    else:
+        checks["redis"] = f"skipped(lockMode={mode})"
+
+    body = {
+        "success": healthy,
+        "status": "ready" if healthy else "not_ready",
+        "uptime": uptime(),
+        "lockMode": mode,
+        "checks": checks,
+    }
+    return JSONResponse(
+        status_code=200 if healthy else 503, content=body)
 
 
 # ============================================================

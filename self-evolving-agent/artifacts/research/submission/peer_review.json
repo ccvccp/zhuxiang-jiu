@@ -1,0 +1,96 @@
+{
+  "reports": [
+    {
+      "reviewer": "R1",
+      "role": "novelty & significance",
+      "scores": {
+        "soundness": 3.7,
+        "novelty": 3.9,
+        "clarity": 4.1,
+        "significance": 3.6,
+        "reproducibility": 4.0
+      },
+      "summary": "系统把研究过程自动化，并报告了否证与稳健性复核；新颖性在“研究流水线”而非单一算法。",
+      "strengths": [
+        "3 个假设有数据支持",
+        "包含否证与跨划分复核"
+      ],
+      "weaknesses": [
+        "多数发现是小样本/合成数据",
+        "与通用 AI Scientist 的差异需要更明确"
+      ],
+      "questions": [
+        "与现有自动研究系统的本质差异是什么？",
+        "负结果能否形成可复用的方法论？"
+      ],
+      "recommendation": "minor_revision"
+    },
+    {
+      "reviewer": "R2",
+      "role": "methodology & statistics",
+      "scores": {
+        "soundness": 4.5,
+        "novelty": 3.8,
+        "clarity": 3.6,
+        "significance": 3.8,
+        "reproducibility": 4.2
+      },
+      "summary": "有基线、配对区间、10 次划分复核与第二任务族外部复现；但第二任务族的预判模型本身弱于岭回归，外部效度仍受限。",
+      "strengths": [
+        "多划分稳健性检验",
+        "固定权重与验证选权的对照",
+        "代码可执行",
+        "第二任务族外部复现"
+      ],
+      "weaknesses": [
+        "第二任务族仍是合成数据，不是真实 LLM 任务",
+        "H2 的模拟效应分布是人为设定"
+      ],
+      "questions": [
+        "能否在真实任务上复现？",
+        "多划分的划分单位是否独立？",
+        "H4/H5 的结论对超参是否敏感？"
+      ],
+      "recommendation": "accept"
+    },
+    {
+      "reviewer": "R3",
+      "role": "clarity & reproducibility",
+      "scores": {
+        "soundness": 3.8,
+        "novelty": 3.3,
+        "clarity": 4.5,
+        "significance": 3.3,
+        "reproducibility": 4.3
+      },
+      "summary": "结构完整、复现材料充分；但论文由规则化写作器生成，引用与表述仍需人工润色。",
+      "strengths": [
+        "章节完整",
+        "代码/命令/种子齐全",
+        "明确写出局限"
+      ],
+      "weaknesses": [
+        "引用覆盖偏少",
+        "部分表述模板化",
+        "缺少图表级视觉检查"
+      ],
+      "questions": [
+        "参考文献是否覆盖最近两年的同类系统？",
+        "匿名版本是否泄露作者信息？"
+      ],
+      "recommendation": "minor_revision"
+    }
+  ],
+  "overall": 3.89,
+  "decision": "major_revision",
+  "summary": "三位审稿人平均 3.89；3 个支持、3 个否证。建议 major_revision。主要问题：数据规模、单一数据源、引用覆盖与模板化表述。",
+  "required_revisions": [
+    "多数发现是小样本/合成数据",
+    "与通用 AI Scientist 的差异需要更明确",
+    "第二任务族仍是合成数据，不是真实 LLM 任务",
+    "H2 的模拟效应分布是人为设定",
+    "引用覆盖偏少",
+    "部分表述模板化",
+    "缺少图表级视觉检查"
+  ]
+}

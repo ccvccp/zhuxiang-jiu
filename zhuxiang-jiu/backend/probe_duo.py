@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """hongguoduanjuc(仿红果?) 与 xcysw0(星辰影视聚合) 定性解剖:
 榜单条目结构 / 外链指向 / 备案标识 / 盗版播放入口"""
 import io

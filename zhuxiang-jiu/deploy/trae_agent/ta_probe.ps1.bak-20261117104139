@@ -1,0 +1,178 @@
+# ta_probe.ps1 -- CloudGround Guardian five-layer probe (V3.4)
+# Pure ASCII by design (PS 5.1 parses BOM-less UTF-8 as ANSI). Exit: 0 OK / 1 has FAIL / 2 ESCALATE.
+# Observe-only services (auto_restart=false) are never restarted: postmaster uptime is audit gate evidence.
+param(
+  [string]$ConfigPath = "",
+  [switch]$DryRun
+)
+
+$ErrorActionPreference = 'Stop'
+if (-not $ConfigPath) { $ConfigPath = Join-Path $PSScriptRoot 'ta_config.json' }
+
+$script:cfg = $null
+$script:ledger = ''
+$script:stateDir = ''
+$script:statusList = New-Object System.Collections.ArrayList
+
+function NowUtc { return (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') }
+
+function LoadConfig([string]$p) {
+  $raw = Get-Content -LiteralPath $p -Raw -Encoding UTF8
+  return ($raw | ConvertFrom-Json)
+}
+
+function AddLedger([hashtable]$e) {
+  try {
+    $e['ts'] = (NowUtc)
+    $line = ($e | ConvertTo-Json -Compress -Depth 5)
+    Add-Content -LiteralPath $script:ledger -Value $line -Encoding UTF8
+  } catch { }
+}
+
+function RecordCheck([string]$name, [string]$status, [string]$detail) {
+  [void]$script:statusList.Add($status)
+  Write-Host ("TA-PROBE check={0} status={1} detail={2}" -f $name, $status, $detail)
+  AddLedger @{ host = $env:COMPUTERNAME; layer = 'probe'; check = $name; status = $status; action = 'none'; result = $detail }
+}
+
+# ---- bootstrap ----
+$script:cfg = LoadConfig $ConfigPath
+$opsRoot = [string]$script:cfg.ecs_ops_root
+$script:stateDir = Join-Path $opsRoot 'state'
+$script:ledger = Join-Path $opsRoot 'ledger.jsonl'
+try { New-Item -ItemType Directory -Force -Path $script:stateDir | Out-Null } catch { }
+$statePath = Join-Path $script:stateDir 'probe-state.json'
+$state = @{}
+if (Test-Path -LiteralPath $statePath) {
+  try {
+    $obj = Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($obj) { $obj.PSObject.Properties | ForEach-Object { $state[$_.Name] = $_.Value } }
+  } catch { $state = @{} }
+}
+
+# ---- check: disks (L3 resource) ----
+foreach ($dl in @('C','D','E')) {
+  try {
+    $v = Get-Volume -DriveLetter $dl -ErrorAction Stop
+    $total = [double]$v.Size
+    $free = [double]$v.SizeRemaining
+    $used = 0.0
+    if ($total -gt 0) { $used = [math]::Round(100.0 * ($total - $free) / $total, 1) }
+    if ($used -ge [double]$script:cfg.disk.crit_pct) { RecordCheck ("disk_" + $dl) 'FAIL' ("used_pct=" + $used) }
+    elseif ($used -ge [double]$script:cfg.disk.warn_pct) { RecordCheck ("disk_" + $dl) 'WARN' ("used_pct=" + $used) }
+    else { RecordCheck ("disk_" + $dl) 'OK' ("used_pct=" + $used) }
+  } catch {
+    RecordCheck ("disk_" + $dl) 'UNKNOWN' 'get_volume_error'
+  }
+}
+
+# ---- check: memory ----
+try {
+  $os = Get-CimInstance Win32_OperatingSystem
+  $freeMb = [math]::Round([double]$os.FreePhysicalMemory / 1024.0, 0)
+  if ($freeMb -lt [double]$script:cfg.probe.free_mem_min_mb) { RecordCheck 'mem' 'FAIL' ("free_mb=" + $freeMb) }
+  else { RecordCheck 'mem' 'OK' ("free_mb=" + $freeMb) }
+} catch { RecordCheck 'mem' 'UNKNOWN' 'cim_error' }
+
+# ---- check: cpu ----
+try {
+  $cpu = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
+  if ($null -eq $cpu) { RecordCheck 'cpu' 'UNKNOWN' 'no_sample' }
+  elseif ([double]$cpu -gt [double]$script:cfg.probe.cpu_max_pct) { RecordCheck 'cpu' 'FAIL' ("load_pct=" + $cpu) }
+  else { RecordCheck 'cpu' 'OK' ("load_pct=" + $cpu) }
+} catch { RecordCheck 'cpu' 'UNKNOWN' 'cim_error' }
+
+# ---- check: sync channel (L4) ----
+$syncOnP = Join-Path ([string]$script:cfg.ecs_p_root) ([string]$script:cfg.sync_dir_name)
+if (Test-Path -LiteralPath $syncOnP) { RecordCheck 'pchannel' 'OK' 'sync_dir_visible' }
+else { RecordCheck 'pchannel' 'FAIL' 'sync_dir_missing_CHANNEL_DOWN' }
+
+# ---- check: services (L2/L3) with strike / backoff / breaker ----
+foreach ($svc in @($script:cfg.services)) {
+  $name = [string]$svc.name
+  $key = "svc_" + $name
+  $s = Get-Service -Name $name -ErrorAction SilentlyContinue
+  if ($null -eq $s) { RecordCheck $key 'UNKNOWN' 'service_not_found'; continue }
+  if ($s.Status -eq 'Running') {
+    $state["strikes_" + $key] = 0
+    RecordCheck $key 'OK' 'running'
+    continue
+  }
+  if (-not [bool]$svc.monitor) { continue }
+  $strikes = 0
+  if ($state.ContainsKey("strikes_" + $key)) { $strikes = [int]$state["strikes_" + $key] }
+  $strikes = $strikes + 1
+  $state["strikes_" + $key] = $strikes
+  if (-not [bool]$svc.auto_restart) {
+    RecordCheck $key 'FAIL' ("stopped_observe_only strikes=" + $strikes)
+    continue
+  }
+  if ($state.ContainsKey('breaker_open') -and [bool]$state['breaker_open']) {
+    RecordCheck $key 'ESCALATE' 'breaker_open_no_action'
+    continue
+  }
+  if ($strikes -lt [int]$script:cfg.probe.strike_max) {
+    RecordCheck $key 'FAIL' ("stopped_strikes=" + $strikes + "/" + [string]$script:cfg.probe.strike_max)
+    continue
+  }
+  $lastRep = 0
+  if ($state.ContainsKey('last_repair_epoch')) { $lastRep = [long]$state['last_repair_epoch'] }
+  $nowEp = [long][double](Get-Date -UFormat %s)
+  $idx = 0
+  if ($state.ContainsKey('backoff_idx')) { $idx = [int]$state['backoff_idx'] }
+  $bl = @($script:cfg.probe.backoff_sec)
+  if ($idx -ge $bl.Count) { $idx = $bl.Count - 1 }
+  $wait = [long]$bl[$idx]
+  if (($nowEp - $lastRep) -lt $wait) {
+    RecordCheck $key 'FAIL' ("stopped_backoff_wait_sec=" + $wait)
+    continue
+  }
+  if ($DryRun) {
+    RecordCheck $key 'FAIL' 'dryrun_would_restart'
+    continue
+  }
+  try {
+    Restart-Service -Name $name -Force -ErrorAction Stop
+  } catch {
+    AddLedger @{ host = $env:COMPUTERNAME; layer = 'repair'; check = $key; status = 'FAIL'; action = 'restart'; result = 'restart_error' }
+    RecordCheck $key 'FAIL' 'restart_error'
+    continue
+  }
+  $state['last_repair_epoch'] = $nowEp
+  $state['backoff_idx'] = $idx + 1
+  $ok = $true
+  foreach ($d in @($script:cfg.probe.verify_delays_sec)) {
+    Start-Sleep -Seconds ([int]$d)
+    $s2 = Get-Service -Name $name -ErrorAction SilentlyContinue
+    if (-not ($s2 -and $s2.Status -eq 'Running')) { $ok = $false; break }
+  }
+  if ($ok) {
+    $state["strikes_" + $key] = 0
+    $state['backoff_idx'] = 0
+    $state['ineffective_streak'] = 0
+    AddLedger @{ host = $env:COMPUTERNAME; layer = 'repair'; check = $key; status = 'OK'; action = 'restart'; result = 'effective' }
+    RecordCheck $key 'REPAIRED' 'restart_verified'
+  } else {
+    $ineff = 0
+    if ($state.ContainsKey('ineffective_streak')) { $ineff = [int]$state['ineffective_streak'] }
+    $ineff = $ineff + 1
+    $state['ineffective_streak'] = $ineff
+    AddLedger @{ host = $env:COMPUTERNAME; layer = 'repair'; check = $key; status = 'FAIL'; action = 'restart'; result = 'ineffective' }
+    if ($ineff -ge [int]$script:cfg.probe.breaker_limit) {
+      $state['breaker_open'] = $true
+      try { Set-Content -LiteralPath (Join-Path $script:stateDir 'ESCALATE.flag') -Value (NowUtc) -Encoding UTF8 } catch { }
+      RecordCheck $key 'ESCALATE' ("ineffective_streak=" + $ineff)
+    } else {
+      RecordCheck $key 'FAIL' ("restart_ineffective=" + $ineff)
+    }
+  }
+}
+
+# ---- persist state, summary, exit code ----
+try { $state | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $statePath -Encoding UTF8 } catch { }
+$fails = @($script:statusList | Where-Object { $_ -eq 'FAIL' -or $_ -eq 'ESCALATE' }).Count
+$esc = @($script:statusList | Where-Object { $_ -eq 'ESCALATE' }).Count
+Write-Host ("TA-PROBE-SUMMARY checks={0} fails={1} escalations={2} dryrun={3}" -f $script:statusList.Count, $fails, $esc, [bool]$DryRun)
+if ($esc -gt 0) { exit 2 }
+elseif ($fails -gt 0) { exit 1 }
+else { exit 0 }

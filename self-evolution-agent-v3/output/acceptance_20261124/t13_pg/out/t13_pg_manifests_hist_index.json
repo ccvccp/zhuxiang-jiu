@@ -1,0 +1,80 @@
+[
+  {
+    "tag": "fix_g2",
+    "path": "D:\\网站架构设计\\self-evolution-agent-v3\\fixtures\\ai_model\\manifest_g2.json",
+    "gate": "G2_full_offline",
+    "note": "原始夹具 G2"
+  },
+  {
+    "tag": "fix_g2_breach",
+    "path": "D:\\网站架构设计\\self-evolution-agent-v3\\fixtures\\ai_model\\manifest_g2_guardrail_breach.json",
+    "gate": "G2_full_offline",
+    "note": "原始夹具 显存越带"
+  },
+  {
+    "tag": "hist_01",
+    "path": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\v42-deploy\\pg_tests\\out\\manifests_hist\\manifest_hist_01.json",
+    "gate": "G2_full_offline",
+    "note": "decode +8 / ttft -8"
+  },
+  {
+    "tag": "hist_02",
+    "path": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\v42-deploy\\pg_tests\\out\\manifests_hist\\manifest_hist_02.json",
+    "gate": "G2_full_offline",
+    "note": "decode +1 / ttft -1（低于效应下限）"
+  },
+  {
+    "tag": "hist_03",
+    "path": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\v42-deploy\\pg_tests\\out\\manifests_hist\\manifest_hist_03.json",
+    "gate": "G2_full_offline",
+    "note": "pass@1 +0.003（低于效应下限）"
+  },
+  {
+    "tag": "hist_04",
+    "path": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\v42-deploy\\pg_tests\\out\\manifests_hist\\manifest_hist_04.json",
+    "gate": "G2_full_offline",
+    "note": "显存峰值 ×1.2（门槛越带）"
+  },
+  {
+    "tag": "hist_05",
+    "path": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\v42-deploy\\pg_tests\\out\\manifests_hist\\manifest_hist_05.json",
+    "gate": "G2_full_offline",
+    "note": "错误率 ×1.5（门槛越带）"
+  },
+  {
+    "tag": "hist_06",
+    "path": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\v42-deploy\\pg_tests\\out\\manifests_hist\\manifest_hist_06.json",
+    "gate": "G2_full_offline",
+    "note": "decode +5 / ttft -5 / pass@1 +0.015"
+  },
+  {
+    "tag": "hist_07",
+    "path": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\v42-deploy\\pg_tests\\out\\manifests_hist\\manifest_hist_07.json",
+    "gate": "G2_full_offline",
+    "note": "architecture 类型 decode +6"
+  },
+  {
+    "tag": "hist_08",
+    "path": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\v42-deploy\\pg_tests\\out\\manifests_hist\\manifest_hist_08.json",
+    "gate": "G2_full_offline",
+    "note": "hyperparam 类型 decode +4"
+  },
+  {
+    "tag": "fix_g1_pass_G1",
+    "path": "D:\\网站架构设计\\self-evolution-agent-v3\\fixtures\\ai_model\\manifest_g1_pass.json",
+    "gate": "G1_proxy",
+    "note": "原始夹具 G1_proxy"
+  },
+  {
+    "tag": "fix_g2_G1",
+    "path": "D:\\网站架构设计\\self-evolution-agent-v3\\fixtures\\ai_model\\manifest_g2.json",
+    "gate": "G1_proxy",
+    "note": "原始夹具 G1_proxy"
+  },
+  {
+    "tag": "fix_g2_breach_G1",
+    "path": "D:\\网站架构设计\\self-evolution-agent-v3\\fixtures\\ai_model\\manifest_g2_guardrail_breach.json",
+    "gate": "G1_proxy",
+    "note": "原始夹具 G1_proxy"
+  }
+]

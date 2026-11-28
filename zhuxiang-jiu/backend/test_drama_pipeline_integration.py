@@ -27,6 +27,17 @@ from services.drama84_script_service import (
 
 ADMIN = {"x-role": "admin"}
 USER_U1 = {"x-member-id": "u_pipeline_1"}
+DID = "drama_pipe"
+
+
+def _release(client, up_to=None):
+    """放送并断言 200。三审闸(2026-10-17 风险⑥)后 release 可能 409,
+    静默丢弃响应会让后续断言以"放送没生效"的假象失败——本文件 5 条
+    红灯的真实成因即此(旧写法直接 client.post(...) 不查状态码)"""
+    r = client.post(f"/api/v1/dramas/{DID}/release", headers=ADMIN,
+                    json={} if up_to is None else {"up_to": up_to})
+    assert r.status_code == 200, r.text
+    return r
 
 
 @pytest.fixture()
@@ -128,8 +139,7 @@ class TestRollingRhythm:
             f"/api/v1/dramas/drama_pipe/episodes/{ep3}/checkpoint"
         ).status_code == 404
         # 放送到 3 → 卡点页 200 且 register 优先
-        client.post("/api/v1/dramas/drama_pipe/release",
-                    headers=ADMIN, json={})
+        _release(client)
         r = client.get(
             f"/api/v1/dramas/drama_pipe/episodes/{ep3}/checkpoint")
         assert r.status_code == 200
@@ -138,17 +148,14 @@ class TestRollingRhythm:
     def test_unlock_then_more_release_visible(self, pipeline):
         client = pipeline["client"]
         ep3 = str(pipeline["contents"][2]["contentId"])
-        client.post("/api/v1/dramas/drama_pipe/release",
-                    headers=ADMIN, json={})          # published=3
+        _release(client)                                   # published=3
         # 注册解锁(剧级): 一次解锁后段
         r = client.post("/api/v1/unlocks", headers=USER_U1,
                         json={"episode_id": ep3, "method": "register"})
         assert r.status_code == 200
         # 再放送 2 集(published=5): 新放送集对已解锁用户直接可见
-        client.post("/api/v1/dramas/drama_pipe/release",
-                    headers=ADMIN, json={})
-        client.post("/api/v1/dramas/drama_pipe/release",
-                    headers=ADMIN, json={})
+        _release(client)
+        _release(client)
         me = client.get("/api/v1/dramas/drama_pipe/episodes/me",
                         headers=USER_U1).json()["data"]
         assert [e["episode_number"] for e in me["episodes"]] == [1, 2, 3, 4, 5]
@@ -158,8 +165,7 @@ class TestRollingRhythm:
         client = pipeline["client"]
         other = {"x-member-id": "u_pipeline_2"}
         # fixture 为函数级: 自足放送到 5
-        client.post("/api/v1/dramas/drama_pipe/release",
-                    headers=ADMIN, json={"up_to": 5})
+        _release(client, up_to=5)
         me = client.get("/api/v1/dramas/drama_pipe/episodes/me",
                         headers=other).json()["data"]["episodes"]
         # 未解锁用户: 卡点恒在 free+1=3(不随放送移动), 4-5 不可见
@@ -176,8 +182,7 @@ class TestContentReferenceIntegrity:
         client = pipeline["client"]
         detail = client.get("/api/v1/dramas/drama_pipe").json()["data"]
         # 完结放送后全集可见且引用闭合
-        client.post("/api/v1/dramas/drama_pipe/release",
-                    headers=ADMIN, json={"up_to": 6})
+        _release(client, up_to=6)
         full = client.get("/api/v1/dramas/drama_pipe").json()["data"]
         content_ids = {str(c["contentId"]) for c in pipeline["contents"]}
         assert {e["episode_id"] for e in full["episodes"]} == content_ids
@@ -185,8 +190,7 @@ class TestContentReferenceIntegrity:
 
     def test_video_urls_flow_from_contents(self, pipeline):
         client = pipeline["client"]
-        client.post("/api/v1/dramas/drama_pipe/release",
-                    headers=ADMIN, json={"up_to": 6})
+        _release(client, up_to=6)
         full = client.get("/api/v1/dramas/drama_pipe").json()["data"]
         by_url = {c["sv73"]["video"] for c in pipeline["contents"]}
         assert {e["video_url"] for e in full["episodes"]} == by_url

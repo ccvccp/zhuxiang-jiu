@@ -1,0 +1,39 @@
+{
+  "n_models": 3,
+  "window": 4,
+  "meta": {
+    "dataset": {
+      "n_trajectories": 48,
+      "steps": 6,
+      "train_samples": 2000,
+      "warm_epochs": 2,
+      "step_epochs": 1,
+      "window": 4,
+      "state_dim": 13,
+      "action_dim": 8,
+      "step_dim": 21,
+      "seed": 1
+    },
+    "n_models": 3
+  },
+  "metrics": {
+    "test": {
+      "mae": 0.06932648904551444,
+      "rmse": 0.08617435066235148,
+      "r2": -0.5932130783467686,
+      "persistence_mae": 0.0728888888888889,
+      "ridge_mae": 0.0503125421624661,
+      "improvement_over_persistence": 0.04887438809507649,
+      "n": 60
+    },
+    "train": {
+      "mae": 0.05738473385641176,
+      "rmse": 0.076185723281684,
+      "r2": -0.15175569630438002,
+      "persistence_mae": 0.05983918128654971,
+      "ridge_mae": NaN,
+      "improvement_over_persistence": 0.04101739658476322,
+      "n": 228
+    }
+  }
+}

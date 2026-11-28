@@ -288,6 +288,26 @@ class HubRepository:
         self.store["hub_asr_usage"][k] = used
         return used, used > daily_limit
 
+    async def peek_asr_usage(self, member_id: int) -> int:
+        """只读查询会员当日语音用量(XZ-B-03)
+
+        流式轨已在建流时计量(每段一次), /voice 携 transcript
+        提交时不能再 bump——否则同一句话双计; 此处只做额度复核,
+        超限由调用方拒绝并提示。
+        """
+        today = datetime.now(UTC).strftime("%Y%m%d")
+        if is_redis_mode():
+            client = await get_redis_client()
+            key = _k("hub", "asr", "usage", f"{member_id}:{today}")
+            raw = await client.get(key)
+            try:
+                return int(raw or 0)
+            except (TypeError, ValueError):
+                return 0
+        self._ensure_store()
+        return int(self.store["hub_asr_usage"].get(
+            (member_id, today), 0))
+
     # ============================================================
     # 能力健康滚动窗口(P1: 路由决策与熔断的数据源)
     # ============================================================

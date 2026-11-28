@@ -1,0 +1,14 @@
+schema_version: "2.0"
+app:
+  name: store-builder
+  display_name: 智能建站
+entities:
+  theme_draft:
+    display_name: 主题草稿
+    schema:
+      draft_id:
+        type: string
+        is_entity_id: true
+      title:
+        type: string
+    tool_card_binding: theme_preview

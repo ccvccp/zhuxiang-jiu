@@ -1,0 +1,99 @@
+# =============================================================================
+# website_overlay_v3.yaml  V3.0 网站场景配置叠加层
+# 用法：gate_engine.py --config acceptance_gate_config_v2.yaml \
+#       --overlay website_overlay_v3.yaml
+# 设计：深度合并到主配置，不侵入原 V2.0 参数，可随时移除回退
+# =============================================================================
+meta:
+  version: "3.0"
+  overlay_scene: website
+  supersedes: "2.0"
+
+change_types:
+  # 主配置中 change_types.enum 末尾追加以下六项（仅追加，不改原有值）
+  website_enum_add:
+    - cdn_optimization
+    - database_optimization
+    - cache_optimization
+    - service_capacity
+    - frontend_performance
+    - stability_optimization
+  required_approval:
+    database_optimization: [merge_to_prod]
+    stability_optimization: [merge_to_prod]
+
+calibration:
+  effect_floor_by_change_type:
+    cdn_optimization:       {cdn_hit_rate: 5.0, page_load_p95_pct: 10.0}
+    database_optimization:  {db_slow_query_pct: 20.0, interface_p95_pct: 10.0}
+    cache_optimization:     {redis_hit_rate: 5.0, interface_p95_pct: 8.0}
+    service_capacity:       {peak_qps_pct: 15.0, error_5xx_pct: 0.1}
+    frontend_performance:   {first_screen_pct: 15.0, white_screen_rate: 0.05}
+    stability_optimization: {error_5xx_pct: 20.0, availability_pct: 0.1}
+
+  eval_noise:
+    page_load_p95_pct:  {sigma: 2.5,  unit: "pct", n: 5}
+    cdn_hit_rate:       {sigma: 1.2,  unit: "pct", n: 5}
+    interface_p95_pct:  {sigma: 1.8,  unit: "pct", n: 5}
+    db_slow_query_pct:  {sigma: 3.2,  unit: "pct", n: 3}
+    redis_hit_rate:     {sigma: 0.9,  unit: "pct", n: 5}
+    error_5xx_pct:      {sigma: 0.05, unit: "abs", n: 10}
+    white_screen_rate:  {sigma: 0.02, unit: "abs", n: 10}
+    peak_qps_pct:       {sigma: 2.0,  unit: "pct", n: 3}
+
+metrics_dict:
+  page_load_p95_pct:    {desc: "页面P95加载时间相对变化", direction: lower_is_better, unit: pct, eval: delta}
+  cdn_hit_rate:         {desc: "CDN缓存命中率绝对值",     direction: higher_is_better, unit: pct, eval: delta}
+  interface_p95_pct:    {desc: "接口P95响应时间相对变化", direction: lower_is_better, unit: pct, eval: delta}
+  db_slow_query_pct:    {desc: "慢查询数量相对变化",      direction: lower_is_better, unit: pct, eval: delta}
+  redis_hit_rate:       {desc: "Redis缓存命中率绝对值",   direction: higher_is_better, unit: pct, eval: delta}
+  error_5xx_pct:        {desc: "5xx错误率绝对值",         direction: lower_is_better, unit: abs, eval: delta}
+  white_screen_rate:    {desc: "页面白屏率绝对值",         direction: lower_is_better, unit: abs, eval: delta}
+  peak_qps_pct:         {desc: "峰值承载能力相对变化",     direction: higher_is_better, unit: pct, eval: delta}
+  db_cpu_usage_pct:     {desc: "数据库CPU使用率相对变化",  direction: lower_is_better, unit: pct, eval: guardrail}
+  conversion_drop_rate: {desc: "转化流失率相对变化",       direction: lower_is_better, unit: pct, eval: observe}
+
+guardrail_policy:
+  error_5xx_pct:     {mode: abs,   tolerance: 0.05}
+  white_screen_rate: {mode: abs,   tolerance: 0.02}
+  db_cpu_usage_pct:  {mode: ratio, tolerance: 0.10}
+  page_error_rate:   {mode: ratio, tolerance: 0.05}
+
+redlines:
+  - {id: RL_WAF_MODIFY,     desc: "修改WAF/防火墙安全规则",   action: block}
+  - {id: RL_DB_PRIVILEGE,   desc: "变更数据库核心账号权限",   action: block}
+  - {id: RL_TRADE_CHANGE,   desc: "修改支付/登录核心交易链路", action: block}
+  - {id: RL_REMOVE_MONITOR, desc: "关闭/降级核心监控告警",     action: block}
+  - {id: RL_GATE_WEBSITE,   desc: "修改网站场景门禁阈值/口径", action: block}
+  - {id: RL_PROD_DATA_DEL,  desc: "删除/修改生产核心数据",     action: block}
+
+probe_scoring_website:
+  weights: {impact: 0.40, prevalence: 0.25, confidence: 0.15, fixability: 0.10, risk: 0.10}
+  grades: {S1: "top 5%", S2: "top 20%", S3: "top 50%", S4: "rest"}
+  window_days: 30
+  min_cluster_support: {n_min: 50, pages: 3, stable_windows: 2}
+  false_positive_budget_per_week: {resource: 3, traffic: 3, behavior: 5}
+
+hypothesis_ranking_website:
+  lambda_cost: 0.6
+  mu_risk: 0.4
+  beta_novelty: 0.5
+  novelty_quota: 0.15
+  reject_if_no_falsifier: true
+
+human_approvals:
+  - {id: website_hypothesis_approval, stage: before_G1, role: "网站架构负责人",
+     required_when: "change_type in [database_optimization, stability_optimization] OR compute_unit > 3",
+     sla_hours: 4}
+  - {id: website_gray_approval, stage: G4_canary, role: "运维负责人",
+     required_when: "change_type in [database_optimization, service_capacity]",
+     sla_hours: 8}
+
+data_evolution_website:
+  trace_corpus: {retain_failures: true, reason_code_required: true}
+  testcase_selfgen:
+    guards: [quality_check, eval_isolation, yield_writeback]
+    generator_downweight_threshold: -0.05
+  exploration_guardrail:
+    metrics: [architecture_innovation_rate, unconventional_solution_rate]
+    min_ratio: 0.90

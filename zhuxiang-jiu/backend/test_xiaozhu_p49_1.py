@@ -129,8 +129,10 @@ class TestDualFactor:
             get_executor, CONFIRM_TOKEN_TTL,
             CONSENT_TOKEN_TTL,
         )
-        record("TTL 收紧 120→60",
-               CONFIRM_TOKEN_TTL == 60,
+        # [进化 2026-10-27] v113: 60→300 放宽(真机 TTS+读码
+        # +逐格输入超时实证), 断言同步
+        record("confirm TTL v113 放宽 300",
+               CONFIRM_TOKEN_TTL == 300,
                str(CONFIRM_TOKEN_TTL))
         record("consent TTL 60",
                CONSENT_TOKEN_TTL == 60)

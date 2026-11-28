@@ -1,0 +1,14 @@
+verdict_id,change_spec_id,gate,status,exit_code,config_hash,r0,mt,tt,scene
+008c2473e899e50b,CS-AI-2026-H05,G2_full_offline,REJECT,1,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,"""G_GUARDRAIL_BREACH""",object,object,ai_model
+12b1fbab30337ebc,CS-AI-2026-102,G1_proxy,PASS,0,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,,object,object,ai_model
+208f1c9811686ab0,CS-AI-2026-H08,G2_full_offline,REJECT,1,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,"""M_PRIMARY_BELOW_FLOOR""",object,object,ai_model
+2b55a4e4a7014651,CS-AI-2026-H01,G2_full_offline,PASS,0,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,,object,object,ai_model
+3ee843cf2c659fab,CS-AI-2026-H03,G2_full_offline,REJECT,1,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,"""M_PRIMARY_BELOW_FLOOR""",object,object,ai_model
+48df809c73ef425a,CS-AI-2026-H06,G2_full_offline,REJECT,1,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,"""M_PRIMARY_BELOW_FLOOR""",object,object,ai_model
+5266068d644dbf42,CS-AI-2026-103,G2_full_offline,REJECT,1,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,"""G_GUARDRAIL_BREACH""",object,object,ai_model
+5bd8dafa075f462e,CS-AI-2026-102,G2_full_offline,PASS,0,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,,object,object,ai_model
+65dabc6dcb64a9a3,CS-AI-2026-H02,G2_full_offline,REJECT,1,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,"""M_PRIMARY_BELOW_FLOOR""",object,object,ai_model
+a3a8e95ab7a2e12c,CS-AI-2026-H04,G2_full_offline,REJECT,1,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,"""G_GUARDRAIL_BREACH""",object,object,ai_model
+ac8d07621665a3ac,CS-AI-2026-103,G1_proxy,REJECT,1,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,"""G_GUARDRAIL_BREACH""",object,object,ai_model
+cfeb3969bab6c539,CS-AI-2026-101,G1_proxy,PASS,0,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,,object,object,ai_model
+ecf2547d5da6877a,CS-AI-2026-H07,G2_full_offline,PASS,0,14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b,,object,object,ai_model

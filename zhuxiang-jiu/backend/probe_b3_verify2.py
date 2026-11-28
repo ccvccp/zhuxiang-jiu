@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批3 快照 contentType 补验(不依赖时间窗: 按今日 snapshot_time + 新剧名)"""
 import io
 import sys

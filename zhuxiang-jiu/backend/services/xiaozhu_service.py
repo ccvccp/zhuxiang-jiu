@@ -149,6 +149,19 @@ ASR_MISHEAR_FIXES = (
     ("加入国五车", "加入购物车"),   # 真机留痕 99:3
     ("药一", "要一"),   # "要一瓶"误听"药一瓶"(真机 136:10
                         #  — 减量语境失效致清单只增不减)
+    # 品牌/系列同音整词种子(XZ-N-04): 只做多字整词, 不做单字
+    # 替换(单字会污染正常词, 属 N-05 范畴)
+    ("竹艺", "竹奕"),
+    ("逐亿", "竹奕"),
+    ("珠奕", "竹奕"),
+    ("朱奕", "竹奕"),
+    ("珠香", "竹香"),
+    ("朱香", "竹香"),
+    ("烛香", "竹香"),
+    ("真藏", "珍藏"),
+    ("尊想", "尊享"),
+    ("尊祥", "尊享"),
+    ("点藏", "典藏"),
 )
 
 # P2 方言规范化种子(山东话高频——站点主场景鲁地; 百炼语种自动
@@ -175,6 +188,18 @@ _AFFIRM_BUY_RE = re.compile(
     r"(?:件|瓶|个|箱|听|提)?"
     r"[的呀啊哦!.]?$")
 
+# 肯定应答时效窗(XZ-N-02): 此前 _has_product 扫全会话历史,
+# 只要会话里出现过商品卡, 几十分钟后一句"好的/要"仍被当加购
+# ——无时效窗导致陈旧卡片污染。现只认最近 N 轮内的商品卡
+# (N=6 覆盖 推荐→反问→应答 的典型轮距, 兼顾多轮比价)。
+_AFFIRM_CARD_WINDOW_TURNS = 6
+
+# 品名问句信号(XZ-N-03): 话语里带疑问/询问词时不走反向包含
+# (否则"珍藏还有吗"会把"还有吗"反向套进"竹香珍藏"命中品名)
+_NAME_QUESTION_RE = re.compile(
+    r"吗|呢|怎么样|咋样|好喝|多少钱|多少度|什么|哪|几|"
+    r"如何|怎么|是不是|有没有|介绍|说说|讲讲")
+
 # 纯语气词集(真机实证: confirm 等待中"啊"0.6s 被判 affirm
 # 误加购——单双字语气词不构成任何购买意图)
 _FILLER_CHARS = set("啊嗯哦呃唉呀哈嘛呢吧哎诶欸噢唔哇")
@@ -198,6 +223,30 @@ def _is_polite_only(text: str) -> bool:
     """纯礼貌用语判定: "谢谢/多谢/辛苦了"——结束语非应答"""
     return bool(_POLITE_ONLY_RE.match(
         str(text or "").strip()))
+
+
+# 否定语义全局标记(XZ-N-01): 此前否定判断排在规格/属性/品名
+# 三条选品路径之后, "不要52度的"被规格找酒先抢答成"推荐52度"
+# ——语义完全反转。现前置为全局标记, 选品路径统一消费:
+# 规格路径改排除式推荐, 品名路径直接让位, 纯否定落换款/引导。
+# 口径收紧防误伤: "要不要"的"不要"前有"要"不算否定;
+# "不用谢"属礼貌语; "别致"等"别+非动词"不命中。
+_NEGATE_RE = re.compile(
+    r"(?<!要)不要"
+    r"|不需要"
+    r"|不想要"
+    r"|不喜欢"
+    r"|不买了?"
+    r"|不用(?!谢|客)"
+    r"|无需"
+    r"|别(?:要|买|推荐|给我|加|来)")
+# 旧否定前缀(兼容 _match_product_by_name 等既有单点守卫)
+_NEGATE_PREFIX_RE = re.compile(r"^不(要|需要|想|喜欢|买)")
+
+
+def _detect_negation(text: str) -> bool:
+    """否定语义检测(全局标记——三条选品路径共用)"""
+    return bool(_NEGATE_RE.search(str(text or "").strip()))
 
 
 def _cart_detail(turns: list, pid, name: str,
@@ -363,13 +412,13 @@ def _parse_spec(text: str) -> dict | None:
                  + _QTY_MAP.get(m.group(2), 0))
             if 20 <= d <= 70:
                 spec["alcohol"] = d
-    if re.search(r"一斤半|750\s*ml|七百五十毫升", t,
+    if re.search(r"一斤半|(?<!\d)750\s*(ml|毫升)|七百五十毫升", t,
                  re.I):
         spec["volume"] = "750ml"
-    elif re.search(r"一斤|500\s*ml|五百毫升", t,
+    elif re.search(r"一斤|(?<!\d)500\s*(ml|毫升)|五百毫升", t,
                    re.I):
         spec["volume"] = "500ml"
-    elif re.search(r"半斤|250\s*ml|二百五十毫升", t,
+    elif re.search(r"半斤|(?<!\d)250\s*(ml|毫升)|二百五十毫升", t,
                    re.I):
         spec["volume"] = "250ml"
     for kw in _SPEC_SERIES_WORDS:
@@ -377,6 +426,13 @@ def _parse_spec(text: str) -> dict | None:
             spec["series_kw"] = kw
             break
     return spec or None
+
+
+def _norm_prod_name(s: str) -> str:
+    """品名归一(v129 品名直达): 去空白/标点/间隔点, 使口述
+    与库内品名可比对"""
+    return re.sub(r"[\s·・\-—–,.，。!！?？:：;；()（）\[\]【】/]", "",
+                  str(s or ""))
 
 
 def _describe_spec(spec: dict) -> str:
@@ -1156,8 +1212,9 @@ class XiaozhuService:
 
         Raises:
             KeyError: 会话不存在/已关闭
+            PermissionError: 会话不属于当前会员(XZ-B-01)
         """
-        session = await self._require_open(session_id)
+        session = await self._require_open(session_id, member_id)
         audio_meta = {
             "sizeBytes": (int(stream_bytes)
                           if stream_bytes else len(audio_bytes or b"")),
@@ -1167,15 +1224,16 @@ class XiaozhuService:
         import time as _t
         _asr_t0 = _t.monotonic()
         if transcript:
-            # P1 流式轨: 转写已在流式会话完成, 同享日限流
-            # (HUB_ASR_DAILY_LIMIT 红线不因通道而绕过)
+            # P1 流式轨: 转写已在流式会话完成, 日限流只读复核
+            # (XZ-B-03: 建流时 WS 轨已 bump, 此处再 bump 会
+            # 同一句话双计——HUB_ASR_DAILY_LIMIT 红线仍守住)
             from services.hub_service import _asr_daily_limit
             from repositories.hub_repository import HubRepository
-            limit = _asr_daily_limit()
             if member_id:
-                _, over = await HubRepository().bump_asr_usage(
-                    member_id, limit)
-                if over:
+                limit = _asr_daily_limit()
+                used = await HubRepository().peek_asr_usage(
+                    member_id)
+                if used > limit:
                     return await self._save_turn(
                         session, "voice", "", "asr_failed",
                         {"reply": f"今日语音额度已用完"
@@ -1492,19 +1550,31 @@ class XiaozhuService:
             return await self._bind_flow(
                 session, channel, text, trust_id, audio_meta)
         cmd = match_command(resolved)
+        # XZ-N-01 否定语义全局标记: 此前否定判断排在规格/属性/
+        # 品名三条选品路径之后——"不要52度的"被规格找酒先抢答
+        # 成"推荐52度", 语义完全反转。现前置计算, 三条选品路径
+        # 统一消费(规格改排除式/品名让位/纯否定落换款)
+        _neg = _detect_negation(command_text)
         # 规格找酒(自然语言直达): 无显式指令但话语含规格词
         # (度数/容量/系列)→按规格过滤产品直接推荐(规则轨零
         # LLM 延迟); 无货温和告知+回退新品(不空手而归)
+        # 否定语境(_neg)下改排除式: "不要52度的"推荐非 52 度
         if cmd is None:
             spec = _parse_spec(command_text)
             if spec:
                 context = await self.build_context(
                     session.get("memberId"))
-                hits = await self._filter_spec_products(spec)
+                hits = await self._filter_spec_products(
+                    spec, exclude=_neg)
                 if hits:
                     r = await self._exec_product_new(
                         context, session, command_text,
                         items=hits)
+                    if _neg:
+                        r["reply"] = str(r["reply"]).replace(
+                            "好的——我为您推荐下一款",
+                            "好的，不要" + _describe_spec(spec)
+                            + "的——我为您推荐", 1)
                     return await self._save_turn(
                         session, channel, text, "product.spec",
                         r, {"audioMeta": audio_meta,
@@ -1512,38 +1582,26 @@ class XiaozhuService:
                             "track": "spec"})
                 r = await self._exec_product_new(
                     context, session, command_text)
-                r["reply"] = ("暂时没有"
-                              + _describe_spec(spec)
-                              + "的——先看看新品，"
-                                "或说「换一款」继续挑")
+                r["reply"] = (("好的，那就不推荐"
+                               + _describe_spec(spec)
+                               + "的——先看看新品，"
+                                 "或说「换一款」继续挑")
+                              if _neg else
+                              ("暂时没有"
+                               + _describe_spec(spec)
+                               + "的——先看看新品，"
+                                 "或说「换一款」继续挑"))
                 return await self._save_turn(
                     session, channel, text, "product.spec",
                     r, {"audioMeta": audio_meta,
                         "commandText": command_text,
                         "track": "spec"})
-        # 属性问答(导购基本素养): 度数/香型/口感/原料/工艺/
-        # 产地问句——产品库结构化回答(不经过 LLM, 数据全部
-        # 来自执行层); 有最近推荐款答该款, 无语境给全系概览。
-        # 优先级: 压过泛推荐 product.new("咱家的酒都是有多少
-        # 度的"含"咱家"——问度数非找推荐); 让位显式指令
-        # ("口感好的多少钱"归问价格)
-        attr_kind = _parse_attr_kind(command_text)
-        if attr_kind and (cmd is None
-                          or cmd["action"] == "product.new"):
-            r = await self._exec_product_attr(
-                session, attr_kind)
-            return await self._save_turn(
-                session, channel, text, "product.attr",
-                r, {"audioMeta": audio_meta,
-                    "commandText": command_text,
-                    "track": "attr"})
-        # 否定语义拦截(先于共创/LLM/兜底): "不要这款"误中
-        # "要这款"加购 pattern; 纯否定词("不需要")无 pattern
+        # 否定语义拦截(XZ-N-01 前移至选品路径之前): "不要这款"
+        # 误中"要这款"加购 pattern; 纯否定词("不需要")无 pattern
         # ——商品语境统一转下一款推荐(对话循环: 推荐→不要→
-        # 再推荐), 无商品语境温和引导
-        if re.match(r"^不(要|需要|想|喜欢|买)",
-                    command_text) \
-                and (cmd is None
+        # 再推荐), 无商品语境温和引导。放在规格/属性/品名之前,
+        # 三条路径的否定语境已各自处理(规格排除式/品名让位)
+        if _neg and (cmd is None
                      or cmd["action"] == "cart.add"):
             _turns_pre = await self.repo.list_turns(
                 session_id)
@@ -1570,6 +1628,42 @@ class XiaozhuService:
                  "card": None},
                 {"audioMeta": audio_meta,
                  "commandText": command_text})
+        # 属性问答(导购基本素养): 度数/香型/口感/原料/工艺/
+        # 产地问句——产品库结构化回答(不经过 LLM, 数据全部
+        # 来自执行层); 有最近推荐款答该款, 无语境给全系概览。
+        # 优先级: 压过泛推荐 product.new("咱家的酒都是有多少
+        # 度的"含"咱家"——问度数非找推荐); 让位显式指令
+        # ("口感好的多少钱"归问价格)
+        attr_kind = _parse_attr_kind(command_text)
+        if attr_kind and (cmd is None
+                          or cmd["action"] == "product.new"):
+            r = await self._exec_product_attr(
+                session, attr_kind)
+            return await self._save_turn(
+                session, channel, text, "product.attr",
+                r, {"audioMeta": audio_meta,
+                    "commandText": command_text,
+                    "track": "attr"})
+        # 品名直达选品(v129 真机缺陷①后端侧): 无指令/无规格/
+        # 无属性但话语为在售品名复述→直接命中该款推荐(规则
+        # 轨零 LLM); 此前该类话语无选品路径落 LLM 兜底聊天=
+        # "选产品准确率低"后端根因
+        # XZ-N-01: 否定语境(_neg)让位——"不要竹香珍藏"不能被
+        # 品名轨抢先推荐该款(否则语义反转), 由上方否定拦截换款
+        if cmd is None and not _neg:
+            hit = await self._match_product_by_name(
+                command_text)
+            if hit:
+                context = await self.build_context(
+                    session.get("memberId"))
+                r = await self._exec_product_new(
+                    context, session, command_text,
+                    items=[hit])
+                return await self._save_turn(
+                    session, channel, text, "product.name",
+                    r, {"audioMeta": audio_meta,
+                        "commandText": command_text,
+                        "track": "name"})
         # 清单减量拦截("少一件/去掉一瓶/减两件"——相对减,
         # 减到 0 移除; 真机实证会话 136: 清单失控无法减回。
         # 先于改量/肯定应答——"少"字话语无指令 pattern 冲突)
@@ -1620,10 +1714,12 @@ class XiaozhuService:
                 and _AFFIRM_BUY_RE.match(command_text)):
             _turns_pre = await self.repo.list_turns(
                 session_id)
+            # XZ-N-02 时效窗: 只认最近 N 轮商品卡(陈旧卡不算)
+            _recent_pre = _turns_pre[-_AFFIRM_CARD_WINDOW_TURNS:]
             _has_product = any(
                 (t.get("card") or {}).get("type")
                 in ("product_list", "product_detail")
-                for t in _turns_pre)
+                for t in _recent_pre)
             # 高敏 confirm 屏蔽(与智能轨同口径): 结算发卡
             # 等待确认短语/屏幕码期间, 应答式加购不执行——
             # 引导完成或取消, 防清单被确认窗口期误加污染
@@ -3843,8 +3939,11 @@ class XiaozhuService:
         t = str(text or "")
         try:
             fixes = await self.repo.list_asr_fixes()
-            if not fixes:
-                for wrong, right in ASR_MISHEAR_FIXES:
+            # 逐词补种(XZ-N-04): 此前仅在表完全为空时种 builtin,
+            # 存量部署升级后新增种子永远进不了表; 改为与方言批同
+            # 口径逐条幂等补种(已存在的词条不覆盖)
+            for wrong, right in ASR_MISHEAR_FIXES:
+                if wrong not in fixes:
                     fixes[wrong] = await self.repo.save_asr_fix(
                         wrong, right, source="builtin")
             for wrong, right in ASR_DIALECT_FIXES:
@@ -4125,29 +4224,46 @@ class XiaozhuService:
     # --------------------------------------------------------
 
     async def _filter_spec_products(self,
-                                     spec: dict) -> list:
+                                     spec: dict,
+                                     exclude: bool = False) -> list:
         """按规格过滤在售产品(度数/容量前缀/系列子串)
 
         同度数多款按销量排序(真机反馈: 42° 多款时应按销量
         一款一款推荐——销量好的先推; sales_total 降序, 无
-        销量数据排后保持稳定)"""
+        销量数据排后保持稳定)
+
+        exclude=True 为否定式排除(XZ-N-01): "不要52度的"
+        返回不匹配该规格的在售款, 而非匹配款——否则语义
+        完全反转(用户说不要, 系统推荐该规格)
+        """
         from repositories.product_repository import (
             ProductRepository,
         )
         products = await ProductRepository().list_all()
         hits = [p for p in products
                 if p.get("status") == "on_sale"]
-        if spec.get("alcohol"):
-            hits = [p for p in hits
-                    if p.get("alcohol") == spec["alcohol"]]
-        if spec.get("volume"):
-            hits = [p for p in hits
-                    if str(p.get("volume")
-                           or "").startswith(spec["volume"])]
-        if spec.get("series_kw"):
-            hits = [p for p in hits
-                    if spec["series_kw"] in str(
-                        p.get("series") or "")]
+
+        def _match(p) -> bool:
+            if spec.get("alcohol"):
+                # v129 防御: 库侧偶发 str("42"), 统一 int 比较
+                try:
+                    if int(p.get("alcohol")) != int(
+                            spec["alcohol"]):
+                        return False
+                except (TypeError, ValueError):
+                    return False
+            if spec.get("volume"):
+                if not str(p.get("volume")
+                           or "").startswith(spec["volume"]):
+                    return False
+            if spec.get("series_kw"):
+                if spec["series_kw"] not in str(
+                        p.get("series") or ""):
+                    return False
+            return True
+
+        # exclude=False 取命中; exclude=True 取未命中
+        hits = [p for p in hits if _match(p) != exclude]
 
         def _sales(p):
             try:
@@ -4156,6 +4272,48 @@ class XiaozhuService:
                 return 0.0
 
         return sorted(hits, key=_sales, reverse=True)
+
+    async def _match_product_by_name(self, text: str):
+        """品名直达选品(v129 真机缺陷①): 归一话语与在售品名
+        互为子串(话语 3~16 字)→命中该款; 多款按销量顶(同
+        _filter_spec_products 口径)。否定前缀让位否定拦截,
+        未命中返回 None 不影响既有链"""
+        t = _norm_prod_name(text)
+        if not t or len(t) < 3 or len(t) > 16:
+            return None
+        if re.match(r"^不(要|需要|想|喜欢|买)", t):
+            return None
+        # XZ-N-03: 问句信号存在时禁用反向包含
+        _ask = bool(_NAME_QUESTION_RE.search(t))
+        from repositories.product_repository import (
+            ProductRepository,
+        )
+        products = await ProductRepository().list_all()
+        hits = []
+        for p in products:
+            if p.get("status") != "on_sale":
+                continue
+            name = _norm_prod_name(p.get("name") or "")
+            if len(name) < 3:
+                continue
+            # 正向包含(话语覆盖品名核心词)始终成立; 反向包含
+            # 仅在无问句信号且话语不比品名长 4 字以上时成立
+            # (防"珍藏还有吗"这类长问句被反向套中品名)
+            if name.find(t) >= 0:
+                hits.append(p)
+            elif (not _ask and len(t) - len(name) <= 4
+                    and t.find(name) >= 0):
+                hits.append(p)
+        if not hits:
+            return None
+
+        def _sales(p):
+            try:
+                return float(p.get("sales_total") or 0)
+            except (TypeError, ValueError):
+                return 0.0
+
+        return sorted(hits, key=_sales, reverse=True)[0]
 
     async def _exec_product_attr(self, session: dict,
                                   kind: str) -> dict:
@@ -5190,13 +5348,28 @@ class XiaozhuService:
             return False
 
     async def _require_open(self,
-                            session_id: int) -> dict:
+                            session_id: int,
+                            member_id: int | None = None) -> dict:
+        """取开启中的会话(可选校验归属)
+
+        XZ-B-01: sessionId 是自增小整数, 拿别人的 id 就能把语音
+        灌进他人会话(写他人轮次/读他人上下文/污染其推荐)。传
+        member_id 时做归属断言; 不传(文本轨等旧调用)保持原行为。
+        归属不可解析时 fail-closed(403), 宁可拒绝也不放行。
+        """
         session = await self.repo.get_session(session_id)
         if session is None:
             raise KeyError(f"会话 {session_id} 不存在")
         if session.get("status") != "open":
             raise KeyError(
                 f"会话 {session_id} 已关闭(请开启新会话)")
+        if member_id is not None:
+            try:
+                owner = int(session.get("memberId"))
+            except (TypeError, ValueError):
+                owner = None
+            if owner is None or owner != int(member_id):
+                raise PermissionError("会话不属于当前会员")
         return session
 
     async def _preheat_tts_first_chunk(self, turn: dict) -> None:
@@ -5232,6 +5405,13 @@ class XiaozhuService:
             if not is_redis_mode():
                 return
             text = _jv.split_speech(reply)[0]
+            # XZ-T-01 同源: 预合成文本与 /tts 路由、合成链共用
+            # 归一化入口, 否则键不同源永不命中(¥ 符号还会让
+            # cogtts 回错误 JSON)
+            from services.llm_client import normalize_tts_text
+            text = normalize_tts_text(text)
+            if not text:
+                return
             voice = os.environ.get("TTS_VOICE", "tongtong")
             # P2·情绪→音色路由 enforce 态: mood 映射音色实切
             # (observe 默认态维持 TTS_VOICE 默认——wouldVoice
@@ -5254,11 +5434,17 @@ class XiaozhuService:
                 return
             import asyncio as _aio
             import base64 as _b64
-            from services.llm_client import provider_client
+            # XZ-V12-M4: 预合成与 /tts 路由同走三级降级路由
+            # (否则主引擎≠zhipu 时产物与路由引擎不一致却同键)
+            from services import voice_router
+            # XZ-T-02 键-音频同源: 合成语速必须与 tts_cache_key
+            # 里的 speed 一致(mood 系数 care 0.92/steady 0.95)。
+            # 原实现键写 mood 系数、音频按 1.0 合成——安抚轮命中
+            # 缓存实际播放正常语速(不降速); 现统一传 speed。
             # voice 显式透传(原仅按 env 默认合成——行为等价;
             # enforce 态映射音色经此入合成链)
             audio = await _aio.to_thread(
-                provider_client.synthesize_mp3, text, 1.0,
+                voice_router.synthesize_mp3, text, speed,
                 voice)
             if not audio:
                 return

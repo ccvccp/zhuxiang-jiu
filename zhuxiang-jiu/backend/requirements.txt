@@ -17,3 +17,10 @@ alembic>=1.13,<2
 croniter>=2,<3
 pymysql>=1.1     # MySQL 驱动(cryptography 已随 python-jose 依赖引入)
 winsdk>=1.0b10; sys_platform == "win32"  # 85号 Day3: 新榜榜单图 OCR(Windows.Media.Ocr zh-CN)
+
+# document_parser 真实 PDF/OCR 解析(2026-11-04, services/document_parser_service.py)
+pymupdf>=1.24       # 文字层提取 + 扫描页 pixmap 渲染(2.x 起 import pymupdf, fitz 为弃用别名)
+pdfplumber>=0.11    # G1 表格结构化识别(lines 策略), 缺失则不出 table 块
+pytesseract>=0.3.10 # Tesseract OCR 封装(优先引擎); 二进制不在 PATH 时自动回落 winsdk
+pypdf>=4.0          # 文字层降级后端(既有依赖, 此前漏登记; 缺失仅 degraded 不崩)
+# 系统层可选: apt-get install -y tesseract-ocr tesseract-ocr-chi-sim

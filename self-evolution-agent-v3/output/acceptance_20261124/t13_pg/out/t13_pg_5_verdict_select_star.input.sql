@@ -1,0 +1,1 @@
+SELECT * FROM gate.gate_verdict ORDER BY verdict_id;

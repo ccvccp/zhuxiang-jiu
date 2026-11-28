@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dh_batch import http, prod_token  # noqa: E402
+from dh_batch import http, prod_token
 
 PLATFORM_LABELS = {
     "douyin": "抖音", "wechat_channels": "视频号",

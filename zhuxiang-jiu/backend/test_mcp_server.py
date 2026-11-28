@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """MCP 只读工具面测试(小竹蓝图 P4-⑧, mcp_server_service + 路由)
 
 覆盖(任务用例①-⑩):

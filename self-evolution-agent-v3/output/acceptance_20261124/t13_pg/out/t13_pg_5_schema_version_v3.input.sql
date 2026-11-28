@@ -1,0 +1,1 @@
+select string_agg(version, ',' order by version) from gate.schema_version;

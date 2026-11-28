@@ -16,6 +16,7 @@ import asyncio
 import os
 import sys
 
+
 os.environ["LOCK_MODE"] = "asyncio"
 os.environ["STORE_MODE"] = "asyncio"
 os.environ["XIAOZHU_MODE"] = "assist"

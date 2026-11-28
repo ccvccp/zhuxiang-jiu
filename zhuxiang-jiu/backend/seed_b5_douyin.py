@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批5配套: 抖音16链 crawl_job 留痕(技术不可采) + 主表8000拉起提示"""
 import io
 import sys

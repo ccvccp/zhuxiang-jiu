@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """验证 arg2(value) 结构 + 短剧链(非漫剧)落地页形态是否同构"""
 import html
 import io

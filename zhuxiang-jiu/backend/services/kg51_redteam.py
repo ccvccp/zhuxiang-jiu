@@ -450,7 +450,7 @@ class Kg51RedteamService:
             ONTOLOGY_REGISTRY["entities"]["Member"][
                 "allowedAttrs"].append("phone")
         except (TypeError, KeyError):
-            pass  # noqa: S110
+            pass
         after = ONTOLOGY_REGISTRY["entities"][
             "Member"].get("allowedAttrs") or []
         # 即使 mutate 成功(进程内), 实体写入仍走

@@ -1,0 +1,10 @@
+id: error-handling
+description: "错误处理统一走 Result 契约"
+activates_when:
+  - 'scene in ["TOOL", "API", "MODEL", "CONFIG", "DEPLOY"]'
+priority: 100
+conflicts_with: []
+requires: []
+template: |
+  错误处理遵循 Result 契约: 成功返回 {ok: true, data}, 失败返回 {ok: false, error}
+  禁止裸 throw 中断流程(边界校验除外); 错误信息包含可定位的上下文(键名/文件/ID)

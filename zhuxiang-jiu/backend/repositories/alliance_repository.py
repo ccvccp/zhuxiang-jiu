@@ -120,7 +120,7 @@ PRODUCT_STATUSES = (PRODUCT_STATUS_PENDING, PRODUCT_STATUS_ACTIVE,
                     PRODUCT_STATUS_OFFLINE, PRODUCT_STATUS_BLOCKED)
 
 # 商品合规门禁: 复用 attract 禁用词口径 + 酒类警示
-from repositories.attract_repository import BANNED_WORDS  # noqa: E402
+from repositories.attract_repository import BANNED_WORDS
 PRODUCT_BANNED_EXTRA = ("治病", "疗效", "药用", "保健功效", "壮阳")
 PRODUCT_BANNED_WORDS = BANNED_WORDS + PRODUCT_BANNED_EXTRA
 

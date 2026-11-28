@@ -5,8 +5,8 @@ import sys
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
 
 files = [
     r"d:\网站架构设计\zhuxiang-jiu\backend\wsdump_093429.wav",
@@ -32,7 +32,7 @@ for p in files:
                   f"rms={np.sqrt((x ** 2).mean()):.4f}")
     ax1.set_ylabel("amp")
     # 频谱(整段 Welch)
-    from scipy.signal import welch  # noqa: E402
+    from scipy.signal import welch
     f, pxx = welch(x, fs=rate, nperseg=2048)
     ax2.semilogy(f, pxx, linewidth=0.6)
     ax2.set_xlabel("Hz")

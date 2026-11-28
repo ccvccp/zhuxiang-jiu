@@ -1,0 +1,5 @@
+tbl,scene,n
+change_spec,ai_model,11
+defect_event,ai_model,14
+gate_verdict,ai_model,13
+hypothesis,ai_model,11

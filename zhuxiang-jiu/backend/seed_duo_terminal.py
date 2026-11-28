@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """hongguoduanjuc(仿红果导流站) + xcysw0(星辰影视聚合导航) 留痕 crawl_job"""
 import io
 import sys

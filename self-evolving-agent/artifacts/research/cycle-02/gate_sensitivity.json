@@ -1,0 +1,72 @@
+{
+  "summary": {
+    "low_noise/decode_pct/uniform_3": {
+      "false_accept_rate": 0.0,
+      "true_accept_rate": 0.8735294117647059,
+      "precision": 1.0,
+      "mean_accepted_effect": 7.317474689357106
+    },
+    "low_noise/decode_pct/doc_8_15": {
+      "false_accept_rate": 0.0,
+      "true_accept_rate": 0.3911764705882353,
+      "precision": 1.0,
+      "mean_accepted_effect": 9.80532578875329
+    },
+    "low_noise/pass_at_1/uniform_3": {
+      "false_accept_rate": 0.02391304347826087,
+      "true_accept_rate": 0.7647058823529411,
+      "precision": 0.959409594095941,
+      "mean_accepted_effect": 0.018977505270867435
+    },
+    "low_noise/pass_at_1/doc_8_15": {
+      "false_accept_rate": 0.002173913043478261,
+      "true_accept_rate": 0.5852941176470589,
+      "precision": 0.995,
+      "mean_accepted_effect": 0.020853252468860637
+    },
+    "high_noise/decode_pct/uniform_3": {
+      "false_accept_rate": 0.004347826086956522,
+      "true_accept_rate": 0.8588235294117647,
+      "precision": 0.9931972789115646,
+      "mean_accepted_effect": 7.360730154046117
+    },
+    "high_noise/decode_pct/doc_8_15": {
+      "false_accept_rate": 0.0,
+      "true_accept_rate": 0.37058823529411766,
+      "precision": 1.0,
+      "mean_accepted_effect": 9.690749336487928
+    },
+    "high_noise/pass_at_1/uniform_3": {
+      "false_accept_rate": 0.0391304347826087,
+      "true_accept_rate": 0.7323529411764705,
+      "precision": 0.9325842696629213,
+      "mean_accepted_effect": 0.0193566617242274
+    },
+    "high_noise/pass_at_1/doc_8_15": {
+      "false_accept_rate": 0.002173913043478261,
+      "true_accept_rate": 0.5529411764705883,
+      "precision": 0.9947089947089947,
+      "mean_accepted_effect": 0.021154318208082237
+    }
+  },
+  "comparisons": {
+    "low_noise/decode_pct": {
+      "false_accept_reduction": 1.0,
+      "true_accept_loss": 0.4823529411764706
+    },
+    "low_noise/pass_at_1": {
+      "false_accept_reduction": 0.9090909090909091,
+      "true_accept_loss": 0.17941176470588227
+    },
+    "high_noise/decode_pct": {
+      "false_accept_reduction": 1.0,
+      "true_accept_loss": 0.488235294117647
+    },
+    "high_noise/pass_at_1": {
+      "false_accept_reduction": 0.9444444444444444,
+      "true_accept_loss": 0.17941176470588227
+    }
+  },
+  "n_changes": 800,
+  "n_runs": 5
+}

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """85号·采集任务种子(Day1)
 
 写入 crawl_job 初始记录(幂等: uk_job source+url 冲突即跳过)。

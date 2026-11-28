@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """疑点核查: monthly_hongguo 双 no=1(二嫁有喜/莞东风云) 的原文上下文"""
 import io
 import json

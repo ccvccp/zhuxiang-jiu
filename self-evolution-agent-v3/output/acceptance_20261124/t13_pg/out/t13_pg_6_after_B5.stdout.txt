@@ -1,0 +1,6 @@
+model_id,defects,avg_sev,max_sev
+asr-whisper-v3,2,0.2500,0.2900
+embed-v3-large,2,0.4750,0.5500
+llm-72b-instruct,5,0.7140,0.9100
+llm-7b-chat,3,0.5033,0.6100
+rerank-bge-m3,2,0.3000,0.3300

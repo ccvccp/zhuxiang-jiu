@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """二轮: douyin robots * 段 + 两榜单页数据容器解剖"""
 import io
 import re

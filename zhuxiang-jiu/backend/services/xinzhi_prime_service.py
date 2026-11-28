@@ -75,7 +75,7 @@ FIT_KNOWLEDGE_MAP = (
 FIT_NO_MAP_SCORE = 50   # 无映射 → 契合 50(中性, 不降级)
 
 # 违禁词(40号 RISK_BLOCK_WORDS 复用+商品域扩展)
-from repositories.blogger_repository import RISK_BLOCK_WORDS  # noqa: E402
+from repositories.blogger_repository import RISK_BLOCK_WORDS
 PRODUCT_BAN_WORDS = ("假货", "仿冒", "三无", "原单", "复刻")
 
 

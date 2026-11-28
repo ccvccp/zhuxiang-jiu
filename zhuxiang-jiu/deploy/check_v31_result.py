@@ -1,6 +1,7 @@
 """V3.1 后实测: final 成功率 + 增益后能量 + 慢源分析"""
 import subprocess
 
+# DEPRECATED(2026-10-27): 跨境新加坡服务器已废弃, 迁移过渡期暂留 IP; 国内迁移完成确认无依赖后整行移除
 HOST = "root@47.236.61.117"
 
 SCRIPT = r'''

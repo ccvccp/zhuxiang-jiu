@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """sdc_ai 快照 + 主表 genre_tags 现状盘点(元数据采集前置)"""
 import io
 import json

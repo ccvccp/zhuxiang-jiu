@@ -10,7 +10,7 @@ os.environ["LOCK_MODE"] = "asyncio"
 os.environ["STORE_MODE"] = "asyncio"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from services.zs_search_service import (  # noqa: E402
+from services.zs_search_service import (
     classify_intent, extract_slots, compliance_gate,
 )
 

@@ -72,7 +72,7 @@ save_wav("/tmp/sim_aaf.wav", bb, DST)
 print(f"B 三阶低通: {len(bb)} 样本 (a={aa:.3f})")
 
 # ④ 识别对照(智谱单轨, 避开百炼限流噪声)
-from services.llm_client import provider_client  # noqa: E402
+from services.llm_client import provider_client
 
 for p in ("/tmp/sim_noaaf.wav", "/tmp/sim_aaf.wav"):
     t = provider_client._transcribe_zhipu(p)

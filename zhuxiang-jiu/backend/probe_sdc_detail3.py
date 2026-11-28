@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """聚宝仙盆第十三季 sdc 详情页: 分类标签验证(AI 分类=漫剧?)"""
 import io
 import re

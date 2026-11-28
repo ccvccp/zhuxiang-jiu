@@ -10,7 +10,7 @@ import os
 os.environ.setdefault("LOCK_MODE", "asyncio")
 os.environ.setdefault("STORE_MODE", "asyncio")
 
-from services.llm_client import provider_client  # noqa: E402
+from services.llm_client import provider_client
 
 for p in ("/tmp/tts_judge.wav",
           "/tmp/wsdump_093429.wav",

@@ -1,0 +1,1 @@
+SELECT verdict_id, change_spec_id, gate, status, reasons, metrics, threshold_snapshot, config_hash, exit_code, created_at FROM gate.gate_verdict ORDER BY verdict_id;

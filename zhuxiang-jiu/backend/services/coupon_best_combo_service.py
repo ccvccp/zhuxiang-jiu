@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """满减最优测算·确定性引擎(小竹指令 coupon.best_combo 专用)
 
 服务于小竹语音助手「满减最优测算」指令(coupon.best_combo——

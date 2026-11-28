@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批2投喂: novelquickapp 17 独立链探针 + toutiaoapi 搜索链形态判定"""
 import io
 import sys

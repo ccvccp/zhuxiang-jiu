@@ -23,6 +23,19 @@ class InventoryRepository:
             return await self._redis_get(product_id)
         return self._mem_get(product_id)
 
+    async def get_many(self, product_ids) -> dict:
+        """批量查询库存, 返回 {str(product_id): {"stock", "reserved"}}
+
+        列表页/热销等需要为多个产品注入库存时使用: Redis 模式用 pipeline
+        单次往返替代逐产品 HGETALL 的 N+1; 不存在的产品不出现在结果中。
+        """
+        ids = [str(pid) for pid in product_ids]
+        if not ids:
+            return {}
+        if is_redis_mode():
+            return await self._redis_get_many(ids)
+        return self._mem_get_many(ids)
+
     async def get_stock(self, product_id) -> int:
         """查询库存量,产品不存在返回 0"""
         if is_redis_mode():
@@ -60,6 +73,10 @@ class InventoryRepository:
 
     def _mem_get(self, product_id) -> dict | None:
         return self.store["inventory"].get(str(product_id))
+
+    def _mem_get_many(self, product_ids: list) -> dict:
+        inventory = self.store.get("inventory", {})
+        return {pid: inventory[pid] for pid in product_ids if pid in inventory}
 
     def _mem_get_stock(self, product_id) -> int:
         product = self.store["inventory"].get(str(product_id))
@@ -101,6 +118,20 @@ class InventoryRepository:
             "stock": int(data["stock"]),
             "reserved": int(data["reserved"]),
         }
+
+    async def _redis_get_many(self, product_ids: list) -> dict:
+        client = await get_redis_client()
+        pipe = client.pipeline(transaction=False)
+        for pid in product_ids:
+            pipe.hgetall(_k("inventory", pid))
+        result = {}
+        for pid, data in zip(product_ids, await pipe.execute(), strict=True):
+            if data:
+                result[pid] = {
+                    "stock": int(data.get("stock", 0) or 0),
+                    "reserved": int(data.get("reserved", 0) or 0),
+                }
+        return result
 
     async def _redis_get_stock(self, product_id) -> int:
         client = await get_redis_client()

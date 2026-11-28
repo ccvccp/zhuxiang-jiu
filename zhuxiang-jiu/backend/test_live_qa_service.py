@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """数字人直播弹幕 QA 服务单测(live_qa_service + main 挂载冒烟)
 
 覆盖:

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """contentType 落库重查: share_pool 快照 raw_json.contract.contentType 层级"""
 import io
 import sys

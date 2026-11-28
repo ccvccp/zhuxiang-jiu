@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """满减最优测算 coupon.best_combo 专项测试(确定性引擎 + 三层对齐)
 
 覆盖:

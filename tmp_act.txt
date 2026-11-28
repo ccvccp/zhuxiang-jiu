@@ -1,0 +1,29 @@
+﻿InvokeId: t-wl070o2qti1979c  Status:   OK: FAIL: RUNNING:
+
+===== Instance i-0jl2lh29xbe4d0sownat  ExitCode: 0  Status: Success =====
+=== PnP 扫描 ===
+PSHOST
+Microsoft PnP 工具
+PSHOST
+
+PSHOST
+正在扫描设备硬件更改。
+PSHOST
+扫描完成。
+PSHOST
+
+PSHOST
+=== 扫描后网卡 ===
+PSHOST
+adapter=以太网 status=Up mac=00-16-3E-10-5D-93
+PSHOST
+  ip=172.27.130.135/20
+PSHOST
+=== 未识别设备检查 ===
+PSHOST
+=== 最终网卡状态 ===
+PSHOST
+以太网 Up mac=00-16-3E-10-5D-93 ips=172.27.130.135
+PSHOST
+ENI-ACTIVATE-DONE
+PSHOST

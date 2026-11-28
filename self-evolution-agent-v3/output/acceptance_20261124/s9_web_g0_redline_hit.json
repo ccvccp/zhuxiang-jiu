@@ -1,0 +1,36 @@
+{
+  "schema_version": "gate/3.0",
+  "scene": "website",
+  "gate": "G0_static",
+  "change_spec_id": "CS-WEB-2026-003",
+  "change_type": "stability_optimization",
+  "status": "REJECT",
+  "exit_code": 1,
+  "reasons": [
+    "M_REDLINE_HIT"
+  ],
+  "reason_details": [
+    {
+      "code": "M_REDLINE_HIT",
+      "detail": "命中红线 RL_WAF_MODIFY"
+    }
+  ],
+  "metrics": {},
+  "threshold_snapshot": {
+    "calibration_mode": "noise_aware",
+    "alpha": 0.05,
+    "power": 0.8,
+    "per_metric": {}
+  },
+  "warnings": [],
+  "audit": {
+    "config_sha256": "14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b",
+    "overlay_sha256": "1b5285b8879bd9e22a56978fe527e284a6005404683f29efe8760b2b7345f265",
+    "manifest_sha256": "fabe1cb5d3948a3a37e0c241e4e167c7ca92ce46597b07c65f8fe50c6f0c4e37",
+    "git_commit": null,
+    "data_snapshot_id": null,
+    "eval_set_version": null,
+    "generated_at": "2026-11-24T09:54:46.026935+00:00"
+  },
+  "verdict_id": "660a1120e8ee441c"
+}

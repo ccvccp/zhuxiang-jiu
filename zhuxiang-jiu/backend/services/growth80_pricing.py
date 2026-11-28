@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """IMTM 动态定价因子·最小闭环 v1(observe 留痕 + M_game 三档留存乘数)
 
 蓝图: R_final = R_base × f(Q_user) × f(S_demand) × f(P_risk) × M_game

@@ -1,0 +1,1 @@
+SELECT tablename, indexname, indexdef FROM pg_indexes WHERE schemaname='gate' ORDER BY 2;

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """85号·落库层(Day2, docs/短剧榜单采集持久化落地方案.md 第三节)
 
 拉取 8510/8511 契约端点(分页取全) → 内联清洗 → upsert 主表 + share_pool 日快照 → 更新 crawl_job。
@@ -24,6 +23,8 @@ from datetime import date, datetime
 import httpx
 from sqlalchemy import func, select
 
+import drama85_manifest as manifest
+import drama85_runlog as runlog
 from db import get_session
 from models import CrawlJob, Drama, DramaRankSnapshot
 
@@ -138,11 +139,18 @@ def persist_once() -> dict:
     snap_time = datetime(today.year, today.month, today.day)   # 日快照键(uk_snap 幂等)
 
     for job_source, url, fallback in ENDPOINTS:
+        # per-source 增量: stat 是整轮累计, 直接塞台账会让两个端点互相污染(=造数)
+        src_new = src_dup = src_skip = 0
         try:
             items = fetch_all(url)
         except Exception as e:
-            _mark_job(job_source, url, "failed", str(e)[:500])
-            stat["sources"][job_source] = "failed:%s" % type(e).__name__
+            err = str(e)[:500]
+            _mark_job(job_source, url, "failed", err)
+            # 台账唯一落点在此(CLI --once 与 scheduler 两入口都经这里): 端点级
+            # 失败被本 except 吞掉后 continue, 只有这里知道哪个端点真的失败了
+            runlog.record(job_source, url, "failed",
+                          error_code=type(e).__name__, detail=err)
+            stat["sources"][job_source] = f"failed:{type(e).__name__}"
             continue
         with get_session() as s:
             for raw in items:
@@ -150,6 +158,7 @@ def persist_once() -> dict:
                 c, why = clean(raw, fallback)
                 if c is None:
                     stat["skipped"] += 1
+                    src_skip += 1
                     continue
                 row, is_new = _resolve_drama(s, c)
                 stat["new" if is_new else "merged"] += 1
@@ -164,7 +173,13 @@ def persist_once() -> dict:
                 ).first()
                 if exists:
                     stat["snap_dup"] += 1
+                    src_dup += 1
                     continue
+                # C3 溯源段: source 是 per-item 的真实来源域(wukong/hongguo),
+                # 只能在循环内构造; parser="clean" 指本文件内联的 clean() 清洗器;
+                # 日快照 period_start==period_end==today, 无榜单周期 ⇒ period 留 None
+                mf = manifest.build(source=c["sourcePlatform"], parser="clean",
+                                    url=url)
                 s.add(DramaRankSnapshot(
                     source=c["sourcePlatform"],
                     rank_type="share_pool",
@@ -174,12 +189,17 @@ def persist_once() -> dict:
                     period_end=today,
                     snapshot_time=snap_time,
                     raw_url=url,
-                    raw_json={"contract": raw},
+                    raw_json={"contract": raw, "manifest": mf},
                 ))
                 stat["snapshots"] += 1
-        note = "items=%d skip=%d" % (len(items), stat["skipped"])
+                src_new += 1
+        note = f"items={len(items)} skip={src_skip}"
         _mark_job(job_source, url, "success", note)
-        stat["sources"][job_source] = "items=%d" % len(items)
+        runlog.record(job_source, url, "success",
+                      counts={"items": len(items), "snap_new": src_new,
+                              "snap_dup": src_dup},
+                      detail=note)
+        stat["sources"][job_source] = f"items={len(items)}"
     return stat
 
 

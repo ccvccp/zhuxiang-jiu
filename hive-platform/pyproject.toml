@@ -1,0 +1,31 @@
+[project]
+name = "hive-platform"
+version = "0.1.0"
+description = "Hive 平台地基: 契约三层校验 + 错误码体系 + 四机制纯函数模块(W1)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "pydantic>=2.6",
+    "redis>=5.0",
+    "psycopg[binary]>=3.1",
+    "pgvector>=0.2",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+# 与站点仓 zhuxiang-jiu/backend/ruff.toml 保持同一门禁基线;
+# 注意: 不含 S(bandit), 安全问题由 .trae/rules/security-hard-coded.md 人工兜底。
+[tool.ruff.lint]
+select = ["E9", "F", "UP", "B", "SIM", "RUF012", "RUF015", "RUF100"]

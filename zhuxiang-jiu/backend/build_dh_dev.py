@@ -118,6 +118,7 @@ def main():
                     help="剧本号(dh_oral 模板, 如 sv73_xxx)")
     ap.add_argument("--api", default="https://zyjiu.com",
                     help="生产 API 基址")
+    # DEPRECATED(2026-10-27): 跨境新加坡服务器已废弃, 迁移过渡期暂留 IP; 国内迁移完成确认无依赖后整行移除
     ap.add_argument("--host", default="root@47.236.61.117",
                     help="SSH 管道主机(token 获取用)")
     ap.add_argument("--container",

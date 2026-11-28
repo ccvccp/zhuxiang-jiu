@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """三链投喂收尾: 登记两新源 crawl_job(每日) + douyin 搜索页评估留痕"""
 import io
 import sys

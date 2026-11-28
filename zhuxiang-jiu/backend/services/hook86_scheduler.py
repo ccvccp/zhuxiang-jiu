@@ -75,7 +75,7 @@ async def run_ttl() -> dict:
             CooperationRepository)
         coo = await CooperationRepository().expire_applications(
             max_age_days=retention_days())
-    except Exception:                     # noqa: BLE001 fail-soft 隔离
+    except Exception:
         logger.exception("hook86_ttl_cooperation_scan_failed")
     # PII 推广(2026-10-18 第二批): agent 未签约申请同轮匿名化
     # (pending/rejected 冷数据; approved 已转签约档案不动)
@@ -84,7 +84,7 @@ async def run_ttl() -> dict:
         from repositories.agent_repository import AgentRepository
         ag = await AgentRepository().expire_applies(
             max_age_days=retention_days())
-    except Exception:                     # noqa: BLE001 fail-soft 隔离
+    except Exception:
         logger.exception("hook86_ttl_agent_scan_failed")
     # PII 推广(第三批): cooperation/agent 匿名化满 purge_days 物理压实
     # (仅删已匿名化超期记录; 未匿名化数据天然豁免)
@@ -94,14 +94,14 @@ async def run_ttl() -> dict:
             CooperationRepository)
         coo_purge = await CooperationRepository().purge_applications(
             max_anon_age_days=purge_days)
-    except Exception:                     # noqa: BLE001 fail-soft 隔离
+    except Exception:
         logger.exception("hook86_ttl_cooperation_purge_failed")
     ag_purge = {"scanned": 0, "purged": 0}
     try:
         from repositories.agent_repository import AgentRepository
         ag_purge = await AgentRepository().purge_applies(
             max_anon_age_days=purge_days)
-    except Exception:                     # noqa: BLE001 fail-soft 隔离
+    except Exception:
         logger.exception("hook86_ttl_agent_purge_failed")
     # P3 metrics 日落点(当日一份, 重复运行幂等覆盖)
     day = _dt.datetime.utcnow().strftime("%Y-%m-%d")
@@ -141,7 +141,7 @@ async def _loop() -> None:
         await asyncio.sleep(interval_seconds())
         try:
             await run_ttl()
-        except Exception:                 # noqa: BLE001 fail-soft
+        except Exception:
             logger.exception("hook86_ttl_scan_failed")
 
 

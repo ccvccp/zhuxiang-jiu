@@ -1,0 +1,22 @@
+{
+  "hypothesis_id": "H-WEB-20261124-92f1",
+  "defect_id": "D-WEB-20261124-fd4a",
+  "claim": "新增联合索引可降低接口P95响应时间15%以上",
+  "target_surface": "mysql_index",
+  "change_type": "database_optimization",
+  "expected_gain": {
+    "metric": "interface_p95_pct",
+    "delta": 13.32,
+    "ci": [
+      9.324,
+      17.316000000000003
+    ]
+  },
+  "compute_unit": 2.0,
+  "falsifier": "优化后接口P95下降幅度<5%则假设不成立",
+  "pattern_id": "PAT-WEB-001",
+  "priority_score": 8.767,
+  "risk_level": "low",
+  "status": "pool",
+  "created_at": "2026-11-24T18:19:15.852081"
+}

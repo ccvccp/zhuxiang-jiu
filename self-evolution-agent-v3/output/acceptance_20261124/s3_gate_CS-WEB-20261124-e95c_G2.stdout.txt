@@ -1,0 +1,151 @@
+{
+  "schema_version": "gate/3.0",
+  "scene": "website",
+  "gate": "G2_full_offline",
+  "change_spec_id": "CS-WEB-20261124-e95c",
+  "change_type": "database_optimization",
+  "status": "PASS",
+  "exit_code": 0,
+  "reasons": [],
+  "reason_details": [],
+  "metrics": {
+    "error_5xx_pct": {
+      "role": "delta",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 10,
+      "baseline_mean": 0.019870000000000002,
+      "candidate_mean": 0.018940000000000002,
+      "gain": 0.00093,
+      "ci95": [
+        0.00059,
+        0.00125
+      ],
+      "p_value": 0.0,
+      "sigma_native": 0.05,
+      "se": 0.015811,
+      "guardrail": {
+        "mode": "abs",
+        "tolerance": 0.05,
+        "tolerance_native": 0.05,
+        "worsen_native": -0.00093,
+        "floor_native": 0.05,
+        "breached": false
+      }
+    },
+    "db_cpu_usage_pct": {
+      "role": "guardrail",
+      "direction": "lower_is_better",
+      "delta_mode": "relative",
+      "n": 10,
+      "baseline_mean": 64.01653999999999,
+      "candidate_mean": 58.69977,
+      "gain": 8.305307,
+      "ci95": [
+        6.932443,
+        9.653207
+      ],
+      "p_value": 0.0,
+      "se": 0.763112,
+      "guardrail": {
+        "mode": "ratio",
+        "tolerance": 0.1,
+        "tolerance_native": 6.401654,
+        "worsen_native": -5.31677,
+        "floor_native": 6.401654,
+        "breached": false
+      }
+    },
+    "interface_p95_pct": {
+      "role": "delta",
+      "direction": "lower_is_better",
+      "delta_mode": "relative",
+      "n": 10,
+      "baseline_mean": 119.75263,
+      "candidate_mean": 98.45965,
+      "gain": 17.780804,
+      "ci95": [
+        15.940023,
+        19.944426
+      ],
+      "p_value": 0.0,
+      "sigma_native": 2.15554734,
+      "se": 0.56921,
+      "effect_floor": 10.0,
+      "threshold": 10.0,
+      "n_min": 1,
+      "passed": true,
+      "q_value": 0.0,
+      "fdr_significant": true
+    },
+    "db_slow_query_pct": {
+      "role": "delta",
+      "direction": "lower_is_better",
+      "delta_mode": "relative",
+      "n": 10,
+      "baseline_mean": 98.17659,
+      "candidate_mean": 74.86419000000001,
+      "gain": 23.745376,
+      "ci95": [
+        22.110256,
+        25.529609
+      ],
+      "p_value": 0.0,
+      "sigma_native": 3.1416508800000003,
+      "se": 1.011929
+    }
+  },
+  "threshold_snapshot": {
+    "calibration_mode": "noise_aware",
+    "alpha": 0.05,
+    "power": 0.8,
+    "per_metric": {
+      "error_5xx_pct": {
+        "n": 10,
+        "se": 0.015811,
+        "noise": {
+          "sigma": 0.05,
+          "n": 10,
+          "unit": "abs"
+        }
+      },
+      "db_cpu_usage_pct": {
+        "n": 10,
+        "se": 0.763112,
+        "noise": null
+      },
+      "interface_p95_pct": {
+        "n": 10,
+        "se": 0.56921,
+        "noise": {
+          "sigma": 1.8,
+          "n": 5,
+          "unit": "pct"
+        },
+        "effect_floor": 10.0,
+        "threshold": 10.0,
+        "n_min": 1
+      },
+      "db_slow_query_pct": {
+        "n": 10,
+        "se": 1.011929,
+        "noise": {
+          "sigma": 3.2,
+          "n": 3,
+          "unit": "pct"
+        }
+      }
+    }
+  },
+  "warnings": [],
+  "audit": {
+    "config_sha256": "14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b",
+    "overlay_sha256": "1b5285b8879bd9e22a56978fe527e284a6005404683f29efe8760b2b7345f265",
+    "manifest_sha256": "7a386876d801647c8983c1e421f53933de0f4ba6d339bb08dd46f8e5e7d85887",
+    "git_commit": "a7f9056",
+    "data_snapshot_id": "snap-20261124",
+    "eval_set_version": "website_bench_v1.0",
+    "generated_at": "2026-11-24T10:19:15.541696+00:00"
+  },
+  "verdict_id": "9e9785681fe3329f"
+}

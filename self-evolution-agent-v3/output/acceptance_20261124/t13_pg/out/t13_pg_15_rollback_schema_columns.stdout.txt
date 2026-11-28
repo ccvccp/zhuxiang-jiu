@@ -1,0 +1,50 @@
+table_name,column_name,data_type,is_nullable,column_default
+audit_log,audit_id,bigint,NO,nextval('audit_log_audit_id_seq'::regclass)
+audit_log,verdict_id,text,YES,
+audit_log,action,text,NO,
+audit_log,actor,text,NO,
+audit_log,payload_hash,text,NO,
+audit_log,created_at,timestamp with time zone,NO,now()
+change_spec,change_spec_id,text,NO,
+change_spec,hypothesis_id,text,NO,
+change_spec,change_type,USER-DEFINED,NO,
+change_spec,targets,ARRAY,NO,'{}'::text[]
+change_spec,diff_uri,text,NO,
+change_spec,experiment_plan,jsonb,NO,'{}'::jsonb
+change_spec,pass_criteria,ARRAY,NO,'{}'::text[]
+change_spec,rollback_target,text,NO,
+change_spec,created_at,timestamp with time zone,NO,now()
+defect_event,event_id,text,NO,
+defect_event,model_id,text,NO,
+defect_event,defect_type,text,NO,
+defect_event,severity_score,numeric,NO,
+defect_event,evidence,jsonb,NO,'{}'::jsonb
+defect_event,detected_at,timestamp with time zone,NO,now()
+gate_verdict,verdict_id,text,NO,
+gate_verdict,change_spec_id,text,NO,
+gate_verdict,gate,text,NO,
+gate_verdict,status,text,NO,
+gate_verdict,reasons,jsonb,NO,'[]'::jsonb
+gate_verdict,metrics,jsonb,NO,'{}'::jsonb
+gate_verdict,threshold_snapshot,jsonb,NO,'{}'::jsonb
+gate_verdict,config_hash,text,NO,
+gate_verdict,exit_code,integer,NO,
+gate_verdict,created_at,timestamp with time zone,NO,now()
+hypothesis,hypothesis_id,text,NO,
+hypothesis,defect_event_id,text,NO,
+hypothesis,change_type,USER-DEFINED,NO,
+hypothesis,direction,text,NO,
+hypothesis,rationale,text,NO,
+hypothesis,status,text,NO,'proposed'::text
+hypothesis,created_at,timestamp with time zone,NO,now()
+schema_version,version,text,NO,
+schema_version,applied_at,timestamp with time zone,NO,now()
+threshold_overlay,overlay_id,text,NO,
+threshold_overlay,change_type,USER-DEFINED,NO,
+threshold_overlay,metric,text,NO,
+threshold_overlay,effect_floor,numeric,YES,
+threshold_overlay,k,numeric,YES,
+threshold_overlay,sigma,numeric,YES,
+threshold_overlay,n,integer,YES,
+threshold_overlay,reason,text,YES,
+threshold_overlay,created_at,timestamp with time zone,NO,now()

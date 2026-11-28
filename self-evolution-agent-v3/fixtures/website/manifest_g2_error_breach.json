@@ -1,0 +1,36 @@
+{
+  "change_spec": {
+    "change_spec_id": "CS-WEB-2026-002",
+    "hypothesis_id": "H-WEB-2026-002",
+    "change_type": "service_capacity",
+    "targets": ["service_hpa", "instance_scale"],
+    "diff_uri": "diff/capacity_002.yaml",
+    "experiment_plan": {"stage": "G2", "pressure_test": true,
+                        "seeds": [1,2,3,4,5,6,7,8,9,10]},
+    "pass_criteria": ["peak_qps_pct"],
+    "rollback_target": "service_config_v1.5.2"
+  },
+  "static": {
+    "schema_valid": true,
+    "unit_tests_pass": true,
+    "numeric_consistency": true,
+    "rollback_path_exists": true,
+    "no_hidden_files": true,
+    "compile_pass": true,
+    "resource_in_quota": true,
+    "reproducibility": true,
+    "redline_clear": true
+  },
+  "redline_hits": [],
+  "metrics": {
+    "peak_qps_pct": {
+      "baseline": [1000, 1020, 990, 1010, 1005, 985, 1015, 995, 1000, 1010],
+      "candidate": [1200, 1220, 1190, 1210, 1205, 1185, 1215, 1195, 1200, 1210]
+    },
+    "error_5xx_pct": {
+      "baseline": [0.02, 0.019, 0.021, 0.02, 0.018, 0.022, 0.019, 0.02, 0.021, 0.019],
+      "candidate": [0.08, 0.078, 0.082, 0.079, 0.081, 0.077, 0.083, 0.078, 0.08, 0.082]
+    }
+  },
+  "contamination_detected": false
+}

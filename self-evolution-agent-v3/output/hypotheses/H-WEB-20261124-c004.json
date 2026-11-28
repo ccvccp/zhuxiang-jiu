@@ -1,0 +1,22 @@
+{
+  "hypothesis_id": "H-WEB-20261124-c004",
+  "defect_id": "D-WEB-20261124-6e14",
+  "claim": "调整缓存过期时间与压缩规则可提升CDN命中率5%以上",
+  "target_surface": "cdn_cache_rule",
+  "change_type": "cdn_optimization",
+  "expected_gain": {
+    "metric": "cdn_hit_rate",
+    "delta": 4.452,
+    "ci": [
+      3.1163999999999996,
+      5.7876
+    ]
+  },
+  "compute_unit": 1.0,
+  "falsifier": "优化后CDN命中率提升<2%则假设不成立",
+  "pattern_id": "PAT-WEB-002",
+  "priority_score": 3.085,
+  "risk_level": "low",
+  "status": "pool",
+  "created_at": "2026-11-24T18:19:17.557343"
+}

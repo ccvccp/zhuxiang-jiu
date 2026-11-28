@@ -1,0 +1,12 @@
+id: purity
+description: "纯函数约束(无副作用、确定性)"
+activates_when:
+  - 'scene == "TOOL"'
+  - 'tags includes "deterministic"'
+priority: 100
+conflicts_with: ["io-access", "state-mutation"]
+requires: ["error-handling"]
+template: |
+  必须为纯函数: 禁止读写全局状态/文件系统/网络/数据库
+  禁止 Date.now()、Math.random() 等非确定性 API(时间/随机须由入参注入)
+  相同输入必须产生相同输出; JSDoc 标注 @pure @deterministic

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """缺 JSON-LD 的 16 部详情页形态探测(帐中香样本)"""
 import io
 import json

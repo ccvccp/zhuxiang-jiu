@@ -1,0 +1,13 @@
+{
+  "path": "artifacts\\research\\cycle-03\\code\\h3_diversity_selector_07a6be16a2.py",
+  "module_name": "h3_diversity_selector_07a6be16a2",
+  "template": "diversity_selector.py.tpl",
+  "params": {
+    "DEFAULT_K": 2
+  },
+  "syntax_ok": true,
+  "import_ok": true,
+  "classes": [],
+  "sha256": "07a6be16a2f4c00f6b46e2111c77b7765cadcb35324b7005e6636389578dbbbb",
+  "error": null
+}

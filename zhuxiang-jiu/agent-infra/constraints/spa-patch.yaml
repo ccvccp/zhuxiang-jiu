@@ -1,0 +1,13 @@
+id: spa-patch
+description: "SPA 不可重建原则下的注入补丁"
+activates_when:
+  - 'tags includes "spa"'
+  - 'scene == "SPA_PATCH"'
+priority: 92
+conflicts_with: []
+requires: ["error-handling"]
+template: |
+  线上 bundle 不可重建: 修改一律走 app.html 注入补丁(样式+JS)
+  DOM 选择器用 [class*="x"] 通配(CSS module hash 类名逐版本变)
+  补丁必备: 防重标记(data-*)、API 失败兜底、与既有补丁共存
+  Taro Image 显示模式覆盖须整组(static+transform:none+min-w/h:0+100%盒+object-fit)

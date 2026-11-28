@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """演员榜卡片结构解剖"""
 import io
 import re

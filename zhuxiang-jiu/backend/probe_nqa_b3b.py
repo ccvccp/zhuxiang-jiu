@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批3 补测: ODOdC88Mq1Y 重试 + 21 码对照现有 .env 池去重"""
 import io
 import re

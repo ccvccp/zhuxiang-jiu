@@ -29,7 +29,6 @@
 #   闸门     : backend/test_scriptstyle_gate.py 校验清单一致性与 banner 存在性
 # ---------------------------------------------------------------------------
 
-import io
 import sys
 
 if __name__ == "__main__":
@@ -104,6 +103,12 @@ def routes_for(base, robots, html):
 
 
 def main() -> int:
+    import io
+    # CLI 直跑时包装(GBK 控制台中文安全); 被 import 时不得产生副作用
+    # 旧写法误置于模块级: 会给 pytest 的捕获 buffer 套第二个 TextIOWrapper,
+    # 其被 GC 时连带关闭该 buffer, 使全量收集在 snap() 处 INTERNALERROR 中断
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8",
+                                  errors="replace")
     from drama85_preflight import (robots_verdict, extract_names, check_icp,
                                    seo_title_verdict, load_farm_fp)
 

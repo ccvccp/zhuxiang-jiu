@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批3投喂 21 链探针: 剧名对照文案 + loader_key(manju/duanju) + itemId 去重预判"""
 import html as _h
 import io

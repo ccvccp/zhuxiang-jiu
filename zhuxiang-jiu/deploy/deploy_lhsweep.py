@@ -1,6 +1,7 @@
 """localhost 扫除·生产部署: 仅覆盖生产 dist 已存在的同名 js"""
 import subprocess
 
+# DEPRECATED(2026-10-27): 跨境新加坡服务器已废弃, 迁移过渡期暂留 IP; 国内迁移完成确认无依赖后整行移除
 HOST = "root@47.236.61.117"
 FILES = [
     "ai-governance-dashboard.js", "blogger-dashboard.js",

@@ -1,0 +1,44 @@
+{
+  "feedbacks": [
+    {
+      "id": "fb-0001",
+      "decision_id": "vad-202610200539-be8e",
+      "type": "漏报",
+      "word": "跑酒",
+      "note": "客诉说'跑酒了'未命中词典(行业术语=漏液)",
+      "target": "complaint-defect",
+      "at": "2026-10-19T21:40:25+00:00"
+    },
+    {
+      "id": "fb-0002",
+      "decision_id": "vad-202610200540-76b6",
+      "type": "漏报",
+      "word": "跑酒",
+      "note": "同上, 第二例",
+      "target": "complaint-defect",
+      "at": "2026-10-19T21:40:25+00:00"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "ds-001",
+      "target": "complaint-defect",
+      "type": "漏报",
+      "word": "跑酒",
+      "action": "add_word",
+      "count": 2,
+      "evidence": [
+        "vad-202610200539-be8e",
+        "vad-202610200540-76b6"
+      ],
+      "notes": [
+        "客诉说'跑酒了'未命中词典(行业术语=漏液)",
+        "同上, 第二例"
+      ],
+      "status": "applied",
+      "created_at": "2026-10-19T21:40:26+00:00",
+      "applied_at": "2026-10-19T21:40:38+00:00",
+      "applied_file": "D:\\网站架构设计\\zhuxiang-jiu\\agent-infra\\visual_agent\\qc_standards\\complaint-appearance-v1.yaml"
+    }
+  ]
+}

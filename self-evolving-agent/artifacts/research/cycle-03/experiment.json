@@ -1,0 +1,38 @@
+{
+  "experiment": "selector_benchmark",
+  "hypothesis_id": "H3",
+  "success": false,
+  "metrics": {
+    "topk_utility": 0.828566581150117,
+    "diversity_utility": 0.8273699227741244,
+    "delta": -0.001196658375992519,
+    "ci_low": -0.0019738456111590944
+  },
+  "tables": [
+    {
+      "caption": "表 3：选择策略对比",
+      "headers": [
+        "策略",
+        "选中方案真实效用"
+      ],
+      "rows": [
+        [
+          "Top-k",
+          "0.8286"
+        ],
+        [
+          "多样性",
+          "0.8274"
+        ]
+      ]
+    }
+  ],
+  "figures": [],
+  "artifacts": [
+    "artifacts\\research\\cycle-03\\selector_benchmark.svg",
+    "artifacts\\research\\cycle-03\\selector_benchmark.json"
+  ],
+  "seconds": 0.04691330000059679,
+  "notes": [],
+  "error": null
+}

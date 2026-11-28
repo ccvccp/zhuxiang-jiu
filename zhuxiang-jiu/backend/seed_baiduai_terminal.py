@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """百度AI投喂 5 新链终局留痕 + djtj7 源回退(同族内容农场):
 ① 5 新链 crawl_job skipped ② djtj7 改终局 skipped ③ 删 djtj7 编造快照 8 条"""
 import io

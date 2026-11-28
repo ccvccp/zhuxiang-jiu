@@ -14,7 +14,7 @@ os.environ.pop("ZS_LLM_ASSIST", None)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from repositories.store import reset_store as _reset_store  # noqa: E402
+from repositories.store import reset_store as _reset_store
 
 ISSUES = []
 

@@ -1,0 +1,566 @@
+# ta_guard.ps1 -- CloudGround Guardian consistency tool (V3.4)
+# Modes: Manifest / RemoteManifest / Diff / Rules / Verify / Canary / Ack. Pure ASCII. PS 5.1.
+# Copy-only quarantine: never deletes or moves originals; no file deletion on P: (iron rule 3: rclone only).
+param(
+  [ValidateSet('Manifest','RemoteManifest','Diff','Rules','Verify','Canary','Ack')]
+  [string]$Mode = 'Manifest',
+  [ValidateSet('PC','ECS')]
+  [string]$Side = 'PC',
+  [string]$ConfigPath = "",
+  [int]$TimeoutSec = 0
+)
+
+$ErrorActionPreference = 'Stop'
+if (-not $ConfigPath) { $ConfigPath = Join-Path $PSScriptRoot 'ta_config.json' }
+
+function NowUtc { return (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') }
+function ReadText([string]$p) {
+  # Get-Content (both -Path and -LiteralPath) throws PathNotFound on the rclone/WinFsp mount even for
+  # existing files; .NET IO reads the same paths fine. BOM from Set-Content -Encoding UTF8 is stripped
+  # so ConvertFrom-Json parses the first token.
+  $t = [System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8)
+  return $t.TrimStart([char]0xFEFF)
+}
+function LoadConfig([string]$p) {
+  return ((ReadText $p) | ConvertFrom-Json)
+}
+# Dual-host config (V3.5): hosts.<COMPUTERNAME> overrides the top-level defaults. The top-level
+# ecs_p_root / ecs_ops_root deliberately stay at the OLD-box values, so any reader that has not been
+# migrated still resolves exactly what it did before (zero behaviour change, fail-safe).
+function GetHostCfg($cfg) {
+  $h = $null
+  try {
+    $hn = [string]$env:COMPUTERNAME
+    if ($hn -and ($null -ne $cfg.hosts)) {
+      $prop = $cfg.hosts.PSObject.Properties[$hn]
+      if ($null -ne $prop) { $h = $prop.Value }
+    }
+  } catch { $h = $null }
+  return $h
+}
+function GetOpsRoot($cfg) {
+  $h = GetHostCfg $cfg
+  if (($null -ne $h) -and [string]$h.ecs_ops_root) { return [string]$h.ecs_ops_root }
+  return [string]$cfg.ecs_ops_root
+}
+function GetEcsPRoot($cfg) {
+  $h = GetHostCfg $cfg
+  if (($null -ne $h) -and [string]$h.ecs_p_root) { return [string]$h.ecs_p_root }
+  return [string]$cfg.ecs_p_root
+}
+function GetSideRoot($cfg, [string]$side) {
+  if ($side -eq 'PC') { return [string]$cfg.pc_root } else { return (GetEcsPRoot $cfg) }
+}
+function GetSyncDir($cfg, [string]$side) {
+  return (Join-Path (GetSideRoot $cfg $side) ([string]$cfg.sync_dir_name))
+}
+
+$cfg = LoadConfig $ConfigPath
+$root = GetSideRoot $cfg $Side
+$syncDir = GetSyncDir $cfg $Side
+if ($TimeoutSec -le 0) { $TimeoutSec = [int]$cfg.sync.canary_timeout_sec }
+
+# ---------------- Manifest ----------------
+if ($Mode -eq 'Manifest') {
+  # Iron rule 2: Get-ChildItem -Recurse on the P: mount (C:\mnt\pcweb) hangs. ECS view MUST use RemoteManifest.
+  if ($Side -eq 'ECS') {
+    Write-Host 'TA-MANIFEST status=REFUSED detail=ecs_manifest_forbidden use=RemoteManifest exit=3'
+    exit 3
+  }
+  if (-not (Test-Path -LiteralPath $syncDir)) { New-Item -ItemType Directory -Force -Path $syncDir | Out-Null }
+  $exclude = @{}
+  foreach ($d in @($cfg.guard.exclude_dirs)) { $exclude[[string]$d.ToLower()] = $true }
+  $exts = @{}
+  foreach ($e in @($cfg.guard.scan_ext)) { $exts[[string]$e.ToLower()] = $true }
+  $files = New-Object System.Collections.ArrayList
+  $maxFiles = [int]$cfg.guard.max_files
+  $maxBytes = [long]$cfg.guard.max_file_bytes
+  $rootLen = $root.Length
+  Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($files.Count -ge $maxFiles) { return }
+    $f = $_
+    $rel = $f.FullName.Substring($rootLen).TrimStart('\')
+    $segs = $rel -split '\\'
+    $skip = $false
+    for ($i = 0; $i -lt ($segs.Length - 1); $i++) {
+      if ($exclude.ContainsKey($segs[$i].ToLower())) { $skip = $true; break }
+    }
+    if ($skip) { return }
+    if (-not $exts.ContainsKey($f.Extension.ToLower())) { return }
+    if ($f.Length -gt $maxBytes) { return }
+    try {
+      $h = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+      # md5 is kept ONLY as a Diff fallback for SFTP remotes that expose no sha256 (security-hard-coded I.6 exemption:
+      # consistency comparison, never a security use).
+      $m = (Get-FileHash -LiteralPath $f.FullName -Algorithm MD5).Hash
+      [void]$files.Add(@{ rel = $rel; size = $f.Length; mtime = $f.LastWriteTimeUtc.Ticks; sha = $h; md5 = $m; source = 'local' })
+    } catch { }
+  }
+  $manifest = @{ side = $Side; ts = (NowUtc); root = $root; files = @($files) }
+  $json = $manifest | ConvertTo-Json -Depth 5
+  $out = Join-Path $syncDir ('manifest-' + $Side.ToLower() + '.json')
+  Set-Content -LiteralPath $out -Value $json -Encoding UTF8
+  Write-Host ("TA-MANIFEST side={0} files={1} out={2}" -f $Side, $files.Count, $out)
+  exit 0
+}
+
+# ---------------- RemoteManifest (ECS side: PC view via rclone remote-direct enumeration, NEVER the mount) ----------------
+# Iron rule 2: enumerating C:\mnt\pcweb hangs, so the ECS view is built from `rclone lsjson <remote>` (SFTP, no mount).
+# Hash degrade chain for Diff is reason for the md5 field (security-hard-coded I.6 exemption: consistency only).
+if ($Mode -eq 'RemoteManifest') {
+  if ($Side -ne 'ECS') {
+    Write-Host 'TA-REMOTE-MANIFEST status=REFUSED detail=ecs_side_only exit=3'
+    exit 3
+  }
+  $remoteRoot = ''
+  $rcTimeout = 120
+  if ($null -ne $cfg.sync_remote) {
+    if ([string]$cfg.sync_remote.remote_root) { $remoteRoot = [string]$cfg.sync_remote.remote_root }
+    if ($null -ne $cfg.sync_remote.timeout_sec) { $rcTimeout = [int]$cfg.sync_remote.timeout_sec }
+  }
+  if (-not $remoteRoot) { $remoteRoot = 'pc:/D:/网站架构设计' }
+  # rclone is often installed for the mount only and absent from PATH; resolve config -> PATH -> known mount dir.
+  $rcExe = ''
+  if ($null -ne $cfg.sync_remote -and $cfg.sync_remote.rclone_path) { $rcExe = [string]$cfg.sync_remote.rclone_path }
+  if ($rcExe -and -not (Test-Path -LiteralPath $rcExe)) { $rcExe = '' }
+  if (-not $rcExe) {
+    $rcCmd = Get-Command rclone -ErrorAction SilentlyContinue
+    if ($null -ne $rcCmd) { $rcExe = [string]$rcCmd.Source }
+  }
+  if (-not $rcExe -and (Test-Path -LiteralPath 'C:\mnt\rclone\rclone.exe')) { $rcExe = 'C:\mnt\rclone\rclone.exe' }
+  if (-not $rcExe) {
+    Write-Host 'TA-REMOTE-MANIFEST status=INDETERMINATE detail=rclone_missing fail_closed'
+    exit 2
+  }
+  $rcArgs = @('lsjson', $remoteRoot, '--recursive', '--files-only', '--hash',
+              '--timeout', ([string]$rcTimeout + 's'), '--contimeout', '10s', '--retries', '1')
+  foreach ($d in @($cfg.guard.exclude_dirs)) { $rcArgs += @('--exclude', ('**/' + [string]$d + '/**')) }
+  $errFile = Join-Path ([System.IO.Path]::GetTempPath()) ('ta_rm_err_' + [guid]::NewGuid().ToString('N') + '.txt')
+  # Native-command stdout is decoded with [Console]::OutputEncoding. Under the production scheduled task
+  # (SYSTEM, no console) that defaults to the OEM codepage (GBK/936), while rclone emits UTF-8: Chinese
+  # paths then arrive as mojibake, the extension filter drops entries (".md" loses its dot after the
+  # double-byte re-pairing) and Diff pairs every Chinese file as PC_ONLY + ECS_ONLY. Pin UTF-8 for the call.
+  $prevEnc = $null
+  try { $prevEnc = [Console]::OutputEncoding; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  $rawLines = @()
+  $rc = 1
+  try {
+    $rawLines = @(& $rcExe @rcArgs 2>$errFile)
+    $rc = $LASTEXITCODE
+  } catch {
+    $rc = 1
+  } finally {
+    $ErrorActionPreference = $prevEap
+    if ($null -ne $prevEnc) { try { [Console]::OutputEncoding = $prevEnc } catch { } }
+  }
+  if ($rc -ne 0) {
+    Write-Host ("TA-REMOTE-MANIFEST status=INDETERMINATE detail=rclone_rc_{0} remote={1} fail_closed" -f $rc, $remoteRoot)
+    Remove-Item -LiteralPath $errFile -Force -ErrorAction SilentlyContinue
+    exit 2
+  }
+  Remove-Item -LiteralPath $errFile -Force -ErrorAction SilentlyContinue
+  # fail-visible: undecodable bytes surface as U+FFFD; report instead of silently dropping entries.
+  $badLines = @($rawLines | Where-Object { $_ -and $_.IndexOf([char]0xFFFD) -ge 0 }).Count
+  if ($badLines -gt 0) { Write-Host ("TA-REMOTE-MANIFEST warn=path_encoding_suspect lines={0}" -f $badLines) }
+  $items = @()
+  try {
+    # PS 5.1 gotcha: ConvertFrom-Json emits a JSON array as ONE object, so @(<pipeline>) would wrap the
+    # entire array into a single element and every $it.Path/$it.Size would then read a whole column.
+    # Assign first (unwraps to Object[]), then wrap with @() to get the real element list.
+    $parsed = ($rawLines -join "`n") | ConvertFrom-Json
+    if ($null -ne $parsed) { $items = @($parsed) }
+  } catch {
+    Write-Host 'TA-REMOTE-MANIFEST status=INDETERMINATE detail=lsjson_unparsable fail_closed'
+    exit 2
+  }
+  $exclude = @{}
+  foreach ($d in @($cfg.guard.exclude_dirs)) { $exclude[[string]$d.ToLower()] = $true }
+  $exts = @{}
+  foreach ($e in @($cfg.guard.scan_ext)) { $exts[[string]$e.ToLower()] = $true }
+  $maxFiles = [int]$cfg.guard.max_files
+  $maxBytes = [long]$cfg.guard.max_file_bytes
+  $files = New-Object System.Collections.ArrayList
+  $truncated = $false
+  foreach ($it in $items) {
+    if ($files.Count -ge $maxFiles) { $truncated = $true; break }
+    $rel = ([string]$it.Path).Replace('\', '/').TrimStart('/')
+    if (-not $rel) { continue }
+    if (-not $exts.ContainsKey([System.IO.Path]::GetExtension($rel).ToLower())) { continue }
+    $segs = $rel -split '/'
+    $skip = $false
+    for ($i = 0; $i -lt ($segs.Length - 1); $i++) {
+      if ($exclude.ContainsKey($segs[$i].ToLower())) { $skip = $true; break }
+    }
+    if ($skip) { continue }
+    $size = [long]$it.Size
+    if ($size -gt $maxBytes) { continue }
+    $sha = ''
+    $md5 = ''
+    if ($null -ne $it.Hashes) {
+      foreach ($prop in $it.Hashes.PSObject.Properties) {
+        $kn = ([string]$prop.Name).ToUpper().Replace('-', '')
+        if ($kn -eq 'SHA256') { $sha = ([string]$prop.Value).ToUpper() }
+        elseif ($kn -eq 'MD5') { $md5 = ([string]$prop.Value).ToUpper() }
+      }
+    }
+    $ticks = 0
+    try {
+      $mt = [regex]::Replace([string]$it.ModTime, '(\.\d{7})\d+', '$1')
+      $ticks = ([datetimeoffset]::Parse($mt)).UtcDateTime.Ticks
+    } catch { $ticks = 0 }
+    [void]$files.Add(@{ rel = $rel; size = $size; mtime = $ticks; sha = $sha; md5 = $md5; source = ('rclone:' + $remoteRoot) })
+  }
+  if (-not (Test-Path -LiteralPath $syncDir)) { New-Item -ItemType Directory -Force -Path $syncDir | Out-Null }
+  $manifest = @{ side = 'ECS'; ts = (NowUtc); root = $remoteRoot; source = 'rclone'; truncated = $truncated; files = @($files) }
+  # Iron rule 5: overwriting a multi-MB file through the mount corrupts it (observed: the 3MB
+  # manifest-ecs.json ended up holding 3 concatenated JSON documents and Diff could not parse it).
+  # So the authoritative copy goes to the ECS local disk (never P:), then rclone publishes it to the
+  # shared dir by remote-direct write with --inplace.
+  $opsRoot = GetOpsRoot $cfg
+  if (-not $opsRoot) { $opsRoot = 'E:\ops\trae_agent' }
+  $exDir = Join-Path $opsRoot 'exchange'
+  if (-not (Test-Path -LiteralPath $exDir)) { New-Item -ItemType Directory -Force -Path $exDir | Out-Null }
+  $localOut = Join-Path $exDir 'manifest-ecs.json'
+  Set-Content -LiteralPath $localOut -Value ($manifest | ConvertTo-Json -Depth 5) -Encoding UTF8
+  $out = $remoteRoot.TrimEnd('/') + '/' + ([string]$cfg.sync_dir_name) + '/manifest-ecs.json'
+  $prevEap2 = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  $pubRc = 1
+  try {
+    & $rcExe copyto $localOut $out --inplace 2>&1 | Out-Null
+    $pubRc = $LASTEXITCODE
+  } catch {
+    $pubRc = 1
+  } finally {
+    $ErrorActionPreference = $prevEap2
+  }
+  if ($pubRc -ne 0) {
+    Write-Host ("TA-REMOTE-MANIFEST status=INDETERMINATE detail=manifest_publish_rc_{0} target={1} local={2} fail_closed" -f $pubRc, $out, $localOut)
+    exit 2
+  }
+  $withSha = @($files | Where-Object { $_.sha }).Count
+  $withMd5 = @($files | Where-Object { $_.md5 }).Count
+  Write-Host ("TA-REMOTE-MANIFEST side=ECS files={0} sha256={1} md5={2} truncated={3} out={4} local={5}" -f $files.Count, $withSha, $withMd5, $truncated, $out, $localOut)
+  exit 0
+}
+
+# ---------------- Diff ----------------
+if ($Mode -eq 'Diff') {
+  $mp = Join-Path $syncDir 'manifest-pc.json'
+  $me = Join-Path $syncDir 'manifest-ecs.json'
+  # ECS keeps the authoritative manifest-ecs.json on the local disk (writing multi-MB files through the
+  # mount corrupts them, see RemoteManifest); prefer that copy and fall back to the shared one.
+  if ($Side -eq 'ECS') {
+    $opsRoot = GetOpsRoot $cfg
+    if (-not $opsRoot) { $opsRoot = 'E:\ops\trae_agent' }
+    $localEc = Join-Path (Join-Path $opsRoot 'exchange') 'manifest-ecs.json'
+    if ([System.IO.File]::Exists($localEc)) { $me = $localEc }
+  }
+  # Test-Path reports False for existing FILES on the rclone/WinFsp mount (directories answer True),
+  # which would make Diff unreachable on ECS; .NET IO answers correctly on both local and mount paths.
+  if (-not ([System.IO.File]::Exists($mp)) -or -not ([System.IO.File]::Exists($me))) {
+    Write-Host 'TA-DIFF status=INDETERMINATE detail=missing_manifest fail_closed'
+    exit 2
+  }
+  Write-Host ("TA-DIFF source pc={0} ecs={1}" -f $mp, $me)
+  $pc = ((ReadText $mp) | ConvertFrom-Json)
+  $ec = ((ReadText $me) | ConvertFrom-Json)
+  # Key normalization: PC manifest rels use '\', rclone lsjson Path uses '/'. Unify to '/' or every
+  # entry would be misclassified as PC_ONLY + ECS_ONLY.
+  $pcMap = @{}
+  foreach ($f in @($pc.files)) { $pcMap[([string]$f.rel).Replace('\', '/').TrimStart('/')] = $f }
+  $ecMap = @{}
+  foreach ($f in @($ec.files)) { $ecMap[([string]$f.rel).Replace('\', '/').TrimStart('/')] = $f }
+  $all = @{}
+  foreach ($k in $pcMap.Keys) { $all[$k] = $true }
+  foreach ($k in $ecMap.Keys) { $all[$k] = $true }
+  # same: strict sha256 match. sameLax: equality proven by md5 (remote exposes no sha256) or size only.
+  # A size-only match can hide same-size edits, so it is counted separately and never reported as SAME.
+  # hashUnavail: no usable hash on either side (fail-visible, not fail-open: DIVERGED is still authoritative).
+  $same = 0; $pconly = 0; $ecsonly = 0; $diverged = 0; $sameLax = 0; $hashUnavail = 0
+  $tsTag = Get-Date -Format 'yyyyMMddHHmmss'
+  $qroot = Join-Path $syncDir ('quarantine\' + $tsTag + '\' + $Side.ToLower() + '-view')
+  $lines = New-Object System.Collections.ArrayList
+  foreach ($k in ($all.Keys | Sort-Object)) {
+    $inPc = $pcMap.ContainsKey($k)
+    $inEc = $ecMap.ContainsKey($k)
+    if ($inPc -and $inEc) {
+      $p = $pcMap[$k]; $e = $ecMap[$k]
+      $psha = ([string]$p.sha).ToUpper(); $esha = ([string]$e.sha).ToUpper()
+      $pmd5 = ([string]$p.md5).ToUpper(); $emd5 = ([string]$e.md5).ToUpper()
+      $matched = $false
+      $lax = $false
+      if ($psha -and $esha) {
+        if ($psha -eq $esha) { $matched = $true }
+      } elseif ($pmd5 -and $emd5) {
+        # security-hard-coded I.6 exemption: md5 here is a consistency comparison, never a security use.
+        if ($pmd5 -eq $emd5) { $matched = $true; $lax = $true }
+      } elseif (([long]$p.size) -eq ([long]$e.size)) {
+        $matched = $true; $lax = $true; $hashUnavail++
+      } else {
+        $hashUnavail++
+      }
+      if ($matched) {
+        if ($lax) { $sameLax++ } else { $same++ }
+      }
+      else {
+        $diverged++
+        [void]$lines.Add('DIVERGED ' + $k)
+        Write-Host ("TA-DIFF class=DIVERGED path={0}" -f $k)
+        try {
+          $srcFile = Join-Path $root ($k.Replace('/', '\'))
+          if ([System.IO.File]::Exists($srcFile)) {
+            $dst = Join-Path $qroot ($k.Replace('/', '\'))
+            $dstDir = Split-Path -Parent $dst
+            # Copy-Item from the mount fails with PathNotFound; .NET IO copy is the proven path.
+            [System.IO.Directory]::CreateDirectory($dstDir) | Out-Null
+            [System.IO.File]::WriteAllBytes($dst, [System.IO.File]::ReadAllBytes($srcFile))
+          }
+        } catch {
+          Write-Host ("TA-DIFF quarantine_error path={0}" -f $k)
+        }
+      }
+    } elseif ($inPc) {
+      $pconly++
+      [void]$lines.Add('PC_ONLY ' + $k)
+      Write-Host ("TA-DIFF class=PC_ONLY path={0}" -f $k)
+    } else {
+      $ecsonly++
+      [void]$lines.Add('ECS_ONLY ' + $k)
+      Write-Host ("TA-DIFF class=ECS_ONLY path={0}" -f $k)
+    }
+  }
+  $repDir = Join-Path $syncDir 'reports'
+  if (-not (Test-Path -LiteralPath $repDir)) { New-Item -ItemType Directory -Force -Path $repDir | Out-Null }
+  $rep = Join-Path $repDir ('diff-' + $tsTag + '.txt')
+  $header = ("ts={0} side={1} same={2} same_lax={3} hash_unavailable={4} pc_only={5} ecs_only={6} diverged={7} pc_manifest_ts={8} ecs_manifest_ts={9}" -f (NowUtc), $Side, $same, $sameLax, $hashUnavail, $pconly, $ecsonly, $diverged, [string]$pc.ts, [string]$ec.ts)
+  Set-Content -LiteralPath $rep -Value (@($header) + @($lines)) -Encoding UTF8
+  Write-Host ("TA-DIFF-SUMMARY same={0} same_lax={1} hash_unavailable={2} pc_only={3} ecs_only={4} diverged={5} report={6}" -f $same, $sameLax, $hashUnavail, $pconly, $ecsonly, $diverged, $rep)
+  if ($diverged -gt 0) { exit 1 } else { exit 0 }
+}
+
+# ---------------- Rules (iron-rule enforcement, report location only, never values) ----------------
+if ($Mode -eq 'Rules') {
+  # Iron rule 2: Get-ChildItem -Recurse on the P: mount (C:\mnt\pcweb) hangs. Rules is a PC-side scan only,
+  # so refuse the ECS view the same way Manifest does instead of silently enumerating the mount.
+  if ($Side -eq 'ECS') {
+    Write-Host 'TA-RULES status=REFUSED detail=ecs_rules_forbidden use=PC exit=3'
+    exit 3
+  }
+  $script:hits = 0
+  $secretRe = '(?i)(api[_-]?key|apikey|secret|password|passwd|private[_-]?key|access[_-]?key)\s*[:=]\s*["'']?[A-Za-z0-9+/=_\-]{12,}'
+  $exts = @{}
+  foreach ($e in @($cfg.guard.scan_ext)) { $exts[[string]$e.ToLower()] = $true }
+  $rootLen = $root.Length
+  $syncName = ([string]$cfg.sync_dir_name).ToLower()
+  Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
+    $f = $_
+    if ($f.Length -gt 1048576) { return }
+    if (-not $exts.ContainsKey($f.Extension.ToLower())) { return }
+    $rel = $f.FullName.Substring($rootLen).TrimStart('\')
+    $segs = $rel -split '\\'
+    for ($i = 0; $i -lt ($segs.Length - 1); $i++) {
+      if ($segs[$i].ToLower() -eq $syncName) { return }
+      if ($segs[$i].ToLower() -eq '.git') { return }
+    }
+    if (($segs.Length -eq 1) -and ($f.Name -match '^(probe.*\.ps1|.*\.tmp|.*-probe-.*)$')) {
+      $script:hits++
+      Write-Host ("TA-RULES hit=temp_litter file={0}" -f $rel)
+    }
+    try {
+      $ln = 0
+      Get-Content -LiteralPath $f.FullName -Encoding UTF8 -TotalCount 5000 -ErrorAction SilentlyContinue | ForEach-Object {
+        $ln++
+        if ($_ -match $secretRe) {
+          $script:hits++
+          Write-Host ("TA-RULES hit=secret file={0} line={1}" -f $rel, $ln)
+        }
+      }
+    } catch { }
+  }
+  Write-Host ("TA-RULES-SUMMARY hits={0}" -f $script:hits)
+  if ($script:hits -gt 0) { exit 1 } else { exit 0 }
+}
+
+# ---------------- Verify (ECS side: targeted spot-check vs manifest-pc; NO P: enumeration, iron rule 2) ----------------
+if ($Mode -eq 'Verify') {
+  $mp = Join-Path $syncDir 'manifest-pc.json'
+  if (-not ([System.IO.File]::Exists($mp))) {
+    Write-Host 'TA-VERIFY status=INDETERMINATE detail=missing_manifest_pc fail_closed'
+    exit 2
+  }
+  $pc = ((ReadText $mp) | ConvertFrom-Json)
+  $entries = @($pc.files | Sort-Object -Property rel)
+  $total = $entries.Count
+  $sampleN = 100
+  $vs = $cfg.guard.verify_sample
+  if ($null -ne $vs) { $sampleN = [int]$vs }
+  $opsState = Join-Path (GetOpsRoot $cfg) 'state'
+  try { New-Item -ItemType Directory -Force -Path $opsState | Out-Null } catch { }
+  $offFile = Join-Path $opsState 'verify-offset.txt'
+  $offset = 0
+  if (Test-Path -LiteralPath $offFile) { try { $offset = [int]((Get-Content -LiteralPath $offFile -Raw).Trim()) } catch { $offset = 0 } }
+  if (($total -eq 0) -or ($offset -ge $total)) { $offset = 0 }
+  $nowTicks = (Get-Date).ToUniversalTime().Ticks
+  $ok = 0; $missing = 0; $mismatch = 0; $fresh = 0; $checked = 0; $retried = 0; $staleBaseline = 0
+  # BASELINE_STALE cross-check table: manifest-pc.json can legitimately lag behind PC-side edits, so a
+  # size mismatch alone does not prove drift. The ECS view (manifest-ecs.json, rclone remote-direct) is
+  # used as the second opinion; only reason=size is downgradeable, sha conflicts always stay fail-closed.
+  $ecsSizeByRel = @{}
+  try {
+    $ecsCands = @()
+    $opsR = GetOpsRoot $cfg
+    if ($opsR) { $ecsCands += (Join-Path $opsR 'exchange\manifest-ecs.json') }
+    $ecsCands += (Join-Path $syncDir 'manifest-ecs.json')
+    foreach ($cand in $ecsCands) {
+      if (-not ([System.IO.File]::Exists($cand))) { continue }
+      $em = ((ReadText $cand) | ConvertFrom-Json)
+      foreach ($fe in @($em.files)) {
+        if ($null -eq $fe) { continue }
+        $ecsSizeByRel[([string]$fe.rel).Replace('\', '/')] = [long]$fe.size
+      }
+      break
+    }
+  } catch { Write-Host 'TA-VERIFY warn=manifest_ecs_unavailable baseline_stale_check_off' }
+  for ($i = 0; ($i -lt $sampleN) -and ($i -lt $total); $i++) {
+    $idx = ($offset + $i) % $total
+    $e = $entries[$idx]
+    $rel = [string]$e.rel
+    $ageSec = ($nowTicks - [long]$e.mtime) / 10000000.0
+    if ($ageSec -lt 120) { $fresh++; continue }
+    $checked++
+    $p = Join-Path $root $rel
+    if (-not ([System.IO.File]::Exists($p))) {
+      $missing++
+      Write-Host ("TA-VERIFY class=MISSING_ON_ECS path={0}" -f $rel)
+      continue
+    }
+    try {
+      # Get-Item / Get-FileHash raise PathNotFound on the rclone/WinFsp mount even for existing files,
+      # so size and SHA256 are derived from raw bytes read through .NET IO (same path as ReadText).
+      $bytes = [System.IO.File]::ReadAllBytes($p)
+      $mm = $false; $reason = ''
+      if ([long]$bytes.Length -ne [long]$e.size) { $mm = $true; $reason = 'size' }
+      else {
+        $alg = [System.Security.Cryptography.SHA256]::Create()
+        try { $h = [System.BitConverter]::ToString($alg.ComputeHash($bytes)).Replace('-', '') } finally { $alg.Dispose() }
+        if ([string]$h -ne ([string]$e.sha).ToUpper()) { $mm = $true; $reason = 'sha' }
+      }
+      if ($mm) {
+        # Transient-false-positive guard: one ReadAllBytes pass can catch the mount mid-propagation
+        # (observed: 30 of 31 size mismatches were byte-identical on a second read). Wait past the
+        # ~3s async propagation window and re-read once; only a persistent difference is real drift.
+        Start-Sleep -Milliseconds 1500
+        if ([System.IO.File]::Exists($p)) {
+          $bytes = [System.IO.File]::ReadAllBytes($p)
+          $mm = $false; $reason = ''
+          if ([long]$bytes.Length -ne [long]$e.size) { $mm = $true; $reason = 'size' }
+          else {
+            $alg = [System.Security.Cryptography.SHA256]::Create()
+            try { $h = [System.BitConverter]::ToString($alg.ComputeHash($bytes)).Replace('-', '') } finally { $alg.Dispose() }
+            if ([string]$h -ne ([string]$e.sha).ToUpper()) { $mm = $true; $reason = 'sha' }
+          }
+          if (-not $mm) { $retried++ }
+        }
+      }
+      $staleHit = $false
+      if ($mm -and ($reason -eq 'size')) {
+        # Second opinion: if the ECS view of the same rel agrees with the bytes just read, the PC
+        # manifest entry is stale (legitimate PC-side edit) rather than the file being wrong.
+        # Visible but non-failing; sha conflicts are never downgraded (fail-closed).
+        $k = $rel.Replace('\', '/')
+        if ($ecsSizeByRel.ContainsKey($k) -and ([long]$ecsSizeByRel[$k] -eq [long]$bytes.Length)) {
+          $staleHit = $true
+          $mm = $false
+        }
+      }
+      if ($mm) {
+        $mismatch++
+        Write-Host ("TA-VERIFY class=HASH_MISMATCH path={0} reason={1}" -f $rel, $reason)
+        try {
+          $tsTag = Get-Date -Format 'yyyyMMddHHmmss'
+          $qroot = Join-Path $syncDir ('quarantine\' + $tsTag + '\ecs-view')
+          $dst = Join-Path $qroot $rel
+          $dstDir = Split-Path -Parent $dst
+          # Copy-Item from the mount fails with PathNotFound; .NET IO copy is the proven path.
+          [System.IO.Directory]::CreateDirectory($dstDir) | Out-Null
+          [System.IO.File]::WriteAllBytes($dst, $bytes)
+        } catch { Write-Host ("TA-VERIFY quarantine_error path={0}" -f $rel) }
+      } elseif ($staleHit) {
+        $staleBaseline++
+        Write-Host ("TA-VERIFY class=BASELINE_STALE path={0} reason=size pc_size={1} actual_size={2}" -f $rel, $e.size, $bytes.Length)
+      } else { $ok++ }
+    } catch {
+      $missing++
+      Write-Host ("TA-VERIFY class=READ_ERROR path={0}" -f $rel)
+    }
+  }
+  $newOff = 0
+  if ($total -gt 0) { $newOff = ($offset + $sampleN) % $total }
+  # Fail-visible: a swallowed write error silently freezes the rotating window on the same sample forever
+  # (observed: running as an interactive identity on E: left the offset at 2300 while the run reported
+  # offset_next=2400, so every round re-checked the same files and coverage never advanced).
+  $offPersisted = $newOff
+  try {
+    [System.IO.File]::WriteAllText($offFile, [string]$newOff, (New-Object System.Text.UTF8Encoding($false)))
+  } catch {
+    $offPersisted = $offset
+    Write-Host ("TA-VERIFY warn=offset_persist_failed file={0} wanted={1} kept={2}" -f $offFile, $newOff, $offset)
+  }
+  $offOk = 0
+  if ($offPersisted -eq $newOff) { $offOk = 1 }
+  Write-Host ("TA-VERIFY-SUMMARY checked={0} ok={1} missing={2} mismatch={3} skipped_fresh={4} total={5} offset_next={6} offset_persisted={7} retried={8} baseline_stale={9}" -f $checked, $ok, $missing, $mismatch, $fresh, $total, $newOff, $offOk, $retried, $staleBaseline)
+  if (($missing -gt 0) -or ($mismatch -gt 0)) { exit 1 } else { exit 0 }
+}
+
+# ---------------- Canary (PC side: write canary, wait ack, measure roundtrip) ----------------
+if ($Mode -eq 'Canary') {
+  if (-not (Test-Path -LiteralPath $syncDir)) { New-Item -ItemType Directory -Force -Path $syncDir | Out-Null }
+  $id = [guid]::NewGuid().ToString('N').Substring(0,10)
+  $cf = Join-Path $syncDir ('canary-' + $id + '.txt')
+  $af = Join-Path $syncDir ('ack-' + $id + '.txt')
+  $t0 = Get-Date
+  Set-Content -LiteralPath $cf -Value ('t0=' + $t0.ToUniversalTime().ToString('o')) -Encoding UTF8
+  $deadline = $t0.AddSeconds($TimeoutSec)
+  $ok = $false
+  while ((Get-Date) -lt $deadline) {
+    if (Test-Path -LiteralPath $af) { $ok = $true; break }
+    Start-Sleep -Milliseconds 500
+  }
+  $ms = [long]((Get-Date) - $t0).TotalMilliseconds
+  $status = 'TIMEOUT'
+  if ($ok) { $status = 'OK' }
+  $led = Join-Path $syncDir 'ledger-pc.jsonl'
+  try {
+    $e = @{ ts = (NowUtc); host = $env:COMPUTERNAME; kind = 'canary'; id = $id; status = $status; roundtrip_ms = $ms }
+    Add-Content -LiteralPath $led -Value ($e | ConvertTo-Json -Compress -Depth 5) -Encoding UTF8
+  } catch { }
+  Write-Host ("TA-CANARY id={0} status={1} roundtrip_ms={2} timeout_sec={3}" -f $id, $status, $ms, $TimeoutSec)
+  if ($ok) { exit 0 } else { exit 1 }
+}
+
+# ---------------- Ack (ECS side: answer pending canaries; never delete, copy/write only) ----------------
+if ($Mode -eq 'Ack') {
+  if (-not (Test-Path -LiteralPath $syncDir)) {
+    Write-Host 'TA-ACK status=NO_SYNC_DIR'
+    exit 1
+  }
+  $script:n = 0
+  $cans = @(Get-ChildItem -LiteralPath $syncDir -Filter 'canary-*.txt' -File -ErrorAction SilentlyContinue)
+  foreach ($c in $cans) {
+    $ackName = $c.Name -replace '^canary-', 'ack-'
+    $ackPath = Join-Path $syncDir $ackName
+    if (-not (Test-Path -LiteralPath $ackPath)) {
+      try {
+        Set-Content -LiteralPath $ackPath -Value ('t1=' + (NowUtc)) -Encoding UTF8
+        $script:n++
+        Write-Host ("TA-ACK canary={0}" -f $c.Name)
+      } catch { }
+    }
+  }
+  if ($cans.Count -gt 100) { Write-Host 'TA-ACK CLEANUP-NEEDED canary_count_over_100_use_rclone' }
+  Write-Host ("TA-ACK-SUMMARY acked={0} pending_canaries={1}" -f $script:n, $cans.Count)
+  exit 0
+}

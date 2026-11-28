@@ -1,0 +1,7 @@
+
+{"defect_id": "D-ENV-4090D-KERNELWARMUP", "detector": "env_patch_importer", "label": "tp", "note": "H-03 A/B 实测验证(+68.7%)", "ts": "2026-11-14T09:20:00Z", "source": "gate_verdict"}
+{"defect_id": "D-ENV-OMNI-EAGER-TRUE", "detector": "yaml_evidence_importer", "label": "fp", "note": "H-02 A/B 实测否证(数字见 h0x_analysis.json/KB)", "ts": "2026-11-14T12:59:36Z", "source": "gate_verdict"}
+{"defect_id": "D-ENV-OMNI-PREFIXCACHING-OFF", "detector": "yaml_evidence_importer", "label": "fp", "note": "H-01 A/B 实测否证(数字见 h0x_analysis.json/KB)", "ts": "2026-11-14T12:59:36Z", "source": "gate_verdict"}
+{"defect_id": "D-ENV-4090D-KERNELWARMUP", "detector": "env_patch_importer", "label": "tp", "note": "H-05 裸机/端到端 TTFT 方差对照实测确认(数字见 h05_analysis.json/KB)", "ts": "2026-11-14T16:31:58Z", "source": "gate_verdict"}
+{"defect_id": "D-ENV-4090D-FLASHINFER", "detector": "env_patch_importer", "label": "fp", "note": "H-04 flashinfer sampler A/B 实测否证(+1.37%<5%, CI>0; JIT 环境已修复可复用)", "ts": "2026-11-14T17:19:00Z", "source": "gate_verdict"}
+{"defect_id": "D-ENV-BJ6000-ED25519-FALSEOK", "detector": "env_patch_importer", "label": "tp", "note": "H-07 前置断言实测确认(暴露时延 -599.8s, 零误拒)", "ts": "2026-11-14T19:38:29Z", "source": "gate_verdict"}

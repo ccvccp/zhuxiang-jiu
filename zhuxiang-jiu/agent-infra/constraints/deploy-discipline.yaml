@@ -1,0 +1,13 @@
+id: deploy-discipline
+description: "部署纪律(竹香酒双服务器专属)"
+activates_when:
+  - 'scene == "DEPLOY"'
+  - 'tags includes "deploy"'
+priority: 99
+conflicts_with: []
+requires: ["dual-end-sync"]
+template: |
+  部署五步缺一不可: 改本地三副本 -> tgz含目标路径前缀 -> 海外scp脚本文件
+  (禁内联ssh) / ECS走OSS+云助手(InvokeId用真实值) -> 改前先备份 ->
+  本机curl带 -H 'Host:' 验证, 终以公网域名为准
+  改 js/css 必须 v= 升位; bundle 热修必须换 URL(immutable 缓存不可召回)

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """定字段: djgc 完整 tr 行 + sdc 榜单条目行"""
 import io
 import re

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """10-16 凌晨首个多源自动采集周期复盘:
 ① crawl_job 执行状态 ② 各源快照增量(vs 711 基线) ③ contentType 落快照
 ④ matcher 互链/is_ai_drama 增量(vs 297/16 基线)"""

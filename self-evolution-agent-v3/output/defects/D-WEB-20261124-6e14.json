@@ -1,0 +1,52 @@
+{
+  "defect_id": "D-WEB-20261124-6e14",
+  "layer": "data",
+  "detector": "traffic_data_probe",
+  "title": "CDN缓存命中率显著下降",
+  "evidence": [
+    {
+      "metric": "cdn_hit_rate",
+      "baseline": 85.0,
+      "current": 72.0,
+      "ci95": [
+        -14.0,
+        -12.0
+      ],
+      "window": "验证窗口12h"
+    }
+  ],
+  "scope": {
+    "site_id": "main_site",
+    "config_version": "v3.0",
+    "env": "prod",
+    "domains": [
+      "static",
+      "image",
+      "page"
+    ]
+  },
+  "severity": {
+    "score": 0.742,
+    "grade": "S2",
+    "impact": 0.867,
+    "prevalence": 0.8,
+    "confidence": 0.9,
+    "fixability": 0.8,
+    "risk": 0.2
+  },
+  "hypothesized_causes": [
+    "缓存规则变更",
+    "缓存过期时间过短",
+    "URL参数污染"
+  ],
+  "replay": {
+    "reproduce_cmd": "bench/cdn_test --hit-rate",
+    "artifacts": [
+      "trace/cdn_hit.log"
+    ]
+  },
+  "status": "open",
+  "false_positive_history": 0,
+  "scene": "website",
+  "type": "cdn_hit_rate_drop"
+}

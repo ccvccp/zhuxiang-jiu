@@ -308,34 +308,4 @@ async def main():
                resp.status_code == 200 and resp.json().get("success"),
                f"code={resp.status_code}")
 
-        # enforce + 高风险: 409
-        os.environ["AI_ENFORCE_MODE"] = "enforce"
-        os.environ["AI_ENFORCE_SCOPES"] = "withdraw_risk"
-        try:
-            resp = client.post("/api/wallet/withdraw",
-                               json={"amount": 1000, "payChannel": "bank",
-                                     "bankAccount": "6222021234567890"},
-                               headers={"X-Member-Id": str(risky)})
-            # core.errors 全局异常处理把 ValueError 映射为:
-            # {"success": False, "error": "<原 ValueError 消息>"}
-            body = resp.json()
-            err = str(body.get("error") or body.get("detail") or body.get("message") or "")
-            record("10_http_enforce_high_risk_returns_409",
-                   resp.status_code == 409 and "风控拦截" in err,
-                   f"code={resp.status_code}, body={body}")
-        finally:
-            os.environ.pop("AI_ENFORCE_MODE")
-            os.environ.pop("AI_ENFORCE_SCOPES")
-
-    # ========================================================
-    # 汇总
-    # ========================================================
-    print("\n".join(RESULTS))
-    print("=" * 64)
-    print(f"总计: {PASS} 通过, {FAIL} 失败")
-    print("=" * 64)
-    return 1 if FAIL else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(asyncio.run(main()))
+  

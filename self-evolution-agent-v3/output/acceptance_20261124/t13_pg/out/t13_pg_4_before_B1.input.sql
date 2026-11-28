@@ -1,0 +1,1 @@
+SELECT event_id, model_id, defect_type, severity_score, evidence, detected_at FROM gate.defect_event ORDER BY event_id;

@@ -1,0 +1,11 @@
+id: evolution-aware
+description: "进化感知(所有场景强制)"
+activates_when:
+  - 'scene in ["TOOL", "API", "MODEL", "CONFIG", "DEPLOY", "SPA_PATCH", "MQ_PRODUCER"]'
+priority: 100
+conflicts_with: []
+requires: []
+template: |
+  开工前查询 agent-infra/evolution_log.json(进化知识库), 优先复用已验证模式
+  关键逻辑处写进化注释: # [进化 日期] 结论, 源自 事故: 教训
+  交付后新事实(缺陷/根因/修复/新规则)追加三元组入库

@@ -1,0 +1,11 @@
+id: model-validation
+description: "数据模型/DTO 校验与序列化"
+activates_when:
+  - 'scene == "MODEL"'
+priority: 90
+conflicts_with: []
+requires: ["schema-mirror"]
+template: |
+  模型字段必须带默认值或显式 Optional; 序列化约定与 Redis 契约对齐:
+  嵌套结构(tags/scenes/images 等)存 JSON 字符串, bool→1/0, 数字可字符串
+  (反序列化还原, 参考 _serialize/_deserialize_product 契约)

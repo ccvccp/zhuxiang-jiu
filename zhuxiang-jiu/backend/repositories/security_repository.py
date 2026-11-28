@@ -53,6 +53,12 @@ REPUTATION_BLACKLIST_MAX = 30.0
 RANGE_MATCH_THRESHOLD = 1000
 _TI_VERSION = 0
 _TI_RANGE_CACHE: tuple | None = None
+# P6-2: 小规模(段数 < 阈值)线性匹配的记录快照缓存——
+# 旧路径每请求都 list_threatintel()(Redis 模式 = KEYS 全库
+# 326k 键扫描 ≈23ms, 且阻塞服务端); 与区间缓存同版本戳
+# 失效(save/save_many/clear 均递增 _TI_VERSION), 返回字段
+# 口径不变。规模上限受 RANGE_MATCH_THRESHOLD 约束。
+_TI_LINEAR_CACHE: tuple | None = None
 
 
 def reputation_status(score: float) -> str:
@@ -942,7 +948,7 @@ class Security43Repository:
         v6/非法), 二分命中返回内联记录(零 Redis 往返)。
         """
         import ipaddress
-        global _TI_RANGE_CACHE
+        global _TI_RANGE_CACHE, _TI_LINEAR_CACHE
         ip_int = self._fast_v4_int(ip)
         if ip_int is not None:
             version = 4
@@ -964,12 +970,17 @@ class Security43Repository:
                 else v6_family
             return self._match_bisect(ip_int, family)
 
-        # 线性路径(既有口径)
+        # 线性路径(既有口径, P6-2 记录快照缓存:
+        # 首次/版本变更后全量取一次, 之后零 Redis 往返)
         try:
             addr = ipaddress.ip_address(ip)
         except ValueError:
             return None
-        for r in await self.list_threatintel():
+        if _TI_LINEAR_CACHE is None or \
+                _TI_LINEAR_CACHE[0] != _TI_VERSION:
+            _TI_LINEAR_CACHE = (_TI_VERSION,
+                                await self.list_threatintel())
+        for r in _TI_LINEAR_CACHE[1]:
             cidr = str(r.get("actorKey", ""))[len("threatintel:"):]
             try:
                 if addr in ipaddress.ip_network(cidr):

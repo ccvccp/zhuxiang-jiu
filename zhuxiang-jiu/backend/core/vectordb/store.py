@@ -370,6 +370,11 @@ def open_store(backend: str = "", uri: str = "", table: str = "",
         auto    默认; 试 Lance, 缺依赖则回退内存并告警
         lance   强制 Lance; 缺依赖直接抛 ImportError(生产建议)
         memory  强制内存(测试/本地)
+
+    VECTORDB_STRICT(env, 默认 off): 与 backend 正交的硬失败开关。
+        取 on/1/true/yes 时, auto 档缺依赖不再回退内存而是抛
+        ImportError —— 防生产静默退化成"重启即丢向量库";
+        off 保持 fail-open(本地/CI 零依赖可跑)。
     """
     want = (backend or os.environ.get("VECTORDB_BACKEND", "auto")
             ).strip().lower()
@@ -388,6 +393,12 @@ def open_store(backend: str = "", uri: str = "", table: str = "",
     except ImportError as exc:
         if want == "lance":
             raise
+        strict = os.environ.get("VECTORDB_STRICT", "").strip().lower()
+        if strict in ("1", "on", "true", "yes"):
+            raise ImportError(
+                "vectordb_lance_unavailable(VECTORDB_STRICT=%s 拒绝回退"
+                "内存后端; 生产须装 lancedb/pyarrow): %s" % (strict, exc)
+            ) from exc
         logger.warning("vectordb_lance_unavailable(回退内存后端): %s", exc)
         return MemoryStore(**kwargs)
 

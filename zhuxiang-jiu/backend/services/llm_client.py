@@ -63,12 +63,14 @@ ASR 双 provider(P0 小竹 Fun-ASR 接入):
         ...
 """
 
+import base64
 import json
 import logging
 import os
 import struct
 import threading
 import time
+import urllib.error
 import urllib.request
 
 logger = logging.getLogger(__name__)
@@ -91,6 +93,29 @@ def set_llm_throttle(seconds: float) -> None:
 def llm_throttle_remaining() -> float:
     """当前节流剩余秒数(观测面)"""
     return max(0.0, _llm_throttle_until - time.time())
+
+
+# 2026-11-24 上游限流(429 limit_requests)自适应退避:
+# 真机实证 qwen-turbo 档触发百炼 RPM 限流后, 窗口内每次请求都
+# 快速 429(实测 32~90ms 拒绝), 旧逻辑无退避持续重发——占用线程池
+# 并在网络抖动叠加读超时时拉长语音轮。命中 429 后进程内冷却,
+# 窗口内 chat 直接返回 None 走 rule 轨(与 HRM 降频同 fail-soft 语义);
+# 冷却到期自然恢复, 无需重启。重启清零可接受(同既有 throttle 范式)。
+_RATE_LIMIT_BACKOFF_SEC = 30.0
+_rate_limit_until = 0.0
+
+
+def _note_rate_limit() -> None:
+    global _rate_limit_until
+    _rate_limit_until = time.time() + _RATE_LIMIT_BACKOFF_SEC
+    logger.warning(
+        "llm_rate_limited(429): backoff %.0fs, fallback rule",
+        _RATE_LIMIT_BACKOFF_SEC)
+
+
+def rate_limit_remaining() -> float:
+    """限流退避剩余秒数(观测面)"""
+    return max(0.0, _rate_limit_until - time.time())
 
 # ============================================================
 # P2·H2 完善: 智谱 keep-alive 连接池(后端→智谱链路)
@@ -164,6 +189,139 @@ def _wav_intact(data: bytes) -> bool:
     except struct.error:
         return False
     return riff_sz + 8 <= len(data)
+
+
+def _tts_audio_intact(data: bytes, ctype: str) -> bool:
+    """TTS 音频完整性判定(XZ-T-07: 解绑「只认 WAV」的模型替换锁死)
+
+    WAV 走 _wav_intact 严格校验(RIFF 声明长度须与实际一致, 截断
+    坏流直接判废); MP3(ID3 头 / 0xFF 帧同步)视为完整可播; 其余
+    格式要求 Content-Type 声明为 audio/* 才放行。这样 cogtts 换到
+    返回 mp3 的模型时不再全线 503。
+    """
+    if not isinstance(data, bytes) or len(data) <= 500:
+        return False
+    if data[:4] == b"RIFF" and data[8:12] == b"WAVE":
+        return _wav_intact(data)
+    if data[:3] == b"ID3":
+        return True
+    if data[0] == 0xFF and (data[1] & 0xE0) == 0xE0:
+        return True
+    return ctype.startswith("audio/")
+
+
+# XZ-T-01 TTS 文本归一化唯一入口(整句轨/流式轨/路由/预合成共用)
+# 1) 货币符读法展开: ¥ 等符号 cogtts 直接回错误 JSON(08:20 实证
+#    「¥398，」切片 bad_response → 播报缺块无声)
+# 2) 200 字上限改为"句末标点回退 + 显式省略提示", 不再静默截断
+# 输出恒 ≤200 字且幂等(已归一化文本再入不变)。V12 M3: 路由长文
+# 改分句拼接完整播报, 路由侧传 max_chars=None 取消省略; 缓存键
+# 同步改全文入哈希(tts_cache_key, 不再 200 截断)。
+_TTS_TEXT_MAX = 200
+_TTS_HEAD_MAX = 190          # 省略提示 10 字, 留足总长余量
+_TTS_HEAD_MIN = 100          # 回退位置过前则改硬截(避免砍掉大半句)
+_TTS_ELLIPSIS = "（内容较长，已省略）"
+_TTS_SENT_END = "。！？；!?;"
+
+
+def _expand_tts_currency(t: str) -> str:
+    """货币符读法展开(¥/￥/＄ cogtts 无法直读)"""
+    return (t.replace("¥", "元")
+             .replace("＄", "美元")
+             .replace("￥", "元"))
+
+
+def normalize_tts_text(text: str,
+                       max_chars: int | None = _TTS_TEXT_MAX) -> str:
+    """TTS 文本归一化(超长显式省略 + 货币符展开)
+
+    max_chars=None 取消截断(V12 M3: 路由长文由 voice_router
+    分句拼接完整播报, 不再"内容较长已省略")。
+    """
+    t = _expand_tts_currency(str(text or "").strip())
+    if not t:
+        return ""
+    if max_chars is not None and len(t) > max_chars:
+        head = t[:_TTS_HEAD_MAX]
+        cut = max(head.rfind(c) for c in _TTS_SENT_END)
+        if cut >= _TTS_HEAD_MIN:
+            head = head[:cut + 1]
+        out = head + _TTS_ELLIPSIS
+        logger.info("tts_truncated orig=%d kept=%d",
+                    len(t), len(out))
+        return out
+    return t
+
+
+# XZ-V12-M3: >60 字长文本分句合成再拼接(长句尾段漂移/截断
+# 实证)——句末标点优先, 超长句次级逗号切, 贪心合并至 ≤60 字;
+# 不变量 "".join(parts) == 原文(不丢字不改字, 缓存键同源)
+_TTS_SPLIT_LIMIT = 60
+_TTS_SPLIT_END = "。！？!?；;"
+_TTS_SPLIT_SUB = "，,、"
+
+
+def _split_tts_sentences(t: str,
+                         limit: int = _TTS_SPLIT_LIMIT) -> list[str]:
+    """长文本分句(每段 ≤limit 字, join 后与原文逐字一致)"""
+    import re
+    if len(t) <= limit:
+        return [t]
+    raw = [s for s in re.split(
+        f"(?<=[{_TTS_SPLIT_END}])", t) if s]
+    pieces: list[str] = []
+    for s in raw:
+        while len(s) > limit:
+            cut = max(s.rfind(c, 0, limit) for c in _TTS_SPLIT_SUB)
+            if cut < limit // 2:
+                cut = limit - 1   # 无次级标点/切点过前 → 硬切
+            pieces.append(s[:cut + 1])
+            s = s[cut + 1:]
+        if s:
+            pieces.append(s)
+    parts: list[str] = []
+    buf = ""
+    for p in pieces:
+        if buf and len(buf) + len(p) > limit:
+            parts.append(buf)
+            buf = p
+        else:
+            buf += p
+    if buf:
+        parts.append(buf)
+    return parts
+
+
+def _concat_wav_parts(parts: list[bytes]) -> bytes | None:
+    """拼接多段 WAV(声道/位宽/采样率一致才拼)
+
+    任何异常/格式不一致 → None, 由调用方回退整句合成
+    (fail-soft, 不打断降级链)。
+    """
+    import io
+    import wave
+    try:
+        params = None
+        frames = []
+        for data in parts:
+            with wave.open(io.BytesIO(data), "rb") as w:
+                p = (w.getnchannels(), w.getsampwidth(),
+                     w.getframerate())
+                if params is None:
+                    params = p
+                elif p != params:
+                    return None
+                frames.append(w.readframes(w.getnframes()))
+        out = io.BytesIO()
+        with wave.open(out, "wb") as w:
+            w.setnchannels(params[0])
+            w.setsampwidth(params[1])
+            w.setframerate(params[2])
+            w.writeframes(b"".join(frames))
+        return out.getvalue()
+    except Exception:
+        return None
+
 
 # 视觉理解超时秒(图片/视频理解显著慢于纯文本, 单独放宽)
 _VISION_TIMEOUT = int(os.environ.get("LLM_VISION_TIMEOUT", "60"))
@@ -254,6 +412,73 @@ def current_asr_model() -> str:
     return os.environ.get("ASR_MODEL", "glm-asr-2512")
 
 
+def detect_audio_format(data: bytes, fallback: str = "mp3") -> str:
+    """按音频头探测真实容器格式(XZ-B-07)
+
+    上游按 format 字段解码, 原先仅凭文件后缀判定——webm/裸 PCM/
+    错误扩展名一律被标成 mp3, 上游解码失败或识别全空。此处按内容
+    探测, 只映射有把握的 wav/mp3; 其余(webm/ogg/flac/裸 PCM)回退
+    调用方给的兜底值并留痕, 不改变现有可用路径的行为。
+
+    Returns: "wav" / "mp3" / fallback
+    """
+    head = data[:16] if data else b""
+    if len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WAVE":
+        return "wav"
+    if head[:3] == b"ID3":
+        return "mp3"
+    # MPEG 帧同步: 首字节 0xFF + 次字节高 3 位全 1
+    if len(head) >= 2 and head[0] == 0xFF and (head[1] & 0xE0) == 0xE0:
+        return "mp3"
+    logger.info("asr_audio_format_unknown head=%s fallback=%s",
+                head[:4].hex(), fallback)
+    return fallback
+
+
+# XZ-A-02 热词权重分层(唯一入口: 整段轨/流式轨共用)
+# 百炼即时热词 vocabulary 是 {词: 权重} 键值对(权重 1~50)。原先
+# 两轨都以固定权重 5 注入, 品牌词/酒名/度数这类关键偏置词与普通
+# 纠错词同权, 长词表还会互相稀释。此处按调用方给的顺序分层: 靠前
+# 的核心词取高权重, 其余普通档; 调用方也可显式传 ("词", 权重)
+# 元组覆盖。词表容量上限 120(对齐百炼 vocabulary 上限)。
+_HOTWORD_TABLE_MAX = 120
+_HOTWORD_CORE_N = 40
+_HOTWORD_CORE_W = 20
+_HOTWORD_BASE_W = 5
+_HOTWORD_WEIGHT_MIN = 1
+_HOTWORD_WEIGHT_MAX = 50
+
+
+def hotword_vocabulary(hotwords) -> dict[str, int]:
+    """热词 → 百炼即时热词 vocabulary(带权重分层)
+
+    元素支持 "词" 或 ("词", 权重)。未带权重者按位置分层: 前
+    _HOTWORD_CORE_N 个核心词取 _HOTWORD_CORE_W, 其余 _HOTWORD_BASE_W;
+    权重夹在 1~50, 词表截断到 120 条; 同词重复取较大权重。
+    """
+    out: dict[str, int] = {}
+    for idx, item in enumerate(list(hotwords or [])):
+        if isinstance(item, (tuple, list)) and len(item) >= 2:
+            word = str(item[0]).strip()
+            try:
+                weight = int(item[1])
+            except (TypeError, ValueError):
+                weight = _HOTWORD_BASE_W
+        else:
+            word = str(item).strip()
+            weight = (_HOTWORD_CORE_W if idx < _HOTWORD_CORE_N
+                      else _HOTWORD_BASE_W)
+        if not word:
+            continue
+        weight = max(weight, out.get(word, 0))
+        weight = max(_HOTWORD_WEIGHT_MIN,
+                     min(_HOTWORD_WEIGHT_MAX, weight))
+        out[word] = weight
+        if len(out) >= _HOTWORD_TABLE_MAX:
+            break
+    return out
+
+
 def log_feature_status() -> None:
     """启动时输出各轨开关状态(P4.1 部署加固)
 
@@ -322,6 +547,11 @@ class LLMProviderClient:
         if time.time() < _llm_throttle_until:
             logger.info("llm_chat_throttled(81号 HRM red 降频窗口)")
             return None
+        # 429 退避窗口内不重发, 直接回退 rule 轨(省线程池/网络往返)
+        if time.time() < _rate_limit_until:
+            logger.info("llm_chat_skipped(429 backoff %ds left)",
+                        round(_rate_limit_until - time.time()))
+            return None
         from core.metrics import llm_timer
         with llm_timer("chat"):
             api_key = os.environ["LLM_API_KEY"].strip()
@@ -374,6 +604,14 @@ class LLMProviderClient:
                     logger.warning("llm_chat_empty_response model=%s", model)
                     return None
                 return str(content).strip()
+            except urllib.error.HTTPError as exc:
+                # 429 限流: 启退避窗口, 后续调用短时直接回退 rule
+                if exc.code == 429:
+                    _note_rate_limit()
+                else:
+                    logger.warning(
+                        "llm_chat_failed(回退rule): %s", exc)
+                return None
             except Exception as exc:
                 logger.warning("llm_chat_failed(回退rule): %s", exc)
                 return None
@@ -481,8 +719,9 @@ class LLMProviderClient:
         任一批失败整体返回 None(部分成功无意义, 全量回退)。
 
         Returns:
-            与入参等长的向量列表; 未配置 key、请求失败、
-            响应异常、数量不匹配均返回 None。
+            与入参等长的向量列表(空串入参对应位置为 [] 占位);
+            未配置 key、请求失败、响应异常、index/数量不匹配
+            均返回 None; 入参全为空串时亦返回 None。
         """
         if not embedding_enabled() or not texts:
             return None
@@ -492,9 +731,13 @@ class LLMProviderClient:
             "LLM_BASE_URL", "https://open.bigmodel.cn/api/paas/v4"
         ).rstrip("/")
         model = os.environ.get("EMBEDDING_MODEL", "embedding-3")
-        vectors: list[list[float]] = []
+        # 预置等长占位: 空串入参对应位置保持 [], 非空位置由所属批次
+        # 按 index 精确回填 —— 调用方按下标对齐永不拿到错位向量
+        vectors: list[list[float]] = [[] for _ in texts]
         for start in range(0, len(texts), EMBED_BATCH_SIZE):
-            batch = [t for t in texts[start:start + EMBED_BATCH_SIZE] if t]
+            window = texts[start:start + EMBED_BATCH_SIZE]
+            slots = [i for i, t in enumerate(window) if t]
+            batch = [window[i] for i in slots]
             if not batch:
                 continue
             with llm_timer("embed"):
@@ -510,18 +753,37 @@ class LLMProviderClient:
                             request, timeout=_TIMEOUT) as resp:
                         body = json.loads(resp.read().decode("utf-8"))
                     data = body.get("data") or []
-                    data.sort(key=lambda d: d.get("index", 0))
-                    batch_vecs = [d.get("embedding") for d in data]
-                    if len(batch_vecs) != len(batch) or any(
-                            not v for v in batch_vecs):
+                    # 带 index 则按 index 归位并严格校验集合(挡稀疏/
+                    # 重复/越界); 不带 index 则按数组顺序对齐(单批保序)
+                    if any(isinstance(d.get("index"), int) for d in data):
+                        by_index = {d.get("index"): d.get("embedding")
+                                    for d in data}
+                        if set(by_index) != set(range(len(batch))):
+                            logger.warning(
+                                "llm_embed_index_mismatch model=%s "
+                                "got=%d want=%d", model,
+                                len(by_index), len(batch))
+                            return None
+                        batch_vecs = [by_index[i]
+                                      for i in range(len(batch))]
+                    else:
+                        if len(data) != len(batch):
+                            logger.warning(
+                                "llm_embed_count_mismatch model=%s "
+                                "got=%d want=%d", model,
+                                len(data), len(batch))
+                            return None
+                        batch_vecs = [d.get("embedding") for d in data]
+                    if any(not v for v in batch_vecs):
                         logger.warning(
-                            "llm_embed_count_mismatch model=%s", model)
+                            "llm_embed_empty_vector model=%s", model)
                         return None
-                    vectors.extend(batch_vecs)
+                    for pos, i in enumerate(slots):
+                        vectors[start + i] = batch_vecs[pos]
                 except Exception as exc:
                     logger.warning("llm_embed_failed(回退2-gram): %s", exc)
                     return None
-        return vectors or None
+        return vectors if any(vectors) else None
 
     def vision(self, prompt: str, url: str,
                media_type: str = "image",
@@ -601,23 +863,46 @@ class LLMProviderClient:
             转写文本; 未配置 key、文件读取失败、请求失败、
             响应异常、空转写均返回 None。
         """
-        if asr_provider() == "aliyun":
-            text = self._transcribe_aliyun(audio_path, hotwords)
+        # XZ-V12-M1: 自建 ASR 轨(VOICE_ASR_ENGINE=local 且配置
+        # VOICE_LOCAL_ASR_URL 时优先; 热词本地轨不支持——本地
+        # 失败/未启用落既有双轨, 热词仍由百炼轨承载)
+        if (os.environ.get("VOICE_ASR_ENGINE", "").strip().lower()
+                == "local"
+                and os.environ.get("VOICE_LOCAL_ASR_URL", "").strip()):
+            from services.voice_router import local_asr
+            text = local_asr(audio_path)
             if text:
                 return text
-            logger.warning("aliyun_asr_unavailable(回退zhipu轨)")
+            logger.warning("local_asr_unavailable(回退双provider轨)")
+        if asr_provider() == "aliyun":
+            text, reason = self._transcribe_aliyun_ex(
+                audio_path, hotwords)
+            if text:
+                return text
+            # XZ-B-06: 区分失败原因——"empty" 是上游已响应但无文本
+            # (音频确实没人声, 已经计费一次), 跨家重试等于同一段音频
+            # 两家各计一次; 仅网络/读取类失败才回退智谱保可用性。
+            if reason == "empty":
+                logger.warning(
+                    "aliyun_asr_empty_no_fallback(不跨家重试, 避免双计费)")
+                return None
+            logger.warning(
+                "aliyun_asr_unavailable reason=%s(回退zhipu轨)", reason)
         return self._transcribe_zhipu(audio_path)
 
-    def _transcribe_aliyun(self, audio_path: str,
-                           hotwords: list[str] | None = None,
-                           ) -> str | None:
+    def _transcribe_aliyun_ex(self, audio_path: str,
+                              hotwords: list[str] | None = None,
+                              ) -> tuple[str | None, str]:
         """百炼 Fun-ASR 转写: base64 直传本地音频(DashScope 原生协议)
 
         端点 /multimodal-generation/generation 同步返回; 热词机制为
         即时热词 parameters.vocabulary(带权重键值对, 请求内联传入,
         官方"提升识别准确率"主推方式——无需云端词表注册, dashboard
-        误听词增删下一轮即生效); 失败返回 None(上层 transcribe
-        回退智谱轨)。
+        误听词增删下一轮即生效)。
+
+        Returns: (text, reason)——reason 空串表示成功; read/empty_audio/
+        oversize/http/empty 为失败原因(XZ-B-06: empty=上游已响应但无
+        文本, 调用方不得跨家重试, 否则同一段音频双计费)。
         """
         import base64
 
@@ -633,23 +918,25 @@ class LLMProviderClient:
                 audio = f.read()
         except OSError as exc:
             logger.warning("aliyun_asr_read_failed: %s", exc)
-            return None
+            return None, "read"
         if not audio:
-            return None
+            return None, "empty_audio"
         # base64 膨胀 4/3——原文件超 7MB 放弃(编码后逼近百炼
         # 10MB 上限; 调用方约束 2MB, 此为防御性兜底)
         if len(audio) > 7 * 1024 * 1024:
             logger.warning("aliyun_asr_oversize: %d bytes", len(audio))
-            return None
-        fmt = "wav" if audio_path.lower().endswith(".wav") else "mp3"
+            return None, "oversize"
+        # XZ-B-07: 按音频头探测真实格式(后缀仅作兜底)
+        fmt = detect_audio_format(
+            audio, "wav" if audio_path.lower().endswith(".wav") else "mp3")
         data_uri = ("data:audio/" + fmt + ";base64,"
                     + base64.b64encode(audio).decode("ascii"))
-        # 即时热词(权重 5=普通档最高; 超级热词 50 留作调优档)
-        words = [str(w).strip() for w in (hotwords or [])
-                 if str(w).strip()]
+        # XZ-A-02: 热词权重分层(核心词高权重/其余普通档, 容量 120)
+        # ——整段轨与流式轨共用 hotword_vocabulary, 口径统一
+        vocabulary = hotword_vocabulary(hotwords)
         params = {"format": fmt, "sample_rate": 16000}
-        if words:
-            params["vocabulary"] = {w: 5 for w in words[:120]}
+        if vocabulary:
+            params["vocabulary"] = vocabulary
         payload = json.dumps({
             "model": model,
             "input": {"messages": [{
@@ -677,12 +964,12 @@ class LLMProviderClient:
                 body = json.loads(resp.read().decode("utf-8"))
         except Exception as exc:
             logger.warning("aliyun_asr_failed(回退zhipu): %s", exc)
-            return None
+            return None, "http"
         text = self._parse_aliyun_asr(body)
         if text:
-            return text
+            return text, ""
         logger.warning("aliyun_asr_empty_response model=%s", model)
-        return None
+        return None, "empty"
 
     @staticmethod
     def _parse_aliyun_asr(body: dict) -> str | None:
@@ -837,16 +1124,27 @@ class LLMProviderClient:
         v2 G: speed(0.5-2.0, spike 实证 cogtts 语速生效)
         /voice per-call 透传——None 走环境变量默认。
         """
-        t = str(text or "").strip()
+        # XZ-T-01: 归一化(货币符展开 + 超长显式省略)统一走唯一入口
+        # ——原 [:200] 静默截断会让播报"说到一半没了"且线上无感
+        t = normalize_tts_text(text)
         if not t:
             return None
-        # TTS 正规化: ¥ 等货币符 cogtts 直接回错误 JSON(08:20 实证
-        # 「¥398，」切片 bad_response → 播报缺块无声)——读法展开
-        t = (t.replace("¥", "元")
-              .replace("＄", "美元")
-              .replace("￥", "元"))
         if "LLM_API_KEY" not in os.environ:
             return None
+        # XZ-V12-M3: >60 字分句合成拼接(长句尾段漂移实证);
+        # 任一段失败/格式不一致 → 回退整句(fail-soft)。
+        # normalize 已保证 ≤200 字, 此处不再二次 [:200] 截断
+        if len(t) > _TTS_SPLIT_LIMIT:
+            parts = _split_tts_sentences(t)
+            if len(parts) > 1:
+                chunks = [self.synthesize(p, speed, voice, _retry)
+                          for p in parts]
+                if all(chunks):
+                    joined = _concat_wav_parts(chunks)
+                    if joined is not None:
+                        return joined
+                logger.info("tts_split_fallback_whole len=%d parts=%d",
+                            len(t), len(parts))
         from core.metrics import llm_timer
         api_key = os.environ["LLM_API_KEY"].strip()
         base_url = os.environ.get(
@@ -854,7 +1152,7 @@ class LLMProviderClient:
         ).rstrip("/")
         payload_dict = {
             "model": os.environ.get("TTS_MODEL", "cogtts"),
-            "input": t[:200],
+            "input": t,
             "voice": voice
             or os.environ.get("TTS_VOICE", "tongtong"),
             "response_format": "wav"}
@@ -875,7 +1173,7 @@ class LLMProviderClient:
         from urllib.parse import urlparse as _up
         u = _up(base_url)
         _port = u.port or (443 if u.scheme == "https" else 80)
-        data, ctype = None, ""
+        data, ctype, status = None, "", 0
         try:
             # P2·H2: keep-alive 单次重建重试(断连兜底)
             for _attempt in (1, 2):
@@ -899,6 +1197,7 @@ class LLMProviderClient:
                         _ph["sent"] = _t.monotonic()
                         resp = conn.getresponse()
                         _ph["hdr"] = _t.monotonic()
+                        status = resp.status   # XZ-T-04 状态码校验
                         data = resp.read()
                         _ph["body"] = _t.monotonic()
                         ctype = resp.getheader(
@@ -918,25 +1217,37 @@ class LLMProviderClient:
                 round((_ph["body"] - _ph["hdr"]) * 1000),
                 round((_ph["body"] - _ph["req"]) * 1000),
                 len(data) if data else 0, t)
-            if (ctype.startswith("audio/")
-                    and isinstance(data, bytes)
-                    and len(data) > 500
-                    and _wav_intact(data)):
+            # XZ-T-04: 先判 HTTP 状态码(429/401 与内容错误可区分),
+            # 网关以 audio/* 包裹的错误体不再被当正常音频播
+            if status == 200 and _tts_audio_intact(data, ctype):
                 # 2026-10-02 返回口统一清洗: cogtts 前导嘟嘟指纹剥除
                 # (小竹 /tts 播报经 synthesize_mp3 同源受累——上游一处
                 # 修复覆盖全部整句轨调用方; 不匹配零损伤)
                 return _strip_beep_lead_wav(data)
-            logger.warning("llm_tts_bad_response ct=%s len=%s "
-                           "intact=%s body=%.80s text=%.12s",
-                           ctype, len(data) if data else 0,
-                           _wav_intact(data) if data else None,
-                           (data or b"")[:80], t)
+            if status != 200:
+                logger.warning("llm_tts_http_error status=%s "
+                               "body=%.80s text=%.12s", status,
+                               (data or b"")[:80], t)
+            else:
+                logger.warning("llm_tts_bad_response ct=%s len=%s "
+                               "intact=%s body=%.80s text=%.12s",
+                               ctype, len(data) if data else 0,
+                               _tts_audio_intact(data or b"", ctype),
+                               (data or b"")[:80], t)
             # 偶发切片拒绝(08:20 实证「需要吗？」伴随并发被拒)
             # ——退避一次重试, 仍败才放弃该切片
             if _retry:
                 _drop_keepalive_conn()
                 _t.sleep(0.3)
                 return self.synthesize(text, speed, voice,
+                                        _retry=False)
+            # XZ-T-07: 指定/克隆音色失败 → 默认音色再降级一次
+            # (不叠加换模型, 控计费); 仍失败才回 None 由路由 503
+            if voice:
+                logger.info("llm_tts_voice_fallback voice=%.24s "
+                            "text=%.12s", voice, t)
+                _drop_keepalive_conn()
+                return self.synthesize(text, speed, None,
                                         _retry=False)
             return None
         except Exception as exc:
@@ -963,7 +1274,9 @@ class LLMProviderClient:
         返回口清洗), 本轨暂不透——开启流式前须补首块缓冲清洗
         (能量检测: 末段长低能后的首个高能帧=语音起点)。
         """
-        t = str(text or "").strip()
+        # XZ-T-08/T-01: 与整句轨同源归一化(¥→元 + 超长显式省略),
+        # 消除流式轨"符号直接回错误 JSON → 播报缺块"的分叉
+        t = normalize_tts_text(text)
         if not t:
             return
         if "LLM_API_KEY" not in os.environ:
@@ -975,7 +1288,7 @@ class LLMProviderClient:
             "https://open.bigmodel.cn/api/paas/v4").rstrip("/")
         payload_dict = {
             "model": os.environ.get("TTS_MODEL", "cogtts"),
-            "input": t[:200],
+            "input": t,
             "voice": voice
             or os.environ.get("TTS_VOICE", "tongtong"),
             "response_format": "pcm",
@@ -994,6 +1307,8 @@ class LLMProviderClient:
         first_ms = None
         conn = None
         read_done = False
+        pcm_buf = bytearray()      # XZ-T-08 首块缓冲(前导清洗)
+        lead_done = False
         try:
             for _attempt in (1, 2):
                 conn, fresh = _keepalive_conn(
@@ -1036,7 +1351,37 @@ class LLMProviderClient:
                     logger.info(
                         "voice78_tts_stream_first first_chunk_ms=%d",
                         first_ms)
-                yield f"data: {s.decode('utf-8', 'ignore')}\n\n"
+                if lead_done:
+                    yield f"data: {s.decode('utf-8', 'ignore')}\n\n"
+                    continue
+                # XZ-T-08: 语音起点未定 → 累积 PCM 缓冲, 余元信息行
+                # 原样透传(不干扰判定)。检出/超上限后一次性发出再透传。
+                pcm = _sse_pcm_chunk(s)
+                if pcm is None:
+                    yield f"data: {s.decode('utf-8', 'ignore')}\n\n"
+                    continue
+                pcm_buf += pcm
+                start = _find_speech_start(bytes(pcm_buf))
+                if start >= 0:
+                    lead_done = True
+                    logger.info(
+                        "voice78_tts_stream_lead_strip skip_bytes=%d "
+                        "kept=%d", start, len(pcm_buf) - start)
+                    yield _pcm_envelope(bytes(pcm_buf[start:]),
+                                        _STREAM_PCM_SR)
+                elif len(pcm_buf) >= _STREAM_CAP_FRAMES * _STREAM_FRAME:
+                    lead_done = True
+                    logger.info(
+                        "voice78_tts_stream_lead_strip detect=none "
+                        "kept=%d", len(pcm_buf))
+                    yield _pcm_envelope(bytes(pcm_buf),
+                                        _STREAM_PCM_SR)
+            if not lead_done and pcm_buf:
+                # 流提前结束: 已缓冲的音频不能丢(fail-safe 全量透传)
+                logger.info(
+                    "voice78_tts_stream_lead_strip eof_fallback kept=%d",
+                    len(pcm_buf))
+                yield _pcm_envelope(bytes(pcm_buf), _STREAM_PCM_SR)
             logger.info(
                 "voice78_tts_timing stream=1 conn_ms=%d "
                 "first_chunk_ms=%s total_ms=%d text=%.12s",
@@ -1148,6 +1493,76 @@ def _strip_beep_lead_wav(wav_bytes: bytes) -> bytes:
     except Exception as exc:      # noqa: BLE001
         logger.warning("tts_beep_strip_failed: %s", exc)
         return wav_bytes
+
+
+# XZ-T-08 流式前导清洗(24000Hz/16bit/mono 裸 PCM, 20ms 一帧)
+# 整句轨靠 1.78s 固定指纹剥除; 流式形态不同(2026-10-02 实测:
+# 0-0.35s 宽带脉冲×4-5 + 0.35-2.2s 合成噪声, 真语音 ~2.2s 起),
+# 指纹不可复用 → 能量检测: 跳过脉冲区后以噪声段帧 RMS 中位数
+# 为基线, 连续 100ms ≥3 倍基线视为语音起点。
+# fail-safe: 未检出(或缓冲超上限)则整体透传, 错误只会"不打折"
+# 而不是丢语音。
+_STREAM_PCM_SR = 24000
+_STREAM_FRAME = int(_STREAM_PCM_SR * 0.02) * 2   # 960B = 20ms
+_STREAM_SKIP_FRAMES = 20        # 0.4s: 脉冲区不参与判定
+_STREAM_HOLD_FRAMES = 5         # 连续 100ms 高能才算起点
+_STREAM_CAP_FRAMES = 130        # 2.6s 缓冲上限(超限透传)
+
+
+def _pcm_frame_rms(buf: bytes, off: int, size: int) -> float:
+    """单帧(20ms)RMS 能量"""
+    import array as _array
+    chunk = _array.array("h", buf[off:off + size])
+    if not chunk:
+        return 0.0
+    acc = 0
+    for s in chunk:
+        acc += s * s
+    return (acc / len(chunk)) ** 0.5
+
+
+def _find_speech_start(pcm: bytes) -> int:
+    """定位语音起点字节偏移; 未检出返回 -1(调用方全量透传)"""
+    frame = _STREAM_FRAME
+    n = len(pcm) // frame
+    if n < _STREAM_SKIP_FRAMES + _STREAM_HOLD_FRAMES:
+        return -1
+    rms = [_pcm_frame_rms(pcm, i * frame, frame) for i in range(n)]
+    base_win = rms[_STREAM_SKIP_FRAMES:]
+    base = sorted(base_win)[len(base_win) // 2]
+    if base <= 0:
+        return -1
+    th = max(base * 3.0, 300.0)
+    run = 0
+    for i in range(_STREAM_SKIP_FRAMES, n):
+        if rms[i] >= th:
+            run += 1
+            if run >= _STREAM_HOLD_FRAMES:
+                return (i - _STREAM_HOLD_FRAMES + 1) * frame
+        else:
+            run = 0
+    return -1
+
+
+def _sse_pcm_chunk(s: bytes) -> bytes | None:
+    """从 SSE data 行取 choices[0].delta.content 并 base64 解码"""
+    try:
+        obj = json.loads(s)
+        choice = (obj.get("choices") or [{}])[0] or {}
+        content = (choice.get("delta") or {}).get("content")
+        if not content:
+            return None
+        return base64.b64decode(content)
+    except Exception:             # noqa: BLE001
+        return None
+
+
+def _pcm_envelope(pcm: bytes, sr: int) -> str:
+    """按前端契约构造 SSE 信封(choices[0].delta.content + 采样率)"""
+    obj = {"choices": [{"delta": {
+        "content": base64.b64encode(pcm).decode()}}],
+        "return_sample_rate": sr}
+    return "data: " + json.dumps(obj) + "\n\n"
 
 
 def _wav_to_mp3(wav_bytes: bytes) -> bytes | None:

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """D+1 互链稳态构成查证: duanjubaike 两期快照(UTC 10-15/10-16) linked 清单分类,
 两期榜单名册变动, 批3 剧收录状态"""
 import io

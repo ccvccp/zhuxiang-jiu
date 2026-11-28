@@ -1,0 +1,65 @@
+{
+  "schema_version": "gate/3.0",
+  "scene": "website",
+  "gate": "G2_full_offline",
+  "change_spec_id": "CS-WEB-20261124-9bfa",
+  "change_type": "frontend_performance",
+  "status": "PASS",
+  "exit_code": 0,
+  "reasons": [],
+  "reason_details": [],
+  "metrics": {
+    "white_screen_rate": {
+      "role": "delta",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 10,
+      "baseline_mean": 0.09967000000000001,
+      "candidate_mean": 0.040749999999999995,
+      "gain": 0.05892,
+      "ci95": [
+        0.05747,
+        0.06039
+      ],
+      "p_value": 0.0,
+      "sigma_native": 0.02,
+      "se": 0.006325,
+      "effect_floor": 0.05,
+      "threshold": 0.05,
+      "n_min": 1,
+      "passed": true,
+      "q_value": 0.0,
+      "fdr_significant": true
+    }
+  },
+  "threshold_snapshot": {
+    "calibration_mode": "noise_aware",
+    "alpha": 0.05,
+    "power": 0.8,
+    "per_metric": {
+      "white_screen_rate": {
+        "n": 10,
+        "se": 0.006325,
+        "noise": {
+          "sigma": 0.02,
+          "n": 10,
+          "unit": "abs"
+        },
+        "effect_floor": 0.05,
+        "threshold": 0.05,
+        "n_min": 1
+      }
+    }
+  },
+  "warnings": [],
+  "audit": {
+    "config_sha256": "14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b",
+    "overlay_sha256": "1b5285b8879bd9e22a56978fe527e284a6005404683f29efe8760b2b7345f265",
+    "manifest_sha256": "b5da87efa4999a65a057d533debb81ade04704c65fcc1361c8702a19506f9d59",
+    "git_commit": "d8cd09b",
+    "data_snapshot_id": "snap-20261124",
+    "eval_set_version": "website_bench_v1.0",
+    "generated_at": "2026-11-24T10:19:16.531798+00:00"
+  },
+  "verdict_id": "255cb66a017043a8"
+}

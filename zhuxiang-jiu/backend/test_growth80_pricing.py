@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """IMTM 定价因子最小闭环单测(growth80_pricing + scheduler 接入)
 
 覆盖: 三档判定 / 与 v2-E3 口径等价 / 模式闸三态 / factors 快照 /

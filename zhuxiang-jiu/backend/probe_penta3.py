@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """三轮: djtj7/duanjugongcheng/shortdramacast 条目块解剖"""
 import io
 import re

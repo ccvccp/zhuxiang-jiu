@@ -1,0 +1,1 @@
+SELECT event_id, model_id, defect_type, severity_score, evidence->>'source' AS src, detected_at, scene, site_id, page_path, interface_path FROM gate.defect_event ORDER BY event_id;

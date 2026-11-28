@@ -1,0 +1,1 @@
+SELECT change_spec_id, hypothesis_id, change_type::text, targets, diff_uri, experiment_plan, pass_criteria, rollback_target, created_at FROM gate.change_spec ORDER BY change_spec_id;

@@ -51,7 +51,7 @@ async def _loop() -> None:
         await asyncio.sleep(interval_seconds())
         try:
             await run_evaluate()
-        except Exception:                 # noqa: BLE001 fail-soft
+        except Exception:
             logger.exception("mtier_evaluate_failed")
 
 

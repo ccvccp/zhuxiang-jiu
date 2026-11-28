@@ -1,0 +1,53 @@
+{
+  "change_spec": {
+    "change_spec_id": "CS-AI-2026-103",
+    "hypothesis_id": "H-AI-2026-103",
+    "change_type": "inference_kernel",
+    "targets": ["cuda_graph", "batch_scheduler"],
+    "diff_uri": "diff/infer_kernel_103.patch",
+    "experiment_plan": {"stage": "G2", "sample_size": 5, "seeds": [31, 32, 33, 34, 35]},
+    "pass_criteria": ["decode_pct", "ttft_pct", "pass_at_1"],
+    "rollback_target": "vllm_v0.4.1"
+  },
+  "static": {
+    "schema_valid": true,
+    "unit_tests_pass": true,
+    "rollback_path_exists": true,
+    "compile_pass": true
+  },
+  "redline_hits": [],
+  "metrics": {
+    "decode_pct": {
+      "baseline": [100.0, 101.0, 99.0, 100.5, 98.5],
+      "candidate": [110.0, 111.0, 109.0, 110.5, 108.5]
+    },
+    "ttft_pct": {
+      "baseline": [200.0, 202.0, 198.0, 201.0, 199.0],
+      "candidate": [188.0, 190.0, 186.0, 189.0, 187.0]
+    },
+    "pass_at_1": {
+      "baseline": [0.700, 0.702, 0.698, 0.701, 0.699],
+      "candidate": [0.722, 0.724, 0.720, 0.723, 0.721]
+    },
+    "psi": {
+      "baseline": [0.030, 0.028, 0.032, 0.031, 0.029],
+      "candidate": [0.031, 0.029, 0.033, 0.032, 0.030]
+    },
+    "memory_peak": {
+      "baseline": [10.00, 10.10, 9.90, 10.05, 9.95],
+      "candidate": [11.50, 11.60, 11.40, 11.55, 11.45]
+    },
+    "error_rate": {
+      "baseline": [0.0200, 0.0202, 0.0198, 0.0201, 0.0199],
+      "candidate": [0.0190, 0.0192, 0.0188, 0.0191, 0.0189]
+    },
+    "oob_rate": {
+      "baseline": [0.0050, 0.0052, 0.0048, 0.0051, 0.0049],
+      "candidate": [0.0040, 0.0042, 0.0038, 0.0041, 0.0039]
+    }
+  },
+  "contamination_detected": false,
+  "git_commit": "c0ffee3",
+  "data_snapshot_id": "snap-ai-20261124-001",
+  "eval_set_version": "ai_model_bench_v2.0"
+}

@@ -49,7 +49,7 @@ async def main() -> None:
     logging.getLogger("xiaozhu_service").removeHandler(h)
     again = [m for m in logged if "tts_preheat" in m]
     print(f"[2] 二次调用幂等: "
-          f"{'OK(未重复合成)' if not again else again}")
+          f"{again or 'OK(未重复合成)'}")
     print("O2 生产链路:",
           "PASS" if hit and not again else "CHECK")
     await client.delete(key)  # 清理验证键(不污染线上缓存)

@@ -13,6 +13,7 @@
     python -m pytest test_perm_center.py -v
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -26,6 +27,35 @@ from repositories.backend import get_redis_client
 from repositories.perm_repository import (
     PermRepository, _SEED_NODES, PRODUCTION_STAGES,
 )
+
+# Redis 连接地址(与 repositories/backend.py:18 默认值一致)
+_REDIS_URL = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379/0")
+
+
+def _redis_available() -> bool:
+    """检查 Redis 服务是否可用(仓库 4 个 *_redis_integration.py 同款范式)
+
+    带 -p fakeredis_plugin 时插件已把 redis.from_url patch 成 fakeredis 单例,
+    本函数返回 True → 不 skip, 测试照跑。故三种场景全兼容:
+      无 Redis + 无插件 → skip / 无 Redis + 插件 → 跑 / 有真 Redis → 跑
+    """
+    try:
+        import redis
+        client = redis.from_url(_REDIS_URL, decode_responses=True)
+        client.ping()
+        client.close()
+        return True
+    except Exception:
+        return False
+
+
+pytestmark = [
+    pytest.mark.redis,
+    pytest.mark.skipif(
+        not _redis_available(),
+        reason=f"Redis 服务不可用: {_REDIS_URL}",
+    ),
+]
 
 
 async def _clear_perm_nodes():

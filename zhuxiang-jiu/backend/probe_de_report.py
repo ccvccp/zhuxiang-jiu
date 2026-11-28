@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """DataEye 三榜(热力总榜/抖音端/红果端)快照全量取数 → 对比报告数据"""
 import io
 import sys

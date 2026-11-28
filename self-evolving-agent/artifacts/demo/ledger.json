@@ -1,0 +1,1492 @@
+{
+  "run_id": "agent-seed3-062544",
+  "entries": [
+    {
+      "stage": "baseline",
+      "round": 0,
+      "elapsed_s": 9.1023,
+      "payload": {
+        "genome": {
+          "widths": [
+            256,
+            256,
+            256
+          ],
+          "activation": "relu",
+          "norm": "none",
+          "dropout": 0.0,
+          "lr": 0.003,
+          "weight_decay": 0.0,
+          "label_smoothing": 0.0,
+          "bias_init": 0.0,
+          "init": "he"
+        },
+        "genome_uid": "3f6075a400",
+        "test_accuracy": 0.8452301534356238,
+        "macro_f1": 0.8453211095084354,
+        "ece": 0.035437573076999414,
+        "drift_accuracy": 0.8358905937291528,
+        "hard_accuracy": 0.6096256684491979,
+        "val_accuracy": 0.8753333333333333,
+        "val_utility": 0.814155958277084,
+        "test_utility": 0.7829992388202238,
+        "params": 138245,
+        "latency_ms": 0.05947333217288057,
+        "equiv_latency_ms": 0.068736,
+        "latency_p90_ms": 0.10283733252435923,
+        "flops": 274944,
+        "model_kb": 1080.0390625,
+        "health_score": 0.4366979980468749,
+        "defects": [
+          "dead_units",
+          "overfitting",
+          "structural_redundancy"
+        ]
+      }
+    },
+    {
+      "stage": "design",
+      "round": 0,
+      "elapsed_s": 0.2114,
+      "payload": {
+        "defects": [
+          {
+            "code": "dead_units",
+            "name": "死亡神经元",
+            "description": "大量隐藏单元在激活后恒为零，容量被浪费",
+            "family": "optimization",
+            "severity": 0.62589111328125,
+            "confidence": 0.9,
+            "score": 0.5633020019531251,
+            "evidence": {
+              "dead_ratio_max": 0.6129,
+              "layer": 2,
+              "activation": "relu",
+              "threshold": 0.3
+            },
+            "layers": [
+              2
+            ],
+            "source": "rule",
+            "actions": []
+          },
+          {
+            "code": "overfitting",
+            "name": "过拟合",
+            "description": "训练集表现显著优于测试集，泛化间隙过大",
+            "family": "regularization",
+            "severity": 0.5197487213698018,
+            "confidence": 0.9,
+            "score": 0.4677738492328216,
+            "evidence": {
+              "train_accuracy": 0.9576,
+              "test_accuracy": 0.8452,
+              "gap": 0.1124,
+              "threshold": 0.05
+            },
+            "layers": [],
+            "source": "rule",
+            "actions": []
+          },
+          {
+            "code": "structural_redundancy",
+            "name": "结构冗余",
+            "description": "隐藏层宽度远超数据有效秩，参数利用率低",
+            "family": "structure",
+            "severity": 0.005532409542872707,
+            "confidence": 0.85,
+            "score": 0.004702548111441801,
+            "evidence": {
+              "redundancy_index": 0.5522,
+              "param_ratio": 1.382,
+              "rank_utilization_mean": 0.4434,
+              "params": 138245,
+              "param_budget": 100000
+            },
+            "layers": [],
+            "source": "rule",
+            "actions": []
+          }
+        ],
+        "health_score": 0.4366979980468749,
+        "planner": {
+          "rule_candidates": 11,
+          "ga_evaluations": 48,
+          "pso_evaluations": 40,
+          "planner_seconds": 0.21107439999468625,
+          "ga_history": [
+            {
+              "generation": 0,
+              "best_fitness": 0.7942784138275827,
+              "mean_fitness": 0.7766662895127396,
+              "diversity": 1.796989777164035,
+              "evaluations": 14
+            },
+            {
+              "generation": 1,
+              "best_fitness": 0.798768580462372,
+              "mean_fitness": 0.7866000929538582,
+              "diversity": 1.4794718508870817,
+              "evaluations": 25
+            },
+            {
+              "generation": 2,
+              "best_fitness": 0.8140762915917169,
+              "mean_fitness": 0.7856246304940021,
+              "diversity": 2.3398105222425345,
+              "evaluations": 37
+            },
+            {
+              "generation": 3,
+              "best_fitness": 0.8149856074537778,
+              "mean_fitness": 0.7981927840616823,
+              "diversity": 1.853604306475377,
+              "evaluations": 48
+            }
+          ],
+          "pso_history": [
+            {
+              "iteration": 0,
+              "best_fitness": 0.8160277991306337,
+              "mean_fitness": 0.8009035293487643,
+              "evaluations": 8
+            },
+            {
+              "iteration": 1,
+              "best_fitness": 0.8165335926879336,
+              "mean_fitness": 0.8063703182877722,
+              "evaluations": 16
+            },
+            {
+              "iteration": 2,
+              "best_fitness": 0.8165373803673807,
+              "mean_fitness": 0.80967044981561,
+              "evaluations": 24
+            },
+            {
+              "iteration": 3,
+              "best_fitness": 0.8172613094981063,
+              "mean_fitness": 0.8150914640062286,
+              "evaluations": 32
+            },
+            {
+              "iteration": 4,
+              "best_fitness": 0.8175124085761523,
+              "mean_fitness": 0.8158364876522164,
+              "evaluations": 40
+            }
+          ],
+          "plans_total": 16
+        },
+        "plans": [
+          {
+            "code": "pso:PSO 精化候选",
+            "label": "PSO 精化候选",
+            "rationale": "在规则最优点附近对宽度、深度、Dropout、学习率与归一化做连续搜索。",
+            "genome": {
+              "widths": [
+                140,
+                106,
+                70,
+                70
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.0,
+              "lr": 0.0032988788092709388,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "ee40fa5588",
+            "source": "pso",
+            "addresses": [],
+            "expected": {
+              "accuracy": 0.0
+            },
+            "theory": {
+              "params": 31473,
+              "flops": 60620,
+              "model_kb": 245.8828125,
+              "depth": 4,
+              "width_mean": 96.5,
+              "param_ratio": 0.31473,
+              "flops_ratio": 0.20206666666666667,
+              "capacity_pressure": 4.495500642765319,
+              "overfit_risk": 0.6643131910312895,
+              "gradient_flow": 0.6588235294117648,
+              "gradient_risk": 0.3411764705882352,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 4.5，过拟合风险高",
+                "高容量但无 Dropout"
+              ],
+              "notes": [
+                "前向计算量约 0.061 MFLOPs/样本",
+                "模型参数占用约 245.9 KB (float64)",
+                "梯度流先验评分 0.66（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.6002490350998331
+            },
+            "score": 0.8175124085761523,
+            "predicted_delta": -0.04143533040292835,
+            "predicted_accuracy": 0.833898002930405,
+            "predicted_utility": 0.8155074278741556,
+            "prior_score": 0.6002490350998331
+          },
+          {
+            "code": "ga:GA 搜索候选",
+            "label": "GA 搜索候选",
+            "rationale": "通过选择/交叉/变异在架构基因空间中搜索到的候选。",
+            "genome": {
+              "widths": [
+                154,
+                116,
+                77,
+                77
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.02,
+              "lr": 0.003008754457435336,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "b4fc0798c2",
+            "source": "ga",
+            "addresses": [],
+            "expected": {
+              "accuracy": 0.0
+            },
+            "theory": {
+              "params": 37467,
+              "flops": 72380,
+              "model_kb": 292.7109375,
+              "depth": 4,
+              "width_mean": 106.0,
+              "param_ratio": 0.37467,
+              "flops_ratio": 0.24126666666666666,
+              "capacity_pressure": 5.351664047993144,
+              "overfit_risk": 0.7207615339454244,
+              "gradient_flow": 0.6588235294117648,
+              "gradient_risk": 0.3411764705882352,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 5.4，过拟合风险高"
+              ],
+              "notes": [
+                "前向计算量约 0.072 MFLOPs/样本",
+                "模型参数占用约 292.7 KB (float64)",
+                "梯度流先验评分 0.66（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.5700596150798858
+            },
+            "score": 0.8149856074537778,
+            "predicted_delta": -0.04098354312490404,
+            "predicted_accuracy": 0.8343497902084293,
+            "predicted_utility": 0.81358441515218,
+            "prior_score": 0.5700596150798858
+          },
+          {
+            "code": "ga:GA 搜索候选",
+            "label": "GA 搜索候选",
+            "rationale": "通过选择/交叉/变异在架构基因空间中搜索到的候选。",
+            "genome": {
+              "widths": [
+                154,
+                154,
+                77,
+                77
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.02,
+              "lr": 0.003008754457435336,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "974c0b7215",
+            "source": "ga",
+            "addresses": [],
+            "expected": {
+              "accuracy": 0.0
+            },
+            "theory": {
+              "params": 46359,
+              "flops": 89936,
+              "model_kb": 362.1796875,
+              "depth": 4,
+              "width_mean": 115.5,
+              "param_ratio": 0.46359,
+              "flops_ratio": 0.29978666666666665,
+              "capacity_pressure": 6.621768318811599,
+              "overfit_risk": 0.7918317762118873,
+              "gradient_flow": 0.6588235294117648,
+              "gradient_risk": 0.3411764705882352,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 6.6，过拟合风险高"
+              ],
+              "notes": [
+                "前向计算量约 0.090 MFLOPs/样本",
+                "模型参数占用约 362.2 KB (float64)",
+                "梯度流先验评分 0.66（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.5296810302866238
+            },
+            "score": 0.8140762915917169,
+            "predicted_delta": -0.03755128729109947,
+            "predicted_accuracy": 0.8377820460422338,
+            "predicted_utility": 0.8134826709859845,
+            "prior_score": 0.5296810302866238
+          },
+          {
+            "code": "explore:随机变异探索",
+            "label": "随机变异探索",
+            "rationale": "对当前最优规则候选做一次随机结构/超参变异。",
+            "genome": {
+              "widths": [
+                154,
+                154,
+                77
+              ],
+              "activation": "relu",
+              "norm": "none",
+              "dropout": 0.0,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "5a2cd2c592",
+            "source": "explore",
+            "addresses": [],
+            "expected": {
+              "accuracy": 0.0
+            },
+            "theory": {
+              "params": 39429,
+              "flops": 78078,
+              "model_kb": 308.0390625,
+              "depth": 3,
+              "width_mean": 128.33333333333334,
+              "param_ratio": 0.39429,
+              "flops_ratio": 0.26026,
+              "capacity_pressure": 5.6319097271818315,
+              "overfit_risk": 0.7375946041714939,
+              "gradient_flow": 0.6779661016949153,
+              "gradient_risk": 0.32203389830508466,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 5.6，过拟合风险高",
+                "高容量但无 Dropout"
+              ],
+              "notes": [
+                "前向计算量约 0.078 MFLOPs/样本",
+                "模型参数占用约 308.0 KB (float64)",
+                "梯度流先验评分 0.68（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.5642790763930845
+            },
+            "score": 0.7942784138275827,
+            "predicted_delta": -0.06061292597736301,
+            "predicted_accuracy": 0.8147204073559703,
+            "predicted_utility": 0.792992832299721,
+            "prior_score": 0.5642790763930845
+          },
+          {
+            "code": "rule:等比收窄隐藏层",
+            "label": "等比收窄隐藏层",
+            "rationale": "激活有效秩远低于层宽，收窄冗余通道可在几乎不损失精度的前提下降低计算量。",
+            "genome": {
+              "widths": [
+                154,
+                154,
+                154
+              ],
+              "activation": "relu",
+              "norm": "none",
+              "dropout": 0.0,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "30233c5865",
+            "source": "rule",
+            "addresses": [
+              "structural_redundancy",
+              "latency_bottleneck"
+            ],
+            "expected": {
+              "params": -0.55,
+              "accuracy": 0.002
+            },
+            "theory": {
+              "params": 51749,
+              "flops": 102564,
+              "model_kb": 404.2890625,
+              "depth": 3,
+              "width_mean": 154.0,
+              "param_ratio": 0.51749,
+              "flops_ratio": 0.34188,
+              "capacity_pressure": 7.3916583345236395,
+              "overfit_risk": 0.8293489892270154,
+              "gradient_flow": 0.6779661016949153,
+              "gradient_risk": 0.32203389830508466,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 7.4，过拟合风险高",
+                "高容量但无 Dropout"
+              ],
+              "notes": [
+                "前向计算量约 0.103 MFLOPs/样本",
+                "模型参数占用约 404.3 KB (float64)",
+                "梯度流先验评分 0.68（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.510643541623652
+            },
+            "score": 0.7885354459993673,
+            "predicted_delta": -0.060370583110189724,
+            "predicted_accuracy": 0.8149627502231436,
+            "predicted_utility": 0.7883225751668943,
+            "prior_score": 0.510643541623652
+          },
+          {
+            "code": "rule:收窄容量 + 标签平滑",
+            "label": "收窄容量 + 标签平滑",
+            "rationale": "降低参数/样本比以缓解过参数化，标签平滑抑制过度自信。",
+            "genome": {
+              "widths": [
+                166,
+                166,
+                166
+              ],
+              "activation": "relu",
+              "norm": "none",
+              "dropout": 0.0,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.04,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "bd67e0340f",
+            "source": "rule",
+            "addresses": [
+              "overfitting"
+            ],
+            "expected": {
+              "accuracy": 0.006,
+              "params": -0.4,
+              "ece": -0.015
+            },
+            "theory": {
+              "params": 59765,
+              "flops": 118524,
+              "model_kb": 466.9140625,
+              "depth": 3,
+              "width_mean": 166.0,
+              "param_ratio": 0.59765,
+              "flops_ratio": 0.39508,
+              "capacity_pressure": 8.536637623196686,
+              "overfit_risk": 0.8792146193358528,
+              "gradient_flow": 0.6779661016949153,
+              "gradient_risk": 0.32203389830508466,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 8.5，过拟合风险高",
+                "高容量但无 Dropout"
+              ],
+              "notes": [
+                "前向计算量约 0.119 MFLOPs/样本",
+                "模型参数占用约 466.9 KB (float64)",
+                "梯度流先验评分 0.68（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.47918057108555895
+            },
+            "score": 0.7867540628911123,
+            "predicted_delta": -0.058926904313307826,
+            "predicted_accuracy": 0.8164064290200255,
+            "predicted_utility": 0.7871704514694011,
+            "prior_score": 0.47918057108555895
+          },
+          {
+            "code": "rule:归一化 + Dropout",
+            "label": "归一化 + Dropout",
+            "rationale": "过拟合通常源于缺乏正则；LayerNorm 稳定激活分布，Dropout 抑制共适应。",
+            "genome": {
+              "widths": [
+                256,
+                256,
+                256
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.12,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "d7c9997337",
+            "source": "rule",
+            "addresses": [
+              "overfitting"
+            ],
+            "expected": {
+              "accuracy": 0.008,
+              "ece": -0.01
+            },
+            "theory": {
+              "params": 139781,
+              "flops": 274944,
+              "model_kb": 1092.0390625,
+              "depth": 3,
+              "width_mean": 256.0,
+              "param_ratio": 1.39781,
+              "flops_ratio": 0.91648,
+              "capacity_pressure": 19.96586201971147,
+              "overfit_risk": 1.0,
+              "gradient_flow": 0.7593220338983052,
+              "gradient_risk": 0.24067796610169478,
+              "feasible": false,
+              "risk_flags": [
+                "参数量为预算的 1.40 倍",
+                "参数/样本比 20.0，过拟合风险高"
+              ],
+              "notes": [
+                "前向计算量约 0.275 MFLOPs/样本",
+                "模型参数占用约 1092.0 KB (float64)",
+                "梯度流先验评分 0.76（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.31472984039548024
+            },
+            "score": 0.785241763299106,
+            "predicted_delta": -0.02490159178588769,
+            "predicted_accuracy": 0.8504317415474456,
+            "predicted_utility": 0.7889471664911963,
+            "prior_score": 0.31472984039548024
+          },
+          {
+            "code": "rule:按参数预算重设宽度",
+            "label": "按参数预算重设宽度",
+            "rationale": "把参数量压到部署预算内，保留深度以维持表达能力。",
+            "genome": {
+              "widths": [
+                185,
+                185,
+                185
+              ],
+              "activation": "relu",
+              "norm": "none",
+              "dropout": 0.0,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "b8eef63a51",
+            "source": "rule",
+            "addresses": [
+              "structural_redundancy"
+            ],
+            "expected": {
+              "params": -0.4
+            },
+            "theory": {
+              "params": 73635,
+              "flops": 146150,
+              "model_kb": 575.2734375,
+              "depth": 3,
+              "width_mean": 185.0,
+              "param_ratio": 0.73635,
+              "flops_ratio": 0.4871666666666667,
+              "capacity_pressure": 10.51778317383231,
+              "overfit_risk": 0.9528032968034007,
+              "gradient_flow": 0.6779661016949153,
+              "gradient_risk": 0.32203389830508466,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 10.5，过拟合风险高",
+                "高容量但无 Dropout"
+              ],
+              "notes": [
+                "前向计算量约 0.146 MFLOPs/样本",
+                "模型参数占用约 575.3 KB (float64)",
+                "梯度流先验评分 0.68（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.42918053397191713
+            },
+            "score": 0.7825429173403836,
+            "predicted_delta": -0.05599805161613869,
+            "predicted_accuracy": 0.8193352817171946,
+            "predicted_utility": 0.7839593066609453,
+            "prior_score": 0.42918053397191713
+          }
+        ]
+      }
+    },
+    {
+      "stage": "verify",
+      "round": 0,
+      "elapsed_s": 19.7544,
+      "payload": {
+        "round": 0,
+        "health_before": 0.4366979980468749,
+        "defects": [
+          {
+            "code": "dead_units",
+            "name": "死亡神经元",
+            "description": "大量隐藏单元在激活后恒为零，容量被浪费",
+            "family": "optimization",
+            "severity": 0.62589111328125,
+            "confidence": 0.9,
+            "score": 0.5633020019531251,
+            "evidence": {
+              "dead_ratio_max": 0.6129,
+              "layer": 2,
+              "activation": "relu",
+              "threshold": 0.3
+            },
+            "layers": [
+              2
+            ],
+            "source": "rule",
+            "actions": []
+          },
+          {
+            "code": "overfitting",
+            "name": "过拟合",
+            "description": "训练集表现显著优于测试集，泛化间隙过大",
+            "family": "regularization",
+            "severity": 0.5197487213698018,
+            "confidence": 0.9,
+            "score": 0.4677738492328216,
+            "evidence": {
+              "train_accuracy": 0.9576,
+              "test_accuracy": 0.8452,
+              "gap": 0.1124,
+              "threshold": 0.05
+            },
+            "layers": [],
+            "source": "rule",
+            "actions": []
+          },
+          {
+            "code": "structural_redundancy",
+            "name": "结构冗余",
+            "description": "隐藏层宽度远超数据有效秩，参数利用率低",
+            "family": "structure",
+            "severity": 0.005532409542872707,
+            "confidence": 0.85,
+            "score": 0.004702548111441801,
+            "evidence": {
+              "redundancy_index": 0.5522,
+              "param_ratio": 1.382,
+              "rank_utilization_mean": 0.4434,
+              "params": 138245,
+              "param_budget": 100000
+            },
+            "layers": [],
+            "source": "rule",
+            "actions": []
+          }
+        ],
+        "planner_stats": {
+          "rule_candidates": 11,
+          "ga_evaluations": 48,
+          "pso_evaluations": 40,
+          "planner_seconds": 0.21107439999468625,
+          "ga_history": [
+            {
+              "generation": 0,
+              "best_fitness": 0.7942784138275827,
+              "mean_fitness": 0.7766662895127396,
+              "diversity": 1.796989777164035,
+              "evaluations": 14
+            },
+            {
+              "generation": 1,
+              "best_fitness": 0.798768580462372,
+              "mean_fitness": 0.7866000929538582,
+              "diversity": 1.4794718508870817,
+              "evaluations": 25
+            },
+            {
+              "generation": 2,
+              "best_fitness": 0.8140762915917169,
+              "mean_fitness": 0.7856246304940021,
+              "diversity": 2.3398105222425345,
+              "evaluations": 37
+            },
+            {
+              "generation": 3,
+              "best_fitness": 0.8149856074537778,
+              "mean_fitness": 0.7981927840616823,
+              "diversity": 1.853604306475377,
+              "evaluations": 48
+            }
+          ],
+          "pso_history": [
+            {
+              "iteration": 0,
+              "best_fitness": 0.8160277991306337,
+              "mean_fitness": 0.8009035293487643,
+              "evaluations": 8
+            },
+            {
+              "iteration": 1,
+              "best_fitness": 0.8165335926879336,
+              "mean_fitness": 0.8063703182877722,
+              "evaluations": 16
+            },
+            {
+              "iteration": 2,
+              "best_fitness": 0.8165373803673807,
+              "mean_fitness": 0.80967044981561,
+              "evaluations": 24
+            },
+            {
+              "iteration": 3,
+              "best_fitness": 0.8172613094981063,
+              "mean_fitness": 0.8150914640062286,
+              "evaluations": 32
+            },
+            {
+              "iteration": 4,
+              "best_fitness": 0.8175124085761523,
+              "mean_fitness": 0.8158364876522164,
+              "evaluations": 40
+            }
+          ],
+          "plans_total": 16
+        },
+        "plans": [
+          {
+            "code": "pso:PSO 精化候选",
+            "label": "PSO 精化候选",
+            "rationale": "在规则最优点附近对宽度、深度、Dropout、学习率与归一化做连续搜索。",
+            "genome": {
+              "widths": [
+                140,
+                106,
+                70,
+                70
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.0,
+              "lr": 0.0032988788092709388,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "ee40fa5588",
+            "source": "pso",
+            "addresses": [],
+            "expected": {
+              "accuracy": 0.0
+            },
+            "theory": {
+              "params": 31473,
+              "flops": 60620,
+              "model_kb": 245.8828125,
+              "depth": 4,
+              "width_mean": 96.5,
+              "param_ratio": 0.31473,
+              "flops_ratio": 0.20206666666666667,
+              "capacity_pressure": 4.495500642765319,
+              "overfit_risk": 0.6643131910312895,
+              "gradient_flow": 0.6588235294117648,
+              "gradient_risk": 0.3411764705882352,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 4.5，过拟合风险高",
+                "高容量但无 Dropout"
+              ],
+              "notes": [
+                "前向计算量约 0.061 MFLOPs/样本",
+                "模型参数占用约 245.9 KB (float64)",
+                "梯度流先验评分 0.66（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.6002490350998331
+            },
+            "score": 0.8175124085761523,
+            "predicted_delta": -0.04143533040292835,
+            "predicted_accuracy": 0.833898002930405,
+            "predicted_utility": 0.8155074278741556,
+            "prior_score": 0.6002490350998331
+          },
+          {
+            "code": "ga:GA 搜索候选",
+            "label": "GA 搜索候选",
+            "rationale": "通过选择/交叉/变异在架构基因空间中搜索到的候选。",
+            "genome": {
+              "widths": [
+                154,
+                116,
+                77,
+                77
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.02,
+              "lr": 0.003008754457435336,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "b4fc0798c2",
+            "source": "ga",
+            "addresses": [],
+            "expected": {
+              "accuracy": 0.0
+            },
+            "theory": {
+              "params": 37467,
+              "flops": 72380,
+              "model_kb": 292.7109375,
+              "depth": 4,
+              "width_mean": 106.0,
+              "param_ratio": 0.37467,
+              "flops_ratio": 0.24126666666666666,
+              "capacity_pressure": 5.351664047993144,
+              "overfit_risk": 0.7207615339454244,
+              "gradient_flow": 0.6588235294117648,
+              "gradient_risk": 0.3411764705882352,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 5.4，过拟合风险高"
+              ],
+              "notes": [
+                "前向计算量约 0.072 MFLOPs/样本",
+                "模型参数占用约 292.7 KB (float64)",
+                "梯度流先验评分 0.66（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.5700596150798858
+            },
+            "score": 0.8149856074537778,
+            "predicted_delta": -0.04098354312490404,
+            "predicted_accuracy": 0.8343497902084293,
+            "predicted_utility": 0.81358441515218,
+            "prior_score": 0.5700596150798858
+          },
+          {
+            "code": "ga:GA 搜索候选",
+            "label": "GA 搜索候选",
+            "rationale": "通过选择/交叉/变异在架构基因空间中搜索到的候选。",
+            "genome": {
+              "widths": [
+                154,
+                154,
+                77,
+                77
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.02,
+              "lr": 0.003008754457435336,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "974c0b7215",
+            "source": "ga",
+            "addresses": [],
+            "expected": {
+              "accuracy": 0.0
+            },
+            "theory": {
+              "params": 46359,
+              "flops": 89936,
+              "model_kb": 362.1796875,
+              "depth": 4,
+              "width_mean": 115.5,
+              "param_ratio": 0.46359,
+              "flops_ratio": 0.29978666666666665,
+              "capacity_pressure": 6.621768318811599,
+              "overfit_risk": 0.7918317762118873,
+              "gradient_flow": 0.6588235294117648,
+              "gradient_risk": 0.3411764705882352,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 6.6，过拟合风险高"
+              ],
+              "notes": [
+                "前向计算量约 0.090 MFLOPs/样本",
+                "模型参数占用约 362.2 KB (float64)",
+                "梯度流先验评分 0.66（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.5296810302866238
+            },
+            "score": 0.8140762915917169,
+            "predicted_delta": -0.03755128729109947,
+            "predicted_accuracy": 0.8377820460422338,
+            "predicted_utility": 0.8134826709859845,
+            "prior_score": 0.5296810302866238
+          },
+          {
+            "code": "explore:随机变异探索",
+            "label": "随机变异探索",
+            "rationale": "对当前最优规则候选做一次随机结构/超参变异。",
+            "genome": {
+              "widths": [
+                154,
+                154,
+                77
+              ],
+              "activation": "relu",
+              "norm": "none",
+              "dropout": 0.0,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "5a2cd2c592",
+            "source": "explore",
+            "addresses": [],
+            "expected": {
+              "accuracy": 0.0
+            },
+            "theory": {
+              "params": 39429,
+              "flops": 78078,
+              "model_kb": 308.0390625,
+              "depth": 3,
+              "width_mean": 128.33333333333334,
+              "param_ratio": 0.39429,
+              "flops_ratio": 0.26026,
+              "capacity_pressure": 5.6319097271818315,
+              "overfit_risk": 0.7375946041714939,
+              "gradient_flow": 0.6779661016949153,
+              "gradient_risk": 0.32203389830508466,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 5.6，过拟合风险高",
+                "高容量但无 Dropout"
+              ],
+              "notes": [
+                "前向计算量约 0.078 MFLOPs/样本",
+                "模型参数占用约 308.0 KB (float64)",
+                "梯度流先验评分 0.68（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.5642790763930845
+            },
+            "score": 0.7942784138275827,
+            "predicted_delta": -0.06061292597736301,
+            "predicted_accuracy": 0.8147204073559703,
+            "predicted_utility": 0.792992832299721,
+            "prior_score": 0.5642790763930845
+          },
+          {
+            "code": "rule:等比收窄隐藏层",
+            "label": "等比收窄隐藏层",
+            "rationale": "激活有效秩远低于层宽，收窄冗余通道可在几乎不损失精度的前提下降低计算量。",
+            "genome": {
+              "widths": [
+                154,
+                154,
+                154
+              ],
+              "activation": "relu",
+              "norm": "none",
+              "dropout": 0.0,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "30233c5865",
+            "source": "rule",
+            "addresses": [
+              "structural_redundancy",
+              "latency_bottleneck"
+            ],
+            "expected": {
+              "params": -0.55,
+              "accuracy": 0.002
+            },
+            "theory": {
+              "params": 51749,
+              "flops": 102564,
+              "model_kb": 404.2890625,
+              "depth": 3,
+              "width_mean": 154.0,
+              "param_ratio": 0.51749,
+              "flops_ratio": 0.34188,
+              "capacity_pressure": 7.3916583345236395,
+              "overfit_risk": 0.8293489892270154,
+              "gradient_flow": 0.6779661016949153,
+              "gradient_risk": 0.32203389830508466,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 7.4，过拟合风险高",
+                "高容量但无 Dropout"
+              ],
+              "notes": [
+                "前向计算量约 0.103 MFLOPs/样本",
+                "模型参数占用约 404.3 KB (float64)",
+                "梯度流先验评分 0.68（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.510643541623652
+            },
+            "score": 0.7885354459993673,
+            "predicted_delta": -0.060370583110189724,
+            "predicted_accuracy": 0.8149627502231436,
+            "predicted_utility": 0.7883225751668943,
+            "prior_score": 0.510643541623652
+          },
+          {
+            "code": "rule:收窄容量 + 标签平滑",
+            "label": "收窄容量 + 标签平滑",
+            "rationale": "降低参数/样本比以缓解过参数化，标签平滑抑制过度自信。",
+            "genome": {
+              "widths": [
+                166,
+                166,
+                166
+              ],
+              "activation": "relu",
+              "norm": "none",
+              "dropout": 0.0,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.04,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "bd67e0340f",
+            "source": "rule",
+            "addresses": [
+              "overfitting"
+            ],
+            "expected": {
+              "accuracy": 0.006,
+              "params": -0.4,
+              "ece": -0.015
+            },
+            "theory": {
+              "params": 59765,
+              "flops": 118524,
+              "model_kb": 466.9140625,
+              "depth": 3,
+              "width_mean": 166.0,
+              "param_ratio": 0.59765,
+              "flops_ratio": 0.39508,
+              "capacity_pressure": 8.536637623196686,
+              "overfit_risk": 0.8792146193358528,
+              "gradient_flow": 0.6779661016949153,
+              "gradient_risk": 0.32203389830508466,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 8.5，过拟合风险高",
+                "高容量但无 Dropout"
+              ],
+              "notes": [
+                "前向计算量约 0.119 MFLOPs/样本",
+                "模型参数占用约 466.9 KB (float64)",
+                "梯度流先验评分 0.68（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.47918057108555895
+            },
+            "score": 0.7867540628911123,
+            "predicted_delta": -0.058926904313307826,
+            "predicted_accuracy": 0.8164064290200255,
+            "predicted_utility": 0.7871704514694011,
+            "prior_score": 0.47918057108555895
+          },
+          {
+            "code": "rule:归一化 + Dropout",
+            "label": "归一化 + Dropout",
+            "rationale": "过拟合通常源于缺乏正则；LayerNorm 稳定激活分布，Dropout 抑制共适应。",
+            "genome": {
+              "widths": [
+                256,
+                256,
+                256
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.12,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "d7c9997337",
+            "source": "rule",
+            "addresses": [
+              "overfitting"
+            ],
+            "expected": {
+              "accuracy": 0.008,
+              "ece": -0.01
+            },
+            "theory": {
+              "params": 139781,
+              "flops": 274944,
+              "model_kb": 1092.0390625,
+              "depth": 3,
+              "width_mean": 256.0,
+              "param_ratio": 1.39781,
+              "flops_ratio": 0.91648,
+              "capacity_pressure": 19.96586201971147,
+              "overfit_risk": 1.0,
+              "gradient_flow": 0.7593220338983052,
+              "gradient_risk": 0.24067796610169478,
+              "feasible": false,
+              "risk_flags": [
+                "参数量为预算的 1.40 倍",
+                "参数/样本比 20.0，过拟合风险高"
+              ],
+              "notes": [
+                "前向计算量约 0.275 MFLOPs/样本",
+                "模型参数占用约 1092.0 KB (float64)",
+                "梯度流先验评分 0.76（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.31472984039548024
+            },
+            "score": 0.785241763299106,
+            "predicted_delta": -0.02490159178588769,
+            "predicted_accuracy": 0.8504317415474456,
+            "predicted_utility": 0.7889471664911963,
+            "prior_score": 0.31472984039548024
+          },
+          {
+            "code": "rule:按参数预算重设宽度",
+            "label": "按参数预算重设宽度",
+            "rationale": "把参数量压到部署预算内，保留深度以维持表达能力。",
+            "genome": {
+              "widths": [
+                185,
+                185,
+                185
+              ],
+              "activation": "relu",
+              "norm": "none",
+              "dropout": 0.0,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "b8eef63a51",
+            "source": "rule",
+            "addresses": [
+              "structural_redundancy"
+            ],
+            "expected": {
+              "params": -0.4
+            },
+            "theory": {
+              "params": 73635,
+              "flops": 146150,
+              "model_kb": 575.2734375,
+              "depth": 3,
+              "width_mean": 185.0,
+              "param_ratio": 0.73635,
+              "flops_ratio": 0.4871666666666667,
+              "capacity_pressure": 10.51778317383231,
+              "overfit_risk": 0.9528032968034007,
+              "gradient_flow": 0.6779661016949153,
+              "gradient_risk": 0.32203389830508466,
+              "feasible": true,
+              "risk_flags": [
+                "参数/样本比 10.5，过拟合风险高",
+                "高容量但无 Dropout"
+              ],
+              "notes": [
+                "前向计算量约 0.146 MFLOPs/样本",
+                "模型参数占用约 575.3 KB (float64)",
+                "梯度流先验评分 0.68（平滑激活、深度、归一化）"
+              ],
+              "prior_score": 0.42918053397191713
+            },
+            "score": 0.7825429173403836,
+            "predicted_delta": -0.05599805161613869,
+            "predicted_accuracy": 0.8193352817171946,
+            "predicted_utility": 0.7839593066609453,
+            "prior_score": 0.42918053397191713
+          }
+        ],
+        "proxies": [
+          {
+            "code": "ga:GA 搜索候选",
+            "label": "GA 搜索候选",
+            "source": "ga",
+            "genome": {
+              "widths": [
+                154,
+                116,
+                77,
+                77
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.02,
+              "lr": 0.003008754457435336,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "b4fc0798c2",
+            "plan_score": 0.8149856074537778,
+            "predicted_delta": -0.04098354312490404,
+            "proxy_val_accuracy": 0.8453333333333334,
+            "proxy_params": 37467,
+            "estimated_latency_ms": 0.018095,
+            "proxy_utility": 0.8251805723226627,
+            "combined": 0.8205928381316645,
+            "seconds": 1.4017347000190057
+          },
+          {
+            "code": "ga:GA 搜索候选",
+            "label": "GA 搜索候选",
+            "source": "ga",
+            "genome": {
+              "widths": [
+                154,
+                154,
+                77,
+                77
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.02,
+              "lr": 0.003008754457435336,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "974c0b7215",
+            "plan_score": 0.8140762915917169,
+            "predicted_delta": -0.03755128729109947,
+            "proxy_val_accuracy": 0.8393333333333334,
+            "proxy_params": 46359,
+            "estimated_latency_ms": 0.022484,
+            "proxy_utility": 0.8178850915261799,
+            "combined": 0.8161711315556717,
+            "seconds": 1.450495700002648
+          },
+          {
+            "code": "pso:PSO 精化候选",
+            "label": "PSO 精化候选",
+            "source": "pso",
+            "genome": {
+              "widths": [
+                140,
+                106,
+                70,
+                70
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.0,
+              "lr": 0.0032988788092709388,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "ee40fa5588",
+            "plan_score": 0.8175124085761523,
+            "predicted_delta": -0.04143533040292835,
+            "proxy_val_accuracy": 0.832,
+            "proxy_params": 31473,
+            "estimated_latency_ms": 0.015155,
+            "proxy_utility": 0.8140454771845927,
+            "combined": 0.8156055963107947,
+            "seconds": 1.262480300036259
+          },
+          {
+            "code": "explore:随机变异探索",
+            "label": "随机变异探索",
+            "source": "explore",
+            "genome": {
+              "widths": [
+                154,
+                154,
+                77
+              ],
+              "activation": "relu",
+              "norm": "none",
+              "dropout": 0.0,
+              "lr": 0.003,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "5a2cd2c592",
+            "plan_score": 0.7942784138275827,
+            "predicted_delta": -0.06061292597736301,
+            "proxy_val_accuracy": 0.8386666666666667,
+            "proxy_params": 39429,
+            "estimated_latency_ms": 0.0195195,
+            "proxy_utility": 0.8186749583351786,
+            "combined": 0.8076965133067604,
+            "seconds": 0.46284580003703013
+          }
+        ],
+        "verifications": [
+          {
+            "code": "ga:GA 搜索候选",
+            "label": "GA 搜索候选",
+            "source": "ga",
+            "genome": {
+              "widths": [
+                154,
+                116,
+                77,
+                77
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.02,
+              "lr": 0.003008754457435336,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "b4fc0798c2",
+            "val_accuracy": 0.864,
+            "val_ece": 0.02092245664367819,
+            "test_accuracy": 0.8559039359573049,
+            "test_macro_f1": 0.8558861547755668,
+            "val_utility": 0.8450841086712644,
+            "params": 37467,
+            "latency_ms": 0.22616499918513,
+            "seconds": 8.632773099991027,
+            "epochs_run": 17
+          },
+          {
+            "code": "ga:GA 搜索候选",
+            "label": "GA 搜索候选",
+            "source": "ga",
+            "genome": {
+              "widths": [
+                154,
+                154,
+                77,
+                77
+              ],
+              "activation": "relu",
+              "norm": "layernorm",
+              "dropout": 0.02,
+              "lr": 0.003008754457435336,
+              "weight_decay": 0.0,
+              "label_smoothing": 0.0,
+              "bias_init": 0.0,
+              "init": "he"
+            },
+            "genome_uid": "974c0b7215",
+            "val_accuracy": 0.8673333333333333,
+            "val_ece": 0.021318736124717446,
+            "test_accuracy": 0.8559039359573049,
+            "test_macro_f1": 0.855614211380529,
+            "val_utility": 0.8448041861083897,
+            "params": 46359,
+            "latency_ms": 0.19725000020116568,
+            "seconds": 5.601352799974848,
+            "epochs_run": 18
+          }
+        ],
+        "selected": {
+          "code": "ga:GA 搜索候选",
+          "label": "GA 搜索候选",
+          "source": "ga",
+          "genome": {
+            "widths": [
+              154,
+              116,
+              77,
+              77
+            ],
+            "activation": "relu",
+            "norm": "layernorm",
+            "dropout": 0.02,
+            "lr": 0.003008754457435336,
+            "weight_decay": 0.0,
+            "label_smoothing": 0.0,
+            "bias_init": 0.0,
+            "init": "he"
+          },
+          "genome_uid": "b4fc0798c2",
+          "val_accuracy": 0.864,
+          "val_ece": 0.02092245664367819,
+          "test_accuracy": 0.8559039359573049,
+          "test_macro_f1": 0.8558861547755668,
+          "val_utility": 0.8450841086712644,
+          "params": 37467,
+          "latency_ms": 0.22616499918513,
+          "seconds": 8.632773099991027,
+          "epochs_run": 17
+        },
+        "explanation": {
+          "features": [
+            "深度变化",
+            "宽度对数比",
+            "Dropout 变化",
+            "学习率对数变化",
+            "归一化切换",
+            "激活切换",
+            "参数对数比",
+            "FLOPs 对数比"
+          ],
+          "action": [
+            0.2,
+            -0.6360397727184004,
+            0.02,
+            0.000632745983105476,
+            1.0,
+            0.0,
+            -1.3055669278340873,
+            -1.334637422430639
+          ],
+          "shapley": [
+            0.0074191775208145155,
+            0.013750102739066069,
+            -3.8386697807882286e-05,
+            3.888295718873502e-05,
+            0.013870333866424008,
+            0.0,
+            -0.036319318526213853,
+            -0.00046753969759460307
+          ],
+          "baseline_prediction": 0.8360965380465523,
+          "predicted_value": 0.8343497902084293,
+          "delta": -0.0017467478381230084,
+          "sum_shapley": -0.0017467478381230118,
+          "n_permutations": 32
+        },
+        "incumbent_utility": 0.814155958277084,
+        "candidate_utility": 0.8450841086712644,
+        "accepted": false,
+        "decision": "rollback",
+        "reason": "未达到最小增益（候选 0.8451，当前 0.8142）",
+        "seconds": 19.754379399993923
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+id: dual-end-sync
+description: "双端一致性(海外与ECS独立数据源)"
+activates_when:
+  - 'scene == "DEPLOY"'
+  - 'tags includes "deploy"'
+  - 'tags includes "data"'
+priority: 99
+conflicts_with: []
+requires: []
+template: |
+  改线上数据 = 双端同时写(海外 docker Redis + ECS 本机 Redis 是两个独立库)
+  Redis 写前备份旧值; 新商品三处齐(双端hash+inventory+本地seed)
+  上线后跑 deploy/consistency-check.ps1, 七指标全 PASS 才算完成

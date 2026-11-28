@@ -1,0 +1,32 @@
+version: "1"
+
+providers:
+  bailian:
+    # bl auth login --api-key <key> sets DASHSCOPE_API_KEY; --base-url <url> sets BAILIAN_BASE_URL
+    api_key: ${DASHSCOPE_API_KEY}
+    base_url: ${BAILIAN_BASE_URL}
+
+defaults:
+  provider: bailian
+
+agents:
+  data-analyst:
+    description: "最小验证 Agent"
+    model: qwen3.8-max
+    instructions: |
+      你是数据分析专家，使用 pandas 处理 CSV 文件。
+    environment: dev
+    tools:
+      builtin: [ bash, read, write ]
+environments:
+  dev:
+    name: dev
+    description: data-analyst sandbox with pandas
+    provider: bailian
+    config:
+      type: cloud
+      networking:
+        type: unrestricted
+      packages:
+        pip:
+          - pandas

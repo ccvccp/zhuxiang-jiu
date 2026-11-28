@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """40号 P6g-4 实机部署验收脚本(Redis 模式容器, 收官口径)
 
 用法(容器已起): docker exec zhuxiang-backend-1 python /tmp/verify.py

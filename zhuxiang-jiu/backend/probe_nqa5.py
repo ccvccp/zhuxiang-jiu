@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """novelquickapp 22 链全量探针: 直调 HongguoCollector.fetch_page+parse_page
 (robots 检查 + 1 QPS 限速均走 worker 既有纪律)"""
 import io

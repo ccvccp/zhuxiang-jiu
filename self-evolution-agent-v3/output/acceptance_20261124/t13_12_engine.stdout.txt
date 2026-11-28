@@ -1,0 +1,31 @@
+{
+  "schema_version": "gate/2.0",
+  "scene": "ai_model",
+  "gate": "G2_full_offline",
+  "change_spec_id": "CS-AI-2026-102",
+  "change_type": "bogus_type",
+  "status": "ERROR",
+  "exit_code": 2,
+  "reasons": [
+    "E_INVALID_CHANGE_TYPE"
+  ],
+  "reason_details": [
+    {
+      "code": "E_INVALID_CHANGE_TYPE",
+      "detail": "change_type 'bogus_type' 不在枚举 ['inference_kernel', 'training_infra', 'data_recipe', 'hyperparam', 'architecture', 'serving_config'] 内"
+    }
+  ],
+  "metrics": {},
+  "threshold_snapshot": {},
+  "warnings": [],
+  "audit": {
+    "config_sha256": "14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b",
+    "overlay_sha256": null,
+    "manifest_sha256": "8fca6c75ca540db404b27480c3dfeafc4d3083c0568e8cfce97bfab3237f4423",
+    "git_commit": "c0ffee2",
+    "data_snapshot_id": "snap-ai-20261124-001",
+    "eval_set_version": "ai_model_bench_v2.0",
+    "generated_at": "2026-11-24T10:19:26.661687+00:00"
+  },
+  "verdict_id": "08905d59751f653e"
+}

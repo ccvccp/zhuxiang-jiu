@@ -1,0 +1,1 @@
+SELECT conrelid::regclass::text AS tbl, conname, pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE connamespace='gate'::regnamespace ORDER BY 1,2;

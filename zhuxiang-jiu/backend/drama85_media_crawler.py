@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """85号·媒体图文榜采集器(Day4, docs/短剧榜单采集持久化落地方案.md)
 
 覆盖源(均为澎湃 m.thepaper.cn 公开转载图文, SSR 纯文本可解析, 无需 OCR):
@@ -20,10 +19,12 @@ import argparse
 import html as htmllib
 import re
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 
 import httpx
 from sqlalchemy import func, select
 
+import drama85_manifest as manifest
 from db import get_session
 from models import CrawlJob, Drama, DramaRankSnapshot
 
@@ -38,6 +39,14 @@ DE_BOARDS = [
 ]
 RANK_CN = {"登顶": 1, "第一": 1, "第二": 2, "第三": 3, "第四": 4, "第五": 5,
            "第六": 6, "第七": 7, "第八": 8, "第九": 9, "第十": 10}
+
+# source → 解析器名(C3 溯源用)。与 persist() 里的分派链一一对应,
+# 未列出的 source 走兜底 ks_parse —— 改分派链必须同步改本表, 否则 manifest 会指错解析器。
+_PARSER_OF = {
+    "dataeye": "de_parse", "duanjubaike": "djb_parse", "rebang_baidu": "rebang_parse",
+    "djtj7": "djtj7_parse", "djgc": "djgc_parse", "sdc": "sdc_parse",
+    "sdc_global": "sdc_parse", "sdc_ai": "sdc_parse", "sdc_actors": "sdc_actors_parse",
+}
 
 
 def fetch_text(url: str) -> str:
@@ -56,6 +65,49 @@ def fetch_html(url: str) -> str:
         r = c.get(url)
         r.raise_for_status()
         return r.text
+
+
+# ---------- 数值换算(Decimal 精确) ----------
+
+_UNIT_SCALE = {"万": 10_000, "亿": 100_000_000, "": 1}
+
+
+def _scaled_int(num: str, unit: str) -> int | None:
+    """「799.6」+「万」→ 7996000(Decimal 精确换算)。
+
+    float 幂乘会截断: int(float("8.2") * 100_000_000) == 819999999(实测),
+    Decimal 得 820000000。畸形数字串(如「1.2.3」)返 None —— 缺失如实留空,
+    不猜值不崩。
+    """
+    try:
+        v = Decimal(num)
+    except InvalidOperation:
+        return None
+    return int(v * _UNIT_SCALE.get(unit, 1))
+
+
+# ---------- DOM class 选择器(C1: 容忍构建哈希后缀) ----------
+
+# 构建哈希尾巴: 分隔符(_/-/--) + 5~12 位字母数字且**至少含一个数字**。
+# 只放行这一种延伸, 语义化英文后缀一律不匹配(四类反例见 _cls docstring)。
+_CLS_HASH = r'(?:[_-]{1,2}(?=[0-9A-Za-z]{5,12}")[0-9A-Za-z]*\d[0-9A-Za-z]*)?'
+
+
+def _cls(name: str) -> str:
+    """class 属性选择器片段: 精确 token 或 token + 构建哈希后缀, 后接标签闭合。
+
+    动机: 站点前端上 CSS Modules/webpack 后 class 会变成 "card__2Fx9a", 原先的
+    精确等值 class="card" 会静默匹配 0 条 —— 榜单看起来「今天没有剧」, 而台账只
+    记 items=0, 与真·选择器失效无法区分(PARSE_ZERO 告警也分不出这两者)。
+    但裸前缀 class="card[^"]*" 会吞掉语义不同的同前缀 token, 四类反例:
+      class="ranking"     → 拒绝(name 后既非分隔符也非引号)
+      class="rank-no"     → 拒绝(哈希段 "no" 长度 2 < 5)
+      class="rank-meta"   → 拒绝(长度 4 < 5)
+      class="card-item"   → 拒绝(长度 4 < 5)
+    同时把 class 后紧跟的 ">" 放宽为 "[^>]*>", 容忍站点在 class 之后追加属性
+    (class="rank" data-v-xxx="1">), 这是精确等值口径的另一个静默失效面。
+    """
+    return rf'class="{re.escape(name)}{_CLS_HASH}"[^>]*>'
 
 
 # ---------- DataEye 月榜解析 ----------
@@ -162,12 +214,12 @@ def de_parse(text: str) -> list[dict]:
             unit = None
             mv = re.search(r"(?:热力值|日均热度|热度)[达近约超]*\s*([\d.]+)\s*(万|亿)", after)
             if mv:
-                heat = int(float(mv.group(1)) * (100_000_000 if mv.group(2) == "亿" else 10_000))
+                heat = _scaled_int(mv.group(1), mv.group(2))
                 unit = "wan" if mv.group(2) == "万" else "yi"
             else:
                 mp = re.search(r"播放[增量增额]*[达近约超]*\s*([\d.]+)\s*(万|亿)", after)
                 if mp:
-                    plays = int(float(mp.group(1)) * (100_000_000 if mp.group(2) == "亿" else 10_000))
+                    plays = _scaled_int(mp.group(1), mp.group(2))
                     unit = "wan" if mp.group(2) == "万" else "yi"
             items.append({"board": label, "rank_type": rtype, "rank": rank,
                           "name": name, "heat": heat, "plays": plays,
@@ -212,7 +264,7 @@ def djb_parse(text: str) -> list[dict]:
     items = []
     # 卡片迭代: 完整开标签(含 href/title)到下一卡片——不可用 split,
     # delimiter 会吞掉 href/title(2026-10-15 调试实锤: split 法 0 条)
-    tags = list(re.finditer(r'<a\s[^>]*class="card"[^>]*>', text))
+    tags = list(re.finditer(rf'<a\s[^>]*{_cls("card")}', text))
     for i, m in enumerate(tags):
         head = m.group(0)
         end = tags[i + 1].start() if i + 1 < len(tags) else len(text)
@@ -228,7 +280,7 @@ def djb_parse(text: str) -> list[dict]:
         items.append({
             "board": "聚合热播榜", "rank_type": "hot", "rank": i + 1,
             "name": name,
-            "heat": int(float(mv.group(1)) * 10_000) if mv else None,
+            "heat": _scaled_int(mv.group(1), "万") if mv else None,
             "plays": None, "unit": "wan" if mv else None,
             "ctx": f"sid={sid} ep={me.group(1) if me else '?'} "
                    f"heat={mv.group(1) + '万' if mv else '?'}",
@@ -242,8 +294,8 @@ def rebang_parse(text: str) -> list[dict]:
           <span class="hot-value">热度：热度:{v}<br>题材｜共N集<br>主演：..."""
     items = []
     pat = re.compile(
-        r'class="rank">(\d+)</span>.*?class="title">([^<]{2,30})</div>.*?'
-        r'class="hot-value">热度：热度：([\d.]+万?)<br>([^<｜]*)｜?[^<]*',
+        rf'{_cls("rank")}(\d+)</span>.*?{_cls("title")}([^<]{{2,30}})</div>.*?'
+        rf'{_cls("hot-value")}热度：热度：([\d.]+万?)<br>([^<｜]*)｜?[^<]*',
         re.S)
     for m in pat.finditer(text):
         no, name, hv, genre = m.group(1), m.group(2), m.group(3), m.group(4)
@@ -251,7 +303,7 @@ def rebang_parse(text: str) -> list[dict]:
         items.append({
             "board": "百度短剧榜", "rank_type": "hot", "rank": int(no),
             "name": name,
-            "heat": int(float(hv_s) * (10_000 if hv.endswith("万") else 1)),
+            "heat": _scaled_int(hv_s, "万" if hv.endswith("万") else ""),
             "plays": None,
             "unit": "wan" if hv.endswith("万") else "raw",
             "ctx": f"genre={genre.strip()} {m.group(0)[m.start(4) - 40:m.start(4)][:40]}",
@@ -264,15 +316,15 @@ def djtj7_parse(text: str) -> list[dict]:
     <li><span class="rank-no">N</span><a>剧名</a><span class="rank-meta">平台 · 热度 V</span></li>"""
     items = []
     pat = re.compile(
-        r'class="rank-no">(\d+)</span>\s*<a[^>]*>([^<]{2,30})</a>'
-        r'\s*<span class="rank-meta">([^<·]+)·\s*热度\s*([\d.]+[万亿]?)</span>')
+        rf'{_cls("rank-no")}(\d+)</span>\s*<a[^>]*>([^<]{{2,30}})</a>'
+        rf'\s*<span {_cls("rank-meta")}([^<·]+)·\s*热度\s*([\d.]+[万亿]?)</span>')
     for m in pat.finditer(text):
         no, name, plat, hv = m.groups()
         items.append({
             "board": f"混合热搜榜({plat.strip()})", "rank_type": "hot",
             "rank": int(no), "name": name.strip(),
-            "heat": int(float(hv.rstrip("万亿")) *
-                        (10_000 if "万" in hv else 100_000_000 if "亿" in hv else 1)),
+            "heat": _scaled_int(hv.rstrip("万亿"),
+                                "亿" if "亿" in hv else "万" if "万" in hv else ""),
             "plays": None,
             "unit": "wan" if "万" in hv else ("yi" if "亿" in hv else "raw"),
             "ctx": f"plat={plat.strip()} heat={hv}",
@@ -394,6 +446,9 @@ def persist(source: str, url: str, text: str) -> dict:
     else:
         items = ks_parse(text)
     st["items"] = len(items)
+    # C3 溯源段: 一次抓取只造一份, 写进本批每条快照的 raw_json.manifest
+    mf = manifest.build(source=source, parser=_PARSER_OF.get(source, "ks_parse"),
+                        url=url, period=st["period"])
 
     with get_session() as s:
         for it in items:
@@ -416,7 +471,7 @@ def persist(source: str, url: str, text: str) -> dict:
                 heat_value=it["heat"], heat_unit=it["unit"], play_delta=it["plays"],
                 period_start=p_start, period_end=p_end,
                 snapshot_time=snap_time, raw_url=url,
-                raw_json={"board": it["board"], "ctx": it["ctx"]},
+                raw_json={"board": it["board"], "ctx": it["ctx"], "manifest": mf},
             ))
             st["snap_new"] += 1
         job = s.execute(select(CrawlJob).where(CrawlJob.source == source)).scalar_one_or_none()

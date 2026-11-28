@@ -1,0 +1,92 @@
+{
+  "change_type": null,
+  "alpha": 0.05,
+  "power": 0.8,
+  "z_alpha": 1.6449,
+  "z_beta": 0.8416,
+  "metrics": {
+    "ttft_pct": {
+      "sigma": 1.2,
+      "n": 5,
+      "mde": 1.334382,
+      "floor": 3.0,
+      "role": "delta",
+      "n_min": 1,
+      "powered": true
+    },
+    "decode_pct": {
+      "sigma": 0.8,
+      "n": 5,
+      "mde": 0.889588,
+      "floor": 3.0,
+      "role": "delta",
+      "n_min": 1,
+      "powered": true
+    },
+    "throughput_pct": {
+      "sigma": 1.5,
+      "n": 3,
+      "mde": 2.15335,
+      "floor": 3.0,
+      "role": "observe",
+      "n_min": 2,
+      "powered": true
+    },
+    "pass_at_1": {
+      "sigma": 0.008,
+      "n": 5,
+      "mde": 0.008896,
+      "floor": 0.01,
+      "role": "delta",
+      "n_min": 4,
+      "powered": true
+    },
+    "pass_at_10": {
+      "sigma": 0.008,
+      "n": 5,
+      "mde": 0.008896,
+      "floor": 0.01,
+      "role": "delta",
+      "n_min": 4,
+      "powered": true
+    },
+    "psi": {
+      "sigma": 0.03,
+      "n": 3,
+      "mde": 0.043067,
+      "floor": 0.05,
+      "role": "guardrail",
+      "n_min": 3,
+      "powered": true
+    },
+    "memory_peak": {
+      "sigma": 0.15,
+      "n": 3,
+      "mde": 0.215335,
+      "floor": 1.0,
+      "role": "guardrail",
+      "n_min": 1,
+      "powered": true
+    },
+    "error_rate": {
+      "sigma": 0.0008,
+      "n": 5,
+      "mde": 0.00089,
+      "floor": 0.002,
+      "role": "guardrail",
+      "n_min": 1,
+      "powered": true
+    },
+    "oob_rate": {
+      "sigma": 0.005,
+      "n": 5,
+      "mde": 0.00556,
+      "floor": 0.01,
+      "role": "guardrail",
+      "n_min": 2,
+      "powered": true
+    }
+  },
+  "underpowered": []
+}
+[OK] 功效检查通过：9 项指标均满足 alpha=0.05 power=0.8

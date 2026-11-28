@@ -1,0 +1,131 @@
+{
+  "index": 3,
+  "theme": "噪声感知的自进化 Agent：混合预判与分层验收门禁",
+  "survey_markdown": "# 文献调研：噪声感知的自进化 Agent：混合预判与分层验收门禁\n\n本地语料共 11 条；围绕主题检索到 7 条相关文献。\n\n## 检索结果\n\n| # | 文献 | 年份 | 相关度 | 关键点 |\n| --- | --- | --- | --- | --- |\n| [1] | 自建AI模型自进化Agent智能体设计与实施方案（第六章：验收门禁） | 2026 | 33.04 | 门禁分 G0 静态、G1 代理、G2 全量、G3 影子、G4 灰度五级；通过判据是硬布尔 AND，任一主指标或门槛不过即拒绝 |\n| [2] | 自建AI模型自进化Agent智能体：架构缺陷感知、预判与进化研究 | 2026 | 23.00 | 通过监测指标与数据采集识别性能瓶颈与结构冗余；基于历史数据与当前状态预判进化方向 |\n| [3] | 智能无人蜂群作战系统适应性进化模型仿真研究 | 2023 | 11.98 | 遗传算法可用于复杂系统的适应性进化；个体针对型变异策略能提升进化速度 |\n| [4] | AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery | 2025 | 9.77 | 进化式候选生成与自动评估结合；在算法发现与性能优化任务上展示潜力 |\n| [5] | 基于人工智能代理的负荷态势感知及调控方法 | 2019 | 9.76 | 代理可以在动态环境中持续感知状态并调整策略；时域特征扩展对负荷态势评估有效 |\n| [6] | A Generic Intelligent Agent Design Approach Based on Artificial Neural Networks | 2023 | 7.79 | 神经网络可作为智能代理的通用感知与决策骨架；代理设计需要同时考虑表示能力与计算成本 |\n| [7] | 知识和数据协同驱动的群体智能决策方法研究综述 | 2022 | 6.78 | 单一知识驱动或数据驱动方法在复杂动态环境中都存在覆盖不足；知识与数据协同需要在架构级与算法级同时设计 |\n\n## 研究缺口\n\n- **ref6-g1**（score=0.45，证据 [1]）：阈值多写成固定常数，缺少按评测噪声反推的机制\n- **ref6-g2**（score=0.42，证据 [1]）：不同改进类型的主指标下限缺少统一口径\n- **ref6-g3**（score=0.42，证据 [1]）：G3/G4 的线上数据与离线结论之间缺少自动对齐\n- **ref7-g2**（score=0.31，证据 [2]）：进化预判对当前状态与未来场景的关系建模不足\n- **ref4-g1**（score=0.26，证据 [3]）：进化策略的有效性多在仿真中验证，缺少统一的门禁与统计检验\n\n## 综述\n\n检索结果显示，现有工作集中在 进化、Agent、验收门禁、G0、G1 等方向。其中 自建AI模型自进化Agent智能体设计与实施方案（第六章：验收门禁）（2026）提供了最相关的证据。\n综合来看，最值得推进的缺口是：阈值多写成固定常数，缺少按评测噪声反推的机制；不同改进类型的主指标下限缺少统一口径；G3/G4 的线上数据与离线结论之间缺少自动对齐。这些缺口将作为本轮假设生成的输入。\n\n## 参考文献（本轮检索）\n\n[1] 项目组. 自建AI模型自进化Agent智能体设计与实施方案（第六章：验收门禁）[内部设计文档]. 2026.\n[2] 项目组. 自建AI模型自进化Agent智能体：架构缺陷感知、预判与进化研究[研究论文]. 2026.\n[3] 李志强, 李元龙, 殷来祥, 马向平. 智能无人蜂群作战系统适应性进化模型仿真研究[系统仿真学报]. 2023.\n[4] Alexander Novikov et al.. AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery[arXiv:2506.13131]. 2025.\n[5] 许鹏, 孙毅, 张健, 吕艳霞, 李彬, 祁兵. 基于人工智能代理的负荷态势感知及调控方法[电力系统自动化]. 2019.\n[6] Thierry Noulamo, Alain Djimeli-Tsajio, Roger Kameugne, Jean-Pierre Lienou. A Generic Intelligent Agent Design Approach Based on Artificial Neural Networks[World Journal of Engineering and Technology]. 2023.\n[7] 蒲志强, 易建强, 刘振, 丘腾海, 孙金林, 李非墨. 知识和数据协同驱动的群体智能决策方法研究综述[自动化学报]. 2022.\n",
+  "hypothesis": {
+    "id": "H3",
+    "title": "多样性验证选择优于纯效用 Top-k",
+    "question": "在候选池中优先覆盖不同激活族，能否提升最终选中方案的复合效用？",
+    "priority": 0.7,
+    "status": "pending",
+    "experiment": "selector_benchmark",
+    "codegen": "diversity_selector",
+    "success_metric": "selected_utility",
+    "expected_direction": "higher",
+    "evidence_gap": "当前验证阶段优先覆盖不同激活族，但缺少与纯 Top-k 的对照",
+    "rationale": "多样性可以降低代理评分同质化带来的选择偏差。"
+  },
+  "method": {
+    "hypothesis_id": "H3",
+    "variant_name": "diversity_selector",
+    "description": "在候选池中优先覆盖不同激活族，再按效用补足",
+    "template": "diversity_selector.py.tpl",
+    "params": {
+      "DEFAULT_K": 2
+    },
+    "experiment": "selector_benchmark",
+    "baseline": "utility_topk",
+    "success_criterion": "最终选中方案的复合效用高于纯 Top-k"
+  },
+  "code": {
+    "path": "artifacts\\research\\cycle-03\\code\\h3_diversity_selector_07a6be16a2.py",
+    "module_name": "h3_diversity_selector_07a6be16a2",
+    "template": "diversity_selector.py.tpl",
+    "params": {
+      "DEFAULT_K": 2
+    },
+    "syntax_ok": true,
+    "import_ok": true,
+    "classes": [],
+    "sha256": "07a6be16a2f4c00f6b46e2111c77b7765cadcb35324b7005e6636389578dbbbb",
+    "error": null
+  },
+  "experiment": {
+    "experiment": "selector_benchmark",
+    "hypothesis_id": "H3",
+    "success": false,
+    "metrics": {
+      "topk_utility": 0.828566581150117,
+      "diversity_utility": 0.8273699227741244,
+      "delta": -0.001196658375992519,
+      "ci_low": -0.0019738456111590944
+    },
+    "tables": [
+      {
+        "caption": "表 3：选择策略对比",
+        "headers": [
+          "策略",
+          "选中方案真实效用"
+        ],
+        "rows": [
+          [
+            "Top-k",
+            "0.8286"
+          ],
+          [
+            "多样性",
+            "0.8274"
+          ]
+        ]
+      }
+    ],
+    "figures": [],
+    "artifacts": [
+      "artifacts\\research\\cycle-03\\selector_benchmark.svg",
+      "artifacts\\research\\cycle-03\\selector_benchmark.json"
+    ],
+    "seconds": 0.04691330000059679,
+    "notes": [],
+    "error": null
+  },
+  "finding": {
+    "hypothesis_id": "H3",
+    "title": "多样性验证选择优于纯效用 Top-k",
+    "supported": false,
+    "summary": "多样性选择的选中方案真实效用比 Top-k 高 -0.0012。",
+    "evidence": {
+      "topk_utility": 0.828566581150117,
+      "diversity_utility": 0.8273699227741244,
+      "delta": -0.001196658375992519,
+      "ci_low": -0.0019738456111590944
+    },
+    "caveats": [
+      "候选池为合成分布，未覆盖真实代理评分偏差"
+    ]
+  },
+  "review": {
+    "scores": {
+      "novelty": 4.34,
+      "evidence": 4.5,
+      "rigor": 5.0,
+      "clarity": 4.6,
+      "reproducibility": 4.4
+    },
+    "overall": 4.57,
+    "strengths": [
+      "有 1 个假设得到数据支持，并给出效应量与置信区间",
+      "生成代码全部通过语法与导入校验，可复现",
+      "工程侧有 68 项测试兜底",
+      "论文结构完整，包含相关工作、方法、实验、讨论与有效性威胁"
+    ],
+    "weaknesses": [
+      "有 2 个假设未获支持，需要解释或修改实验设计",
+      "门禁研究基于模拟变更流，尚未接入真实评测分布",
+      "预判轨迹规模小（48 条），测试样本只有数十条",
+      "H1 虽优于 LSTM，但未超过最佳单模型岭回归，实用性证据不足",
+      "论文由规则化写作器生成，引用与表述仍需人工复核"
+    ],
+    "next_actions": [
+      "用团队真实 σ/n 重跑门禁阈值敏感性，替换模拟假设",
+      "把预判实验扩展到 ≥5 个种子与真实轨迹",
+      "重设 H2 的成功判据：把误接收下降与真接收损失按业务成本加权，而不是要求两者同时达标",
+      "对 decode 的 3% 与 8% 分别做业务成本定价，避免一刀切提高 floor",
+      "补充人工评审与外部基线，降低单一自动指标的风险"
+    ],
+    "decision": "revise",
+    "next_hypotheses": []
+  },
+  "paper_markdown_path": "artifacts\\research\\cycle-03\\paper.md",
+  "paper_docx_path": "artifacts\\research\\cycle-03\\paper.docx",
+  "seconds": 0.2353720999963116
+}

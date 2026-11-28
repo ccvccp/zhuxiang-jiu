@@ -1,0 +1,747 @@
+{
+  "h2": {
+    "s1": {
+      "rc": 0,
+      "defects": 3,
+      "grades": {
+        "S2": 3
+      },
+      "layers": [
+        "behavior",
+        "data",
+        "structure"
+      ],
+      "keys": [
+        "defect_id",
+        "detector",
+        "evidence",
+        "false_positive_history",
+        "hypothesized_causes",
+        "layer",
+        "replay",
+        "scene",
+        "scope",
+        "severity",
+        "status",
+        "title",
+        "type"
+      ]
+    },
+    "s2": {
+      "rc_hyp": 0,
+      "rc_spec": 0,
+      "hypotheses": 3,
+      "hypothesis_keys": [
+        "change_type",
+        "claim",
+        "compute_unit",
+        "created_at",
+        "defect_id",
+        "expected_gain",
+        "falsifier",
+        "hypothesis_id",
+        "pattern_id",
+        "priority_score",
+        "risk_level",
+        "status",
+        "target_surface"
+      ],
+      "has_falsifier": true,
+      "manifests": [
+        "CS-WEB-20261124-a50a_G2.json",
+        "CS-WEB-20261124-e95c_G2.json"
+      ],
+      "manifest_keys": [
+        "change_spec",
+        "contamination_detected",
+        "data_snapshot_id",
+        "eval_set_version",
+        "git_commit",
+        "metrics",
+        "redline_hits",
+        "static"
+      ]
+    },
+    "s3": [
+      {
+        "manifest": "CS-WEB-20261124-a50a_G2.json",
+        "rc": 0,
+        "status": "PASS",
+        "reasons": [],
+        "verdict_keys": [
+          "audit",
+          "change_spec_id",
+          "change_type",
+          "exit_code",
+          "gate",
+          "metrics",
+          "reason_details",
+          "reasons",
+          "scene",
+          "schema_version",
+          "status",
+          "threshold_snapshot",
+          "verdict_id",
+          "warnings"
+        ]
+      },
+      {
+        "manifest": "CS-WEB-20261124-e95c_G2.json",
+        "rc": 0,
+        "status": "PASS",
+        "reasons": [],
+        "verdict_keys": [
+          "audit",
+          "change_spec_id",
+          "change_type",
+          "exit_code",
+          "gate",
+          "metrics",
+          "reason_details",
+          "reasons",
+          "scene",
+          "schema_version",
+          "status",
+          "threshold_snapshot",
+          "verdict_id",
+          "warnings"
+        ]
+      }
+    ],
+    "s4": {},
+    "s5": "smoke_run3.txt (10 项 PASS, rc=0)"
+  },
+  "t13": {
+    "1": {
+      "calib_rc": 0,
+      "engine_rc": 0,
+      "status": "PASS",
+      "calib_out_len": 1801
+    },
+    "2": {
+      "calib_diff": [
+        "(非JSON输出) 文本级一致=False"
+      ],
+      "engine_diff": [
+        ".audit.overlay_sha256: type NoneType!=str",
+        ".scene: 'ai_model' != 'website'",
+        ".schema_version: 'gate/2.0' != 'gate/3.0'"
+      ],
+      "verdict_keys": [
+        "audit",
+        "change_spec_id",
+        "change_type",
+        "exit_code",
+        "gate",
+        "metrics",
+        "reason_details",
+        "reasons",
+        "scene",
+        "schema_version",
+        "status",
+        "threshold_snapshot",
+        "verdict_id",
+        "warnings"
+      ]
+    },
+    "4": {
+      "ai_model": {
+        "status": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "verdict_ids": [
+          "5bd8dafa075f462e",
+          "5bd8dafa075f462e",
+          "5bd8dafa075f462e"
+        ],
+        "stripped_identical": true,
+        "raw_identical": false
+      },
+      "website": {
+        "status": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "verdict_ids": [
+          "8cfdc5085c6742c6",
+          "8cfdc5085c6742c6",
+          "8cfdc5085c6742c6"
+        ],
+        "stripped_identical": true,
+        "raw_identical": false
+      }
+    },
+    "8": {
+      "website_tokens_in_verdict": []
+    },
+    "11": {
+      "manifest_has_scene": [],
+      "verdict_scene": "ai_model",
+      "verdict_keys_with_scene": [
+        "scene"
+      ]
+    },
+    "12": {
+      "calib_rc": 2,
+      "calib_msg": "[ERROR] E_INVALID_CHANGE_TYPE: change_type 'bogus_type' 不在枚举内",
+      "engine_rc": 2,
+      "engine_msg": "_version\": \"ai_model_bench_v2.0\",\r\n    \"generated_at\": \"2026-11-24T10:19:26.661687+00:00\"\r\n  },\r\n  \"verdict_id\": \"08905d59751f653e\"\r\n}\r\n[ERROR] E_INVALID_CHANGE_TYPE: change_type 'bogus_type' 不在枚举 ['inference_kernel', 'training_infra', 'data_recipe', 'hyperparam', 'architecture', 'serving_config'] 内"
+    },
+    "13": {
+      "G0_static": {
+        "rc": 1,
+        "status": "REJECT",
+        "reasons": [
+          "M_REDLINE_HIT"
+        ],
+        "raw": ""
+      },
+      "G1_proxy": {
+        "rc": 0,
+        "status": "PASS",
+        "reasons": [],
+        "raw": ""
+      },
+      "G2_full_offline": {
+        "rc": 0,
+        "status": "PASS",
+        "reasons": [],
+        "raw": ""
+      },
+      "G3_shadow_replay": {
+        "rc": 0,
+        "status": "PASS",
+        "reasons": [],
+        "raw": ""
+      },
+      "G4_canary": {
+        "rc": 0,
+        "status": "PASS",
+        "reasons": [],
+        "raw": ""
+      }
+    },
+    "docker": {
+      "rc": 0,
+      "msg": "client=29.7.2 server=29.7.2 os=linux/amd64 | docker.m.daocloud.io/library/postgres@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d sha256:6dd85ce89ef213831bb1381f41e31c252e89b98676f33e2dcc1dcb273a2083a5",
+      "checked_at": "2026-11-24T20:34:48",
+      "note": "补测时 Docker Desktop 已启动（WMI 拉起）"
+    },
+    "3": "V2.0 原版 8 步冒烟脚本不存在（基座为契约重建），由 ci_smoke_v3 10 项覆盖",
+    "10": "未执行：无 Linux 执行环境",
+    "16": "未执行：72 小时双跑超出本次验收窗口",
+    "5": {
+      "status": "PASS",
+      "detail": "5 表 scene 空/非 ai_model 计数全 0；显式新字段查询与 SELECT * 均 rc=0；行数 14/13；NOT NULL/内容完整性缺口=0；SELECT * 表头含新列",
+      "additive_only": "原有表新增列=9 移除列=[] 枚举 6→12 新表=['website_optimization_kb']（其自有列/主键不计入比对） 原有索引/约束不变=True",
+      "scene_check": {
+        "defect_event": "14|0|0",
+        "hypothesis": "11|0|0",
+        "change_spec": "11|0|0",
+        "gate_verdict": "13|0|0",
+        "threshold_overlay": "0|0|0"
+      },
+      "rows": {
+        "defect_event": 14,
+        "gate_verdict": 13
+      }
+    },
+    "6": {
+      "status": "PASS",
+      "detail": "13/13 条历史裁决 V3.0 重算 status/exit_code/reasons 与 V2.0 一致",
+      "n": 13,
+      "status_dist": {
+        "PASS": 5,
+        "REJECT": 8
+      },
+      "gates": [
+        "G1_proxy",
+        "G2_full_offline"
+      ],
+      "reason_codes": [
+        "G_GUARDRAIL_BREACH",
+        "M_PRIMARY_BELOW_FLOOR"
+      ],
+      "recalc": [
+        {
+          "tag": "fix_g2",
+          "gate": "G2_full_offline",
+          "change_spec_id": "CS-AI-2026-102",
+          "note": "原始夹具 G2",
+          "v2_status": "PASS",
+          "v3_status": "PASS",
+          "v2_exit": 0,
+          "v3_exit": 0,
+          "v2_reasons": [],
+          "v3_reasons": [],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "fix_g2_breach",
+          "gate": "G2_full_offline",
+          "change_spec_id": "CS-AI-2026-103",
+          "note": "原始夹具 显存越带",
+          "v2_status": "REJECT",
+          "v3_status": "REJECT",
+          "v2_exit": 1,
+          "v3_exit": 1,
+          "v2_reasons": [
+            "G_GUARDRAIL_BREACH"
+          ],
+          "v3_reasons": [
+            "G_GUARDRAIL_BREACH"
+          ],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "hist_01",
+          "gate": "G2_full_offline",
+          "change_spec_id": "CS-AI-2026-H01",
+          "note": "decode +8 / ttft -8",
+          "v2_status": "PASS",
+          "v3_status": "PASS",
+          "v2_exit": 0,
+          "v3_exit": 0,
+          "v2_reasons": [],
+          "v3_reasons": [],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "hist_02",
+          "gate": "G2_full_offline",
+          "change_spec_id": "CS-AI-2026-H02",
+          "note": "decode +1 / ttft -1（低于效应下限）",
+          "v2_status": "REJECT",
+          "v3_status": "REJECT",
+          "v2_exit": 1,
+          "v3_exit": 1,
+          "v2_reasons": [
+            "M_PRIMARY_BELOW_FLOOR"
+          ],
+          "v3_reasons": [
+            "M_PRIMARY_BELOW_FLOOR"
+          ],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "hist_03",
+          "gate": "G2_full_offline",
+          "change_spec_id": "CS-AI-2026-H03",
+          "note": "pass@1 +0.003（低于效应下限）",
+          "v2_status": "REJECT",
+          "v3_status": "REJECT",
+          "v2_exit": 1,
+          "v3_exit": 1,
+          "v2_reasons": [
+            "M_PRIMARY_BELOW_FLOOR"
+          ],
+          "v3_reasons": [
+            "M_PRIMARY_BELOW_FLOOR"
+          ],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "hist_04",
+          "gate": "G2_full_offline",
+          "change_spec_id": "CS-AI-2026-H04",
+          "note": "显存峰值 ×1.2（门槛越带）",
+          "v2_status": "REJECT",
+          "v3_status": "REJECT",
+          "v2_exit": 1,
+          "v3_exit": 1,
+          "v2_reasons": [
+            "G_GUARDRAIL_BREACH"
+          ],
+          "v3_reasons": [
+            "G_GUARDRAIL_BREACH"
+          ],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "hist_05",
+          "gate": "G2_full_offline",
+          "change_spec_id": "CS-AI-2026-H05",
+          "note": "错误率 ×1.5（门槛越带）",
+          "v2_status": "REJECT",
+          "v3_status": "REJECT",
+          "v2_exit": 1,
+          "v3_exit": 1,
+          "v2_reasons": [
+            "G_GUARDRAIL_BREACH"
+          ],
+          "v3_reasons": [
+            "G_GUARDRAIL_BREACH"
+          ],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "hist_06",
+          "gate": "G2_full_offline",
+          "change_spec_id": "CS-AI-2026-H06",
+          "note": "decode +5 / ttft -5 / pass@1 +0.015",
+          "v2_status": "REJECT",
+          "v3_status": "REJECT",
+          "v2_exit": 1,
+          "v3_exit": 1,
+          "v2_reasons": [
+            "M_PRIMARY_BELOW_FLOOR"
+          ],
+          "v3_reasons": [
+            "M_PRIMARY_BELOW_FLOOR"
+          ],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "hist_07",
+          "gate": "G2_full_offline",
+          "change_spec_id": "CS-AI-2026-H07",
+          "note": "architecture 类型 decode +6",
+          "v2_status": "PASS",
+          "v3_status": "PASS",
+          "v2_exit": 0,
+          "v3_exit": 0,
+          "v2_reasons": [],
+          "v3_reasons": [],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "hist_08",
+          "gate": "G2_full_offline",
+          "change_spec_id": "CS-AI-2026-H08",
+          "note": "hyperparam 类型 decode +4",
+          "v2_status": "REJECT",
+          "v3_status": "REJECT",
+          "v2_exit": 1,
+          "v3_exit": 1,
+          "v2_reasons": [
+            "M_PRIMARY_BELOW_FLOOR"
+          ],
+          "v3_reasons": [
+            "M_PRIMARY_BELOW_FLOOR"
+          ],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "fix_g1_pass_G1",
+          "gate": "G1_proxy",
+          "change_spec_id": "CS-AI-2026-101",
+          "note": "原始夹具 G1_proxy",
+          "v2_status": "PASS",
+          "v3_status": "PASS",
+          "v2_exit": 0,
+          "v3_exit": 0,
+          "v2_reasons": [],
+          "v3_reasons": [],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "fix_g2_G1",
+          "gate": "G1_proxy",
+          "change_spec_id": "CS-AI-2026-102",
+          "note": "原始夹具 G1_proxy",
+          "v2_status": "PASS",
+          "v3_status": "PASS",
+          "v2_exit": 0,
+          "v3_exit": 0,
+          "v2_reasons": [],
+          "v3_reasons": [],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        },
+        {
+          "tag": "fix_g2_breach_G1",
+          "gate": "G1_proxy",
+          "change_spec_id": "CS-AI-2026-103",
+          "note": "原始夹具 G1_proxy",
+          "v2_status": "REJECT",
+          "v3_status": "REJECT",
+          "v2_exit": 1,
+          "v3_exit": 1,
+          "v2_reasons": [
+            "G_GUARDRAIL_BREACH"
+          ],
+          "v3_reasons": [
+            "G_GUARDRAIL_BREACH"
+          ],
+          "same": true,
+          "v3_scene": "website",
+          "v2_schema": "gate/2.0",
+          "v3_schema": "gate/3.0"
+        }
+      ]
+    },
+    "7": {
+      "status": "PASS",
+      "detail": "7 条原有业务 SQL 结果集 CSV 字节级一致：{'B1': True, 'B2': True, 'B3': True, 'B4': True, 'B5': True, 'B6': True, 'B7': True}; 行数一致=True",
+      "compare": {
+        "B1": {
+          "rc": 0,
+          "identical": true,
+          "rows": 14
+        },
+        "B2": {
+          "rc": 0,
+          "identical": true,
+          "rows": 11
+        },
+        "B3": {
+          "rc": 0,
+          "identical": true,
+          "rows": 11
+        },
+        "B4": {
+          "rc": 0,
+          "identical": true,
+          "rows": 13
+        },
+        "B5": {
+          "rc": 0,
+          "identical": true,
+          "rows": 5
+        },
+        "B6": {
+          "rc": 0,
+          "identical": true,
+          "rows": 6
+        },
+        "B7": {
+          "rc": 0,
+          "identical": true,
+          "rows": 13
+        }
+      }
+    },
+    "9": {
+      "status": "PASS",
+      "detail": "升级后按 scene 分组：{'change_spec': {'ai_model': 11}, 'defect_event': {'ai_model': 14}, 'gate_verdict': {'ai_model': 13}, 'hypothesis': {'ai_model': 11}}；模型场景统计值=升级前总量",
+      "groups": {
+        "change_spec": {
+          "ai_model": 11
+        },
+        "defect_event": {
+          "ai_model": 14
+        },
+        "gate_verdict": {
+          "ai_model": 13
+        },
+        "hypothesis": {
+          "ai_model": 11
+        }
+      },
+      "website_write_check": {
+        "ok": true,
+        "detail": "写入 1 条 website 场景记录后：{'change_spec': {'ai_model': 11, 'website': 1}, 'defect_event': {'ai_model': 14, 'website': 1}, 'gate_verdict': {'ai_model': 13, 'website': 1}, 'hypothesis': {'ai_model': 11, 'website': 1}}；ai_model 统计不变",
+        "groups": {
+          "change_spec": {
+            "ai_model": 11,
+            "website": 1
+          },
+          "defect_event": {
+            "ai_model": 14,
+            "website": 1
+          },
+          "gate_verdict": {
+            "ai_model": 13,
+            "website": 1
+          },
+          "hypothesis": {
+            "ai_model": 11,
+            "website": 1
+          }
+        }
+      }
+    },
+    "15": {
+      "status": "PASS",
+      "rollback": "rc=0 标签=['BEGIN', 'DROP TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'DELETE 1', 'COMMIT'] schema_version=2.0 列集合=升级前：True 新表已删：True 行数=True 数据往返一致=True 枚举值保留=12（PG 枚举值不可删，脚本注释已声明）",
+      "smoke": "ci_smoke_v3.ps1 rc=0 [OK]=11（步骤 0–10 共 11 步）[FAIL]=0 结束横幅=True",
+      "teardown": "down -v rc=0; 残留容器='' 残留卷=''"
+    },
+    "pg_supplement": {
+      "ran_at": "2026-11-24T20:34:48",
+      "finished_at": "2026-11-24T20:35:55",
+      "elapsed_s": 67.7,
+      "all_pass": true,
+      "before_counts": "升级前行数={'audit_log': 13, 'change_spec': 11, 'defect_event': 14, 'gate_verdict': 13, 'hypothesis': 11, 'threshold_overlay': 0}",
+      "evidence_dir": "t13_pg/",
+      "sql_sha256": [
+        {
+          "file": "gate_store.sql",
+          "bytes": 3959,
+          "sha256": "253b955d16c9bf6739f1a8e7e365002ac32d82703f309c4ce76ef2d8d5e8a686"
+        },
+        {
+          "file": "10-gate_store.sql",
+          "bytes": 3959,
+          "sha256": "253b955d16c9bf6739f1a8e7e365002ac32d82703f309c4ce76ef2d8d5e8a686"
+        },
+        {
+          "file": "upgrade_v2_to_v3.sql",
+          "bytes": 2581,
+          "sha256": "e91f05ebb4ea5966c858e8011b64d438d03ccb9402a91b5b79efcf69044acfe1"
+        },
+        {
+          "file": "20-upgrade_v3.sql",
+          "bytes": 2581,
+          "sha256": "e91f05ebb4ea5966c858e8011b64d438d03ccb9402a91b5b79efcf69044acfe1"
+        },
+        {
+          "file": "rollback_v3_to_v2.sql",
+          "bytes": 1121,
+          "sha256": "93847ee9a7a1698459244036db75112d4450549b7430e295e77f4ab4142fc0d5"
+        },
+        {
+          "file": "30-rollback_v3_to_v2.sql",
+          "bytes": 1121,
+          "sha256": "93847ee9a7a1698459244036db75112d4450549b7430e295e77f4ab4142fc0d5"
+        }
+      ]
+    }
+  },
+  "t17": {
+    "rc": 0,
+    "stages": {
+      "阶段1": true,
+      "阶段2": true,
+      "阶段3": true,
+      "裁决结果": true,
+      "知识库已更新": true,
+      "本轮闭环完成": true
+    },
+    "stderr_len": 0,
+    "cycle_report": {
+      "cycle_start": "2026-11-24T18:19:15.810986",
+      "cycle_end": "2026-11-24T18:19:17.239242",
+      "duration_seconds": 1.43,
+      "defects_found": 3,
+      "hypotheses_generated": 3,
+      "changes_verified": 2,
+      "changes_passed": 2,
+      "auto_approved": true
+    },
+    "defects": 3,
+    "defect_grades": {
+      "S1": 0,
+      "S2": 3,
+      "S3": 0,
+      "S4": 0
+    },
+    "hypotheses": 3,
+    "has_falsifier": true,
+    "hypothesis_sorted": true,
+    "hypothesis_priority_scores": [
+      8.788,
+      8.767,
+      3.085
+    ],
+    "top2_manifest_hypotheses": [
+      "H-WEB-20261124-c84e",
+      "H-WEB-20261124-92f1"
+    ],
+    "verdicts": [
+      {
+        "file": "CS-WEB-20261124-9bfa_G2_verdict.json",
+        "status": "PASS",
+        "reasons": []
+      },
+      {
+        "file": "CS-WEB-20261124-f381_G2_verdict.json",
+        "status": "PASS",
+        "reasons": []
+      }
+    ],
+    "kb_changed": true,
+    "kb_before": {
+      "PAT-WEB-001": 0.743,
+      "PAT-WEB-002": 0.812,
+      "PAT-WEB-003": 0.683
+    },
+    "kb_after": {
+      "PAT-WEB-001": 0.746,
+      "PAT-WEB-002": 0.812,
+      "PAT-WEB-003": 0.686
+    },
+    "manifest_keys": [
+      "change_spec",
+      "contamination_detected",
+      "data_snapshot_id",
+      "eval_set_version",
+      "git_commit",
+      "metrics",
+      "redline_hits",
+      "static"
+    ],
+    "change_spec_keys": [
+      "change_spec_id",
+      "change_type",
+      "diff_content",
+      "diff_uri",
+      "experiment_plan",
+      "hypothesis_id",
+      "pass_criteria",
+      "rollback_content",
+      "rollback_target",
+      "targets"
+    ],
+    "exception_branch": {
+      "rc": 0,
+      "ok": true,
+      "msgs": [
+        "未发现有效缺陷，本轮闭环结束",
+        "未生成有效优化假设，本轮闭环结束",
+        "未生成有效变更单，本轮闭环结束"
+      ]
+    }
+  },
+  "notes": [],
+  "archived": [
+    "smoke_run3.txt",
+    "smoke_run4.txt",
+    "verdicts/s4_ai_g1_pass.json",
+    "verdicts/s5_ai_g2_pass.json",
+    "verdicts/s6_web_g2_db_opt_pass.json",
+    "verdicts/s7_ai_g2_guardrail_breach.json",
+    "verdicts/s8_web_g2_error_breach.json",
+    "verdicts/s9_web_g0_redline_hit.json",
+    "verdicts/_summary.json"
+  ],
+  "compile_bad": []
+}

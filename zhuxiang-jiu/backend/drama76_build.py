@@ -14,10 +14,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dh_batch import http, prod_token  # noqa: E402
+from dh_batch import http, prod_token
 
-import subprocess  # noqa: E402
+import subprocess
 
+# DEPRECATED(2026-10-27): 跨境新加坡服务器已废弃, 迁移过渡期暂留 IP; 国内迁移完成确认无依赖后整行移除
 PROD = "root@47.236.61.117"
 DIST_DIR = "/var/www/zxjiu/dist/videos/drama"
 

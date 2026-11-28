@@ -1,0 +1,180 @@
+# =============================================================================
+# metrics_caliber.v1.yaml —— 推理/训练指标唯一口径文件 v1.0
+# 依据: docs/自进化AI系统全项目部署与接入方案.md §6 (P0-1 交付物)
+# 地位: 探针(probes)、门禁(gate)、报告生成器(report) 共读的唯一口径来源;
+#       与本目录 acceptance_gate_config.v1.1.yaml (阈值) 分工——本文件管"怎么测"，
+#       门禁配置管"多少算过"。两者对自进化 Agent 均只读，变更走人工评审。
+#
+# 权威实现参照(定义与实现不一致时以本文件为准并修实现):
+#   - bench_4090d.py   : TTFT/token计数/decode/衰减 的现行实现 (行号见各条目)
+#   - gen_bench_report.py : 4090D 基线报告生成 (空闲样本过滤规则)
+# 基线证据: 4090D_baseline_bench_report.html (8项达标, 2026-11 取证)
+# =============================================================================
+
+meta:
+  version: "1.0"
+  date: "2026-11-14"
+  owner: "human-review-committee"          # 口径变更权归人工, Agent 只读
+  scope: "自进化系统全部探针/门禁/报告涉及的生产 LLM 指标"
+  forbidden_crossover:
+    rule: "研究原型指标(MAE/R², 表格基准)与生产 LLM 指标(TTFT/decode/pass@1)分栏,
+           任何结论、阈值、报告不得跨栏引用"
+    reason: "两者数据来源、噪声结构、统计语义完全不同 (投喂包重要声明)"
+
+# -----------------------------------------------------------------------------
+# 0. 采集通用纪律 (对每条指标生效)
+# -----------------------------------------------------------------------------
+collection_rules:
+  labels_mandatory:                         # 每条指标落盘必须携带的统一标签
+    - model_version                         # 如 m-2026-10-28
+    - data_version                          # 如 d-v17 (前置: data 目录版本化)
+    - config_hash                           # 配置快照短哈希
+    - seed                                  # 随机种子(推理类可标 na)
+    - hardware_topology                     # 如 4090D-single / 8xA100-NVLink
+    - path_scope                            # e2e-tunnel | bare-metal (见 §2 H-05)
+  dual_channel:
+    structured: "prometheus (时序库落点, P1-8 接入)"
+    raw: "对象存储/本地 artifacts 原始日志, 可疑时可回溯重算"
+  immutable_snapshot: "每轮实验固化 config+代码commit(RunManifest), 禁止改配置不记录"
+  replay_policy: "任何指标异常必须可用 reproduce_cmd 一键重跑 (DefectEvent.replay)"
+
+# -----------------------------------------------------------------------------
+# 1. 推理侧指标 (已由 bench_4090d.py 实现的标 ★)
+# -----------------------------------------------------------------------------
+metrics:
+
+  ttft:
+    definition: "请求发出(t0=perf_counter) 到 首个含 delta.content 的流式 chunk 到达的时刻差"
+    unit: "秒 (s)"
+    stats: [p50, p90, p95, p99, max, avg]
+    granularity: "每请求"
+    status: "ready"                          # ★ bench_4090d.py L95-126
+    notes: "流式口径; 非 chunk 起点不算首 token; prompt_tokens 回包不含此阶段"
+
+  decode_speed:
+    definition: "单请求输出速率 = completion_tokens / (总时延 - TTFT), 显式剔除首 token"
+    unit: "token/s"
+    stats: [mean, p50, p95]
+    granularity: "每请求"
+    status: "ready"                          # ★ bench_4090d.py L131,L256-257
+    notes: "分子分母均来自服务端精确 usage, 非本地估算"
+
+  token_counting:
+    definition: "stream=true + stream_options.include_usage=true, 取服务端返回 usage;
+                completion_tokens/prompt_tokens 缺失时降级为 chunk 计数(须在结果中标注 degraded)"
+    unit: "token (整数)"
+    status: "ready"                          # ★ bench_4090d.py L92,L118-119,L131-132
+
+  aggregate_throughput:
+    definition: "窗口内总输出 token / 墙钟时间 (端到端, 含隧道开销)"
+    unit: "tok/s"
+    granularity: "每分钟窗口"
+    status: "ready"                          # ★ bench_4090d.py L293
+
+  throughput_decay:
+    definition: "吞吐衰减 = (后1/3窗口均值 - 前1/3窗口均值) / 前1/3窗口均值"
+    unit: "%"
+    pass_criteria: "绝对值 < 10% 判无衰减 (两口径一致时才可下结论)"
+    status: "ready"
+    baseline: "4090D: -1.81% (另一口径 0.12%), 判无衰减"
+
+  warmup:
+    definition: "正式计时前执行 n 次预热请求并清空记录, 剔除 CUDA graph capture 与 KV 首次分配开销"
+    default_n: 3
+    status: "ready"                          # ★ bench_4090d.py L202,L222-229
+
+  concurrency_reference:
+    definition: "并发取值 = 目标实例 vllm max-num-seqs (打满调度批不排队溢出)"
+    baseline: "4090D=16"
+    status: "ready"
+
+  load_profile:
+    definition: "8 条中文 UBTS 业务风格 prompt 轮转: 合同断言抽取/投诉工单结构化/年份酒国标/
+                SKU补货判断/详情页文案/逻辑矛盾判定/客服对话摘要/会员分层设计"
+    status: "ready"                          # ★ bench_4090d.py PROMPTS
+
+  peak_vram:
+    definition: "显存峰值 (nvidia-smi 实测)"
+    unit: "MiB"
+    guardrail: "增幅 ≤3% (门禁红线); 卡容量占比一并报告"
+    status: "ready-baseline"
+    baseline: "4090D: 24564 MiB (81.1%)"
+
+  gpu_telemetry_idle_filter:
+    definition: "GPU 遥测样本必须过滤空闲样本后再判热降频:
+                过滤条件 = SM 频率≈空闲档(如210MHz) ∧ util=0% ∧ 温度∈空闲区间(28-34℃)"
+    rationale: "未过滤时曾误报'降频样本67个'致 baseline 假 FAIL — 必须作为探针回归夹具"
+    status: "ready"
+    fixture: "该误报案例固化为单元测试夹具 (P1-7)"
+
+# -----------------------------------------------------------------------------
+# 2. 采集路径口径 (端到端 vs 裸机)
+# -----------------------------------------------------------------------------
+path_scope:
+  e2e_tunnel:
+    definition: "ECS localhost:1809x → autossh 反向隧道 → AutoDL vLLM :809x, 端到端含隧道开销"
+    caveat: "TTFT 方差受网络影响; 增益结论必须两窗口复验"
+  bare_metal:
+    definition: "AutoDL 机内直连 :809x (待建, 假设池 H-05)"
+    purpose: "分离隧道噪声, 与 e2e 口径对照报告"
+
+# -----------------------------------------------------------------------------
+# 3. 训练侧指标 (待建 — 训练链路建成前不可验证, 方案 §5.3)
+# -----------------------------------------------------------------------------
+training_metrics_pending:
+  training_throughput:
+    definition: "tokens/sec/GPU, 按有效 token 计 (扣除 padding 与重算浪费)"
+    granularity: "每 step 滑窗均值"
+    status: "pending"
+    precondition: "多卡训练链路 + 2 独立种子可复现基线"
+  bubble_ratio:
+    definition: "流水线气泡率"
+    status: "pending"
+  comm_overlap_ratio:
+    definition: "通信计算重叠率"
+    status: "pending"
+
+# -----------------------------------------------------------------------------
+# 4. 数据侧指标 (前置: data 目录版本化 = P0-2)
+# -----------------------------------------------------------------------------
+data_metrics:
+  psi:
+    definition: "群体稳定性指数, 10-20 桶"
+    thresholds: {warn: 0.1, alarm: 0.25}
+    role: "作证据非结论"
+    status: "pending"
+  kl_divergence:
+    definition: "KL 散度 (PSI 兜底)"
+    status: "pending"
+  domain_ratio / duplication_rate:
+    definition: "按域 token 占比 / 去重后有效占比 / 单域重复率"
+    granularity: "每批次 / 每数据版本"
+    status: "pending"
+
+# -----------------------------------------------------------------------------
+# 5. 任务与成本指标
+# -----------------------------------------------------------------------------
+task_and_cost:
+  task_success_rate:
+    definition: "pass@1 与 pass@k 必须分开统计"
+    unit: "%"
+    status: "partial"
+    red_line: "当前评测集仅 1499 条, <1pp 差异≈噪声, 不得进入决策链; 扩评测集是数据类改进硬前置"
+  failure_cluster_ratio:
+    definition: "失败模式簇占比 (嵌入+HDBSCAN 聚类后)"
+    granularity: "每评测周期"
+    status: "pending"
+  cost:
+    definition: "每成功任务消耗 token 数 + GPU 秒 (哨兵 BILLABLE_SECONDS 为 GPU 秒来源)"
+    unit: "token, s"
+    status: "partial"
+
+# -----------------------------------------------------------------------------
+# 6. 统计有效性红线 (对所有 A/B 结论生效)
+# -----------------------------------------------------------------------------
+statistics:
+  significance: "配对 bootstrap 95% CI 下界 >0 (同题配对, 消除任务难度差异)"
+  categorical: "配对 McNemar 或 bootstrap, p<0.05"
+  noise_floor: "评测集 1499 条时 1pp≈噪声; 决策必须结合 MDE 与真实 σ/n"
+  multi_compare: "同一假设多次试验须预注册试验数, 禁取最优"
+  proxy_validity: "小规模↔全量增益 Spearman 秩相关校准, 过低降权该类代理实验"

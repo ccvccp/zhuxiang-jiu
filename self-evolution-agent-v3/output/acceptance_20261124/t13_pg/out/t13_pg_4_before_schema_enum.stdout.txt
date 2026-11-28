@@ -1,0 +1,7 @@
+typname,enumlabel,enumsortorder
+change_type,inference_kernel,1
+change_type,training_infra,2
+change_type,data_recipe,3
+change_type,hyperparam,4
+change_type,architecture,5
+change_type,serving_config,6

@@ -222,7 +222,7 @@ def main() -> int:
               "")
         check("收藏数不采(favorite 不入契约)", "favorite" not in body, "")
         # robots Disallow → 拒采
-        bad_robots = lambda u: "User-agent: *\nDisallow: /s/"     # noqa: E731
+        bad_robots = lambda u: "User-agent: *\nDisallow: /s/"
         try:
             HongguoCollector(http_get, bad_robots).collect(n=50)
             check("robots Disallow → 拒采", False, "未抛错")

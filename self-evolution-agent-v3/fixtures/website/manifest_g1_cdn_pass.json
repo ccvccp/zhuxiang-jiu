@@ -1,0 +1,33 @@
+{
+  "change_spec": {
+    "change_spec_id": "CS-WEB-2026-004",
+    "hypothesis_id": "H-WEB-2026-004",
+    "change_type": "cdn_optimization",
+    "targets": ["cdn_cache_rule", "compress_enable"],
+    "diff_uri": "diff/cdn_rule_004.conf",
+    "experiment_plan": {"stage": "G1", "sample_size": 2000, "seeds": [1,2,3]},
+    "pass_criteria": ["cdn_hit_rate"],
+    "rollback_target": "cdn_config_v2.3.1"
+  },
+  "static": {
+    "schema_valid": true,
+    "unit_tests_pass": true,
+    "rollback_path_exists": true,
+    "compile_pass": true,
+    "resource_in_quota": true,
+    "reproducibility": true,
+    "redline_clear": true
+  },
+  "redline_hits": [],
+  "metrics": {
+    "cdn_hit_rate": {
+      "baseline": [80, 81, 79],
+      "candidate": [86, 87, 85]
+    },
+    "psi": {
+      "baseline": [0.03, 0.028, 0.032],
+      "candidate": [0.031, 0.029, 0.033]
+    }
+  },
+  "contamination_detected": false
+}

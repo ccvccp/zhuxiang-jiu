@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """从 AI 榜 article 抽详情链接 + 验证分类定义"""
 import io
 import re

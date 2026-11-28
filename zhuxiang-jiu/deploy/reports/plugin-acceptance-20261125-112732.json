@@ -1,0 +1,149 @@
+{
+  "generated_at": "2026-11-25T11:27:34",
+  "l1": {
+    "summary": {
+      "packages": 6,
+      "passed": 6,
+      "failed": [],
+      "registry_size": 12
+    },
+    "packages": [
+      {
+        "name": "channel-distribution",
+        "ok": true,
+        "errors": [],
+        "digest": "10183d48ec8e5226"
+      },
+      {
+        "name": "ops-guard",
+        "ok": true,
+        "errors": [],
+        "digest": "5dd78255eb55d733"
+      },
+      {
+        "name": "product-catalog",
+        "ok": true,
+        "errors": [],
+        "digest": "eca57acfb98c537a"
+      },
+      {
+        "name": "service-desk",
+        "ok": true,
+        "errors": [],
+        "digest": "781a42ac84cdf2aa"
+      },
+      {
+        "name": "store-builder",
+        "ok": true,
+        "errors": [],
+        "digest": "9c2157f46ac69895"
+      },
+      {
+        "name": "trade-order",
+        "ok": true,
+        "errors": [],
+        "digest": "5835925dea3270ab"
+      }
+    ]
+  },
+  "l2": {
+    "endpoint": "https://zyjiu.com/mcp",
+    "initialize_status": 404,
+    "initialize_body": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx/1.24.0</center>\r\n</body>\r\n</html>\r\n",
+    "tools_list_status": 404,
+    "status_endpoint": 401,
+    "live": false,
+    "verdict": "FAIL(生产未反代 /mcp)"
+  },
+  "l4": {
+    "secret_scan_hits": [],
+    "nginx_mcp_location": false,
+    "admin_status_requires_role": true,
+    "verdict": "PASS"
+  },
+  "l5": [
+    {
+      "name": "channel-distribution",
+      "implemented": [],
+      "planned": [
+        "distribute_product",
+        "settle_commission",
+        "trace_scan"
+      ],
+      "tool_ready": false,
+      "gate": "BLOCKED",
+      "reason": "无已实现工具(全部 planned)"
+    },
+    {
+      "name": "ops-guard",
+      "implemented": [],
+      "planned": [
+        "health_probe",
+        "anomaly_alert",
+        "invoke_action"
+      ],
+      "tool_ready": false,
+      "gate": "BLOCKED",
+      "reason": "无已实现工具(全部 planned)"
+    },
+    {
+      "name": "product-catalog",
+      "implemented": [
+        "product.new",
+        "product.price",
+        "promo.query",
+        "wine.recommend",
+        "wine.craft",
+        "wine.verify",
+        "wine.reviews"
+      ],
+      "planned": [
+        "ingest_material",
+        "batch_edit"
+      ],
+      "tool_ready": true,
+      "gate": "BLOCKED",
+      "reason": "MCP 端点未上线(/mcp 404)"
+    },
+    {
+      "name": "service-desk",
+      "implemented": [
+        "zs.search",
+        "xiaozhu.help",
+        "coupon.best_combo"
+      ],
+      "planned": [
+        "chat.human",
+        "kb.write"
+      ],
+      "tool_ready": true,
+      "gate": "BLOCKED",
+      "reason": "MCP 端点未上线(/mcp 404)"
+    },
+    {
+      "name": "store-builder",
+      "implemented": [],
+      "planned": [
+        "clarify_requirement",
+        "generate_theme",
+        "publish_draft"
+      ],
+      "tool_ready": false,
+      "gate": "BLOCKED",
+      "reason": "无已实现工具(全部 planned)"
+    },
+    {
+      "name": "trade-order",
+      "implemented": [],
+      "planned": [
+        "order.query",
+        "order.remark",
+        "refund.apply"
+      ],
+      "tool_ready": false,
+      "gate": "BLOCKED",
+      "reason": "无已实现工具(全部 planned)"
+    }
+  ],
+  "verdict": "L1 PASS; L2 FAIL(生产未反代 /mcp); L4 PASS; L5 READY=0 BLOCKED=6"
+}

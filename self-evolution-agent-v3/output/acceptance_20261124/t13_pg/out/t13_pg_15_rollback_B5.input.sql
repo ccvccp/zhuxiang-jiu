@@ -1,0 +1,1 @@
+SELECT model_id, count(*) AS defects, round(avg(severity_score),4) AS avg_sev, max(severity_score) AS max_sev FROM gate.defect_event GROUP BY model_id ORDER BY model_id;

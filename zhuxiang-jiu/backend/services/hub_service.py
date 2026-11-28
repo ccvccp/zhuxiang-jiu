@@ -102,8 +102,12 @@ class HubService:
             return {"success": False, "error": "音频过大(上限 2MB/60秒)",
                     "fallback_hint": "keyboard"}
 
-        # 3. 落盘转写(后缀影响 multipart content-type, wav/mp3 直传)
-        suffix = ".wav" if filename.lower().endswith(".wav") else ".mp3"
+        # 3. 落盘转写(XZ-B-07: 后缀按音频头探测, 文件后缀仅作兜底——
+        #    webm/裸 PCM 等错误扩展名原先一律标 .mp3, 上游解码失败)
+        from services.llm_client import detect_audio_format
+        suffix = "." + detect_audio_format(
+            audio_bytes,
+            "wav" if filename.lower().endswith(".wav") else "mp3")
         tmp_path = None
         try:
             with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:

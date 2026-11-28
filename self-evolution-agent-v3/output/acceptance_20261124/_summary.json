@@ -1,0 +1,44 @@
+{
+ "s4_ai_g1_pass": {
+  "rc": 0,
+  "status": "PASS",
+  "reasons": [],
+  "verdict_id": "cfeb3969bab6c539"
+ },
+ "s5_ai_g2_pass": {
+  "rc": 0,
+  "status": "PASS",
+  "reasons": [],
+  "verdict_id": "5bd8dafa075f462e"
+ },
+ "s6_web_g2_db_opt_pass": {
+  "rc": 0,
+  "status": "PASS",
+  "reasons": [],
+  "verdict_id": "8cfdc5085c6742c6"
+ },
+ "s7_ai_g2_guardrail_breach": {
+  "rc": 1,
+  "status": "REJECT",
+  "reasons": [
+   "G_GUARDRAIL_BREACH"
+  ],
+  "verdict_id": "5266068d644dbf42"
+ },
+ "s8_web_g2_error_breach": {
+  "rc": 1,
+  "status": "REJECT",
+  "reasons": [
+   "G_GUARDRAIL_BREACH"
+  ],
+  "verdict_id": "0100b423c8aa0259"
+ },
+ "s9_web_g0_redline_hit": {
+  "rc": 1,
+  "status": "REJECT",
+  "reasons": [
+   "M_REDLINE_HIT"
+  ],
+  "verdict_id": "660a1120e8ee441c"
+ }
+}

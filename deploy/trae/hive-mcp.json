@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "hive-cn": {
+      "type": "streamable-http",
+      "url": "https://hive.zxjiu.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${HIVE_CN_TOKEN}",
+        "X-Hive-Tenant": "trae-cn-392961464995466",
+        "X-Hive-Client": "trae-cn"
+      },
+      "timeout": 90000,
+      "disabled": false
+    }
+  }
+}

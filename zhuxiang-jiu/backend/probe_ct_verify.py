@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """契约端点 contentType 验证: GET 8511/dramas?n=3 → 条目应带
 contentType=manju(漫剧)/duanju(短剧) 三态之一(2026-10-15 分轨改造收尾)"""
 import json

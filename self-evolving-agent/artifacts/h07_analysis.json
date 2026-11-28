@@ -1,0 +1,41 @@
+{
+ "generated_at": "2026-11-14T19:38:29Z",
+ "hypothesis": "H-07",
+ "claim": "vllm_start_cmd 前置断言(模型/密钥/autossh)把失败暴露时延从 600s 降到秒级",
+ "falsification": "前置断言在正常路径上引入误拒",
+ "baseline_exposure_s": 600,
+ "baseline_basis": "BJ6000 事故实录(D-ENV-BJ6000-ED25519-FALSEOK) + wake_vllm_wait_max_s=600 端口盲等",
+ "cases": [
+  {
+   "case": "normal_4090D",
+   "ok": true,
+   "why": "",
+   "elapsed_s": 0.28,
+   "note": "否证条件(误拒)未命中"
+  },
+  {
+   "case": "bad_key(BJ6000 事故重演)",
+   "ok": false,
+   "why": "ssh_key missing",
+   "elapsed_s": 0.24,
+   "note": "秒级暴露"
+  },
+  {
+   "case": "bad_model",
+   "ok": false,
+   "why": "model_dir missing",
+   "elapsed_s": 0.24,
+   "note": "秒级暴露"
+  },
+  {
+   "case": "empty_ix",
+   "ok": true,
+   "why": "",
+   "elapsed_s": 0.0,
+   "note": "无可断言项放行(不误拒)"
+  }
+ ],
+ "failure_exposure_reduced_s": 599.76,
+ "implementation": "gpu_sentinel.py preflight_assert() + wake_chain 派发前调用; 哨兵经 nssm 热重启(PID 6360->32064)新码已生产生效, 首探测周期全绿",
+ "verdict": "verified"
+}

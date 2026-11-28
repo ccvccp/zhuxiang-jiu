@@ -1,0 +1,19 @@
+{
+  "hypothesis_id": "H2",
+  "title": "分类型提高 floor 能降低门禁误接收率",
+  "supported": false,
+  "summary": "高噪声下，表 6 阈值相对统一 3%/1pp：pass@1 误接收下降 94.4%、真接收损失 17.9pp；decode 误接收下降 100.0%、真接收损失 48.8pp。",
+  "evidence": {
+    "pass_false_accept_reduction": 0.9444444444444444,
+    "pass_true_accept_loss": 0.17941176470588227,
+    "decode_false_accept_reduction": 1.0,
+    "decode_true_accept_loss": 0.488235294117647,
+    "n_changes": 800,
+    "n_runs": 5
+  },
+  "caveats": [
+    "模拟假设零效应占 60%，真效应分布为人为设定",
+    "门禁判定使用配对 bootstrap 近似，未覆盖 G3/G4",
+    "阈值提高的收益依赖误接收/真接收的相对成本，需业务侧定价"
+  ]
+}

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批5 缺失4链复探: 页面形态确认"""
 import html
 import io

@@ -20,7 +20,7 @@ TEXT = "好的，我为您推荐竹奕竹香经典五十二度，您看这款怎
 
 # --- a) 原始 wav fmt 头直读(3 次取中值消合成波动;
 #     cogtts wav 的 data chunk 非固定偏移——扫描定位) ---
-from services.llm_client import provider_client  # noqa: E402
+from services.llm_client import provider_client
 
 
 def wav_probe(t):

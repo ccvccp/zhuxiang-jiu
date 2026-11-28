@@ -3,19 +3,6 @@
 覆盖: P1 音色档案/spike 实证枚举 + P2 容错话术/suggest
 + P3 情绪识别/关怀话术 + kill-switch 回归。
 """
-# ---------------------------------------------------------------------------
-# [SCRIPT-STYLE TEST | 脚本式测试]  pytest 收集为 0 属预期（IMP-12 台账文件）。
-#   运行方式 : python test_xiaozhu_joyvoice.py        （cwd 必须是 zhuxiang-jiu/backend）
-#   结果判定 : 看脚本尾部打印的 pass/fail 计数，不要看 pytest 输出。
-#   勿误判   : pytest --collect-only 对本文件收集 0 条并以退出码 5
-#              「no tests collected」结束——这是本文件的正常形态。
-#              禁止据此判定测试损坏，禁止把退出码 5 当失败上报。
-#   成因     : 用例以 record()/模块级计数函数组织，或 Test* 类内方法未命名
-#              为 test_*，不满足 pytest.ini 的 python_functions=test_* 规则。
-#   台账     : backend/scriptstyle_tests_manifest.json（机器可读）
-#   闸门     : backend/test_scriptstyle_gate.py 校验清单一致性与 banner 存在性
-# ---------------------------------------------------------------------------
-
 import asyncio
 import os
 import sys
@@ -239,11 +226,8 @@ async def main():
            and _parts[1].rstrip()
            == "我为您推荐竹奕·竹香经典",
            f"parts={[p[:14] for p in _parts]}")
-    # fixture 镜像生产加购轮 reply(逐字一致才有覆盖意义);
-    # v128 尾串去推销追问「还要吗？」→ 中性能力告知(换款/下单)
     _cart = ("已加「竹奕·竹香便携 42° 250ml」×1，¥88，"
-             "清单1件（竹香便携×1）。"
-             "想换说「换一款」，要下单说「结算」")
+             "清单1件（竹香便携×1）。还要吗？或说「结算」")
     _cart_parts = jv.split_speech(_cart)
     record("加购轮: 42° 250ml 数字段完整",
            _cart_parts[0].rstrip()
@@ -268,16 +252,33 @@ async def main():
 
     print("[13 P1.5 tts_cache_key 与路由键等值]")
     import hashlib as _hl
+    # V12-M2: 键为五维 text|voice|speed|engine|ver(末维取
+    # voice_router.cache_dims), 与生产 tts_cache_key 同构独立
+    # 复算——不直接调被测函数, 保留等值断言的独立校验意义,
+    # 且随运行环境引擎(local/zhipu)自适应, 不写死维度值。
+    from services.voice_router import cache_dims as _cdims
+    _dims = _cdims()
     for t, v, s in [("你好", "tongtong", 1.0),
                     ("好的——", "", 0.5),
                     ("已加「竹香便携」×1，", "chuichui", 2.0)]:
         want = ("xiaozhu:tts:mp3:"
                 + _hl.sha256((t.strip() + "|" + str(v or "")
-                              + "|" + f"{s:g}").encode(
+                              + "|" + f"{float(s):g}" + "|"
+                              + _dims).encode(
                                   "utf-8")).hexdigest()[:24])
         got = jv.tts_cache_key(t, v, s)
         record(f"键等值({t[:6]}…|{v or '空'}|{s:g})",
                got == want, f"got={got} want={want}")
+    # 第五维隔离性: 换引擎/模型版本必须产生不同键(防串音色)
+    _k_engine = ("xiaozhu:tts:mp3:"
+                 + _hl.sha256(("你好|tongtong|1|other-engine|v9"
+                               ).encode("utf-8")).hexdigest()[:24])
+    record("键含 engine|ver 第五维(隔离前缀稳定)",
+           jv.tts_cache_key("你好", "tongtong", 1.0)
+           .startswith("xiaozhu:tts:mp3:")
+           and _k_engine.startswith("xiaozhu:tts:mp3:")
+           and _k_engine != jv.tts_cache_key(
+               "你好", "tongtong", 1.0))
     record("speed 1.0 格式化为 '1'(与前端 query 对齐)",
            jv.tts_cache_key("你好", "tongtong", 1.0)
            == jv.tts_cache_key("你好", "tongtong", 1))
@@ -313,7 +314,7 @@ async def main():
                return_value=True), \
          patch("repositories.backend.get_redis_client",
                return_value=fake), \
-         patch("services.llm_client.provider_client"
+         patch("services.voice_router"
                ".synthesize_mp3") as ms:
         await svc._preheat_tts_first_chunk(dict(_turn_ok))
     record("开关off→不合成不写缓存",
@@ -324,7 +325,7 @@ async def main():
                return_value=True), \
          patch("repositories.backend.get_redis_client",
                return_value=fake), \
-         patch("services.llm_client.provider_client"
+         patch("services.voice_router"
                ".synthesize_mp3",
                MagicMock(return_value=b"ID3FAKE")) as ms:
         await svc._preheat_tts_first_chunk(
@@ -341,7 +342,7 @@ async def main():
                return_value=True), \
          patch("repositories.backend.get_redis_client",
                return_value=fake), \
-         patch("services.llm_client.provider_client"
+         patch("services.voice_router"
                ".synthesize_mp3",
                MagicMock(return_value=b"ID3FAKE")) as ms:
         await svc._preheat_tts_first_chunk(
@@ -358,7 +359,7 @@ async def main():
                return_value=True), \
          patch("repositories.backend.get_redis_client",
                return_value=fake), \
-         patch("services.llm_client.provider_client"
+         patch("services.voice_router"
                ".synthesize_mp3",
                MagicMock(return_value=b"ID3FAKE")) as ms:
         await svc._preheat_tts_first_chunk(
@@ -379,7 +380,7 @@ async def main():
                return_value=True), \
          patch("repositories.backend.get_redis_client",
                return_value=fake), \
-         patch("services.llm_client.provider_client"
+         patch("services.voice_router"
                ".synthesize_mp3"):
         await svc._preheat_tts_first_chunk(dict(_turn_ok))
     record("键已存在→不重写该键(幂等)",
@@ -391,7 +392,7 @@ async def main():
                return_value=True), \
          patch("repositories.backend.get_redis_client",
                return_value=fake), \
-         patch("services.llm_client.provider_client"
+         patch("services.voice_router"
                ".synthesize_mp3",
                MagicMock(return_value=b"ID3FAKE")) as ms:
         await svc._preheat_tts_first_chunk(dict(_turn_ok))
@@ -404,7 +405,7 @@ async def main():
                return_value=True), \
          patch("repositories.backend.get_redis_client",
                return_value=fake2), \
-         patch("services.llm_client.provider_client"
+         patch("services.voice_router"
                ".synthesize_mp3",
                MagicMock(return_value=b"ID3FAKE")):
         sid = (await svc.open_session(1, "voice"))["sessionId"]
@@ -497,7 +498,7 @@ async def main():
     # c. 路由: on 态 + mock 生成器 → StreamingResponse SSE
     from routes.xiaozhu_routes import get_tts_stream
 
-    async def _fake_gen(*a, **k):
+    def _fake_gen(*a, **k):
         yield 'data: {"choices":[{"delta":{"content":"AAAA"}}]}\n\n'
         yield 'data: {"choices":[{"finish_reason":"stop"}]}\n\n'
 

@@ -1,0 +1,77 @@
+{
+ "generated_at": "2026-11-14T12:58:06",
+ "windows": {
+  "w1_eager": {
+   "req_ok": 1492,
+   "req_err": 0,
+   "agg_tok_s": 1204.98,
+   "ttft_p95_ms": 110.0,
+   "ttft_p99_ms": 120.0,
+   "decode_avg": 79.11,
+   "vram_peak_mib": 87093,
+   "decay_pct": -43.4
+  },
+  "w2_graph": {
+   "req_ok": 1705,
+   "req_err": 0,
+   "agg_tok_s": 1399.68,
+   "ttft_p95_ms": 102.7,
+   "ttft_p99_ms": 105.9,
+   "decode_avg": 92.25,
+   "vram_peak_mib": 87089,
+   "decay_pct": -43.65
+  },
+  "w3_prefix": {
+   "req_ok": 1706,
+   "req_err": 0,
+   "agg_tok_s": 1397.21,
+   "ttft_p95_ms": 102.8,
+   "ttft_p99_ms": 104.8,
+   "decode_avg": 92.07,
+   "vram_peak_mib": 87065,
+   "decay_pct": -44.53
+  }
+ },
+ "H02": {
+  "decode_gain_pct": 16.61,
+  "decode_gain_ci95": [
+   16.46,
+   16.77
+  ],
+  "agg_eager": 1204.98,
+  "agg_graph": 1399.68,
+  "agg_gain_pct": 16.16,
+  "consist_sim_mean": 0.9634,
+  "consist_sim_per_prompt": [
+   1.0,
+   1.0,
+   1.0,
+   0.8537
+  ],
+  "consist_tolerance": 0.98,
+  "vram_peak_eager": 87093,
+  "vram_peak_graph": 87089,
+  "vram_delta_pct": -0.0,
+  "falsified_by": [
+   "consistency"
+  ],
+  "confirmed": false
+ },
+ "H01": {
+  "ttft_p95_off_ms": 102.7,
+  "ttft_p95_on_ms": 102.8,
+  "p95_gain_pct": -0.1,
+  "p95_gain_ci95": [
+   -0.58,
+   0.2
+  ],
+  "ttft_p99_off_ms": 105.9,
+  "ttft_p99_on_ms": 104.8,
+  "p99_worse": false,
+  "falsified_by": [
+   "p95gain<10%",
+   "ci_lower<=0"
+  ],
+  "confirmed": false
+ }
+}

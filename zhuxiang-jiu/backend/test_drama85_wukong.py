@@ -701,7 +701,7 @@ def main():
                   "WUKONG_SHARE_URLS" in str(e), str(e))
         # share 链接 robots 红线复用
         os.environ["WUKONG_SHARE_URLS"] = "https://m.wkbrowser.com/is/AAA/"
-        bad_robots = lambda u: "User-agent: *\nDisallow: /is/"   # noqa: E731
+        bad_robots = lambda u: "User-agent: *\nDisallow: /is/"
         try:
             WukongCollector(share_http, bad_robots).collect()
             check("share robots Disallow → 拒采", False, "未抛错")

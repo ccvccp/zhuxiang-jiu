@@ -1,0 +1,155 @@
+{
+  "change_spec": {
+    "change_spec_id": "CS-AI-2026-H08",
+    "hypothesis_id": "H-AI-2026-H08",
+    "change_type": "hyperparam",
+    "targets": [
+      "paged_attention",
+      "fused_kernel",
+      "cuda_graph"
+    ],
+    "diff_uri": "diff/infer_kernel_hist_08.patch",
+    "experiment_plan": {
+      "stage": "G2",
+      "sample_size": 5,
+      "seeds": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    },
+    "pass_criteria": [
+      "decode_pct",
+      "ttft_pct",
+      "pass_at_1"
+    ],
+    "rollback_target": "vllm_v0.4.1"
+  },
+  "static": {
+    "schema_valid": true,
+    "unit_tests_pass": true,
+    "rollback_path_exists": true,
+    "compile_pass": true
+  },
+  "redline_hits": [],
+  "metrics": {
+    "decode_pct": {
+      "baseline": [
+        100.0,
+        101.0,
+        99.0,
+        100.5,
+        98.5
+      ],
+      "candidate": [
+        104.0,
+        105.0,
+        103.0,
+        104.5,
+        102.5
+      ]
+    },
+    "ttft_pct": {
+      "baseline": [
+        200.0,
+        202.0,
+        198.0,
+        201.0,
+        199.0
+      ],
+      "candidate": [
+        196.0,
+        198.0,
+        194.0,
+        197.0,
+        195.0
+      ]
+    },
+    "pass_at_1": {
+      "baseline": [
+        0.7,
+        0.702,
+        0.698,
+        0.701,
+        0.699
+      ],
+      "candidate": [
+        0.711,
+        0.713,
+        0.709,
+        0.712,
+        0.71
+      ]
+    },
+    "psi": {
+      "baseline": [
+        0.03,
+        0.028,
+        0.032,
+        0.031,
+        0.029
+      ],
+      "candidate": [
+        0.031,
+        0.029,
+        0.033,
+        0.032,
+        0.03
+      ]
+    },
+    "memory_peak": {
+      "baseline": [
+        10.0,
+        10.1,
+        9.9,
+        10.05,
+        9.95
+      ],
+      "candidate": [
+        10.02,
+        10.12,
+        9.92,
+        10.07,
+        9.97
+      ]
+    },
+    "error_rate": {
+      "baseline": [
+        0.02,
+        0.0202,
+        0.0198,
+        0.0201,
+        0.0199
+      ],
+      "candidate": [
+        0.019,
+        0.0192,
+        0.0188,
+        0.0191,
+        0.0189
+      ]
+    },
+    "oob_rate": {
+      "baseline": [
+        0.005,
+        0.0052,
+        0.0048,
+        0.0051,
+        0.0049
+      ],
+      "candidate": [
+        0.004,
+        0.0042,
+        0.0038,
+        0.0041,
+        0.0039
+      ]
+    }
+  },
+  "contamination_detected": false,
+  "git_commit": "c0ffee2",
+  "data_snapshot_id": "snap-ai-20261124-001",
+  "eval_set_version": "ai_model_bench_v2.0"
+}

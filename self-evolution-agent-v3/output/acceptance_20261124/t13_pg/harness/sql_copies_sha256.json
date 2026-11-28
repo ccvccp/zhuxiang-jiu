@@ -1,0 +1,32 @@
+﻿[
+    {
+        "file":  "gate_store.sql",
+        "bytes":  3959,
+        "sha256":  "253b955d16c9bf6739f1a8e7e365002ac32d82703f309c4ce76ef2d8d5e8a686"
+    },
+    {
+        "file":  "10-gate_store.sql",
+        "bytes":  3959,
+        "sha256":  "253b955d16c9bf6739f1a8e7e365002ac32d82703f309c4ce76ef2d8d5e8a686"
+    },
+    {
+        "file":  "upgrade_v2_to_v3.sql",
+        "bytes":  2581,
+        "sha256":  "e91f05ebb4ea5966c858e8011b64d438d03ccb9402a91b5b79efcf69044acfe1"
+    },
+    {
+        "file":  "20-upgrade_v3.sql",
+        "bytes":  2581,
+        "sha256":  "e91f05ebb4ea5966c858e8011b64d438d03ccb9402a91b5b79efcf69044acfe1"
+    },
+    {
+        "file":  "rollback_v3_to_v2.sql",
+        "bytes":  1121,
+        "sha256":  "93847ee9a7a1698459244036db75112d4450549b7430e295e77f4ab4142fc0d5"
+    },
+    {
+        "file":  "30-rollback_v3_to_v2.sql",
+        "bytes":  1121,
+        "sha256":  "93847ee9a7a1698459244036db75112d4450549b7430e295e77f4ab4142fc0d5"
+    }
+]

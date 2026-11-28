@@ -6,6 +6,7 @@ v2: 分段容错(单段失败不弃整链) + receipt 防御取值 +
 import subprocess
 import sys
 
+# DEPRECATED(2026-10-27): 跨境新加坡服务器已废弃, 迁移过渡期暂留 IP; 国内迁移完成确认无依赖后整行移除
 HOST = "root@47.236.61.117"
 
 INNER = r'''

@@ -82,8 +82,7 @@ RENDER_PROFILE_SEEDS = {
 # 新平台首发审批线(前 N 条须人工放行)
 NEW_PLATFORMS = ("bilibili", "xiaoyuzhou")
 NEW_PLATFORM_FIRST_N = int(
-    os.environ["NEW_PLATFORM_FIRST_N"]
-    if "NEW_PLATFORM_FIRST_N" in os.environ else "10")
+    os.environ.get("NEW_PLATFORM_FIRST_N", "10"))
 
 # 互动自愈: 完播基准线(低于 基准×0.5 判低迷)
 AV_POSTCHECK_COMPLETION_FLOOR = 0.3

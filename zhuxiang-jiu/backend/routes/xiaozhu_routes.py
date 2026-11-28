@@ -59,6 +59,8 @@ import contextlib
 import json
 import logging
 import os
+import time
+from collections import OrderedDict
 
 from fastapi import (
     APIRouter, Header, HTTPException, WebSocket,
@@ -94,6 +96,20 @@ def _require_member_strict(x_member_id: str | None) -> int:
 
 
 def _handle(exc: Exception):
+    """异常→HTTP 映射(XZ-B-02)
+
+    原实现两处缺陷:
+      ① 不识别 HTTPException——服务层直接抛的 401/403/409 会
+         被末尾 500 覆盖, 前端只看到"服务器错误";
+      ② 500 分支把 str(exc) 原样回传, 内部路径/SQL/依赖细节
+         外泄。对外只给稳定人话, 细节进日志。
+    """
+    if isinstance(exc, HTTPException):
+        raise exc
+    if isinstance(exc, PermissionError):
+        # XZ-B-01: 会话归属不符(服务层 fail-closed 拒绝)
+        raise HTTPException(status_code=403,
+                            detail="会话不属于当前会员")
     if isinstance(exc, KeyError):
         msg = str(exc) if str(exc) else "资源不存在"
         if msg.startswith("'") and msg.endswith("'"):
@@ -101,7 +117,9 @@ def _handle(exc: Exception):
         raise HTTPException(status_code=404, detail=msg)
     if isinstance(exc, ValueError):
         raise HTTPException(status_code=409, detail=str(exc))
-    raise HTTPException(status_code=500, detail=str(exc))
+    logger.exception("小竹路由未预期异常", exc_info=exc)
+    raise HTTPException(status_code=500,
+                        detail="服务处理失败, 请稍后重试")
 
 
 # ============================================================
@@ -195,6 +213,39 @@ async def open_session(
         raise _handle(e) from e
 
 
+# ============================================================
+# 语音轮次幂等 + 入参校验(XZ-B-08)
+# ============================================================
+# 弱网重发/前端重试会重复跑一轮 ASR+TTS(双扣费, 会话里还多出
+# 一条重复轮次)。requestId 由前端生成(opt-in: 不传不去重, 保持
+# 旧行为), TTL 窗内命中直接回放上次结果。
+_VOICE_IDEM_TTL = 120.0
+_VOICE_IDEM_MAX = 256
+_VOICE_IDEM: "OrderedDict[str, tuple[float, dict]]" = OrderedDict()
+_VOICE_TRANSCRIPT_MAX = 500
+
+
+def _voice_idem_get(key: str) -> dict | None:
+    """幂等缓存命中(过期条目顺手剔除)"""
+    hit = _VOICE_IDEM.get(key)
+    if not hit:
+        return None
+    ts, result = hit
+    if time.time() - ts > _VOICE_IDEM_TTL:
+        _VOICE_IDEM.pop(key, None)
+        return None
+    _VOICE_IDEM.move_to_end(key)
+    return result
+
+
+def _voice_idem_put(key: str, result: dict) -> None:
+    """写入幂等缓存(LRU 容量上限, 防长期运行无界增长)"""
+    _VOICE_IDEM[key] = (time.time(), result)
+    _VOICE_IDEM.move_to_end(key)
+    while len(_VOICE_IDEM) > _VOICE_IDEM_MAX:
+        _VOICE_IDEM.popitem(last=False)
+
+
 @router.post("/sessions/{session_id}/voice")
 @_decision
 async def voice_turn(session_id: int, body: dict,
@@ -206,14 +257,33 @@ async def voice_turn(session_id: int, body: dict,
     body: {audioBase64(整段轨) 或 textTranscript(P1 流式轨,
            二选一), filename?, durationSec?, streamBytes?(流式
            PCM 累计字节), mode?='tap'(点击录音——用户主动按下
-           麦克风=明确交互, 免唤醒词; H5 免提后台录音不传)}
+           麦克风=明确交互, 免唤醒词; H5 免提后台录音不传),
+           requestId?(XZ-B-08 幂等键, 前端生成; 缺省不去重)}
     音频即转即删(临时文件在 hub 层删除, 小竹只落元信息)
     """
     member_id = _require_member(x_member_id)
     if not isinstance(body, dict):
         raise HTTPException(
             status_code=409, detail="请求体需为对象")
+    request_id = str(body.get("requestId") or "").strip()
+    idem_key = (f"{member_id}:{session_id}:{request_id}"
+                if request_id else "")
+    if idem_key:
+        cached = _voice_idem_get(idem_key)
+        if cached is not None:
+            logger.info("voice_turn_idempotent_hit key=%s", idem_key)
+            return cached
     transcript = str(body.get("textTranscript") or "").strip()
+    if len(transcript) > _VOICE_TRANSCRIPT_MAX:
+        raise HTTPException(
+            status_code=409,
+            detail=f"textTranscript 过长(上限 "
+                   f"{_VOICE_TRANSCRIPT_MAX} 字)")
+    if transcript and body.get("audioBase64"):
+        # 双轨同时上传 = 同一段话走两条计费路径, 显式拒绝
+        raise HTTPException(
+            status_code=409,
+            detail="textTranscript 与 audioBase64 不可同时提交")
     audio_bytes = b""
     if not transcript:
         if not body.get("audioBase64"):
@@ -227,6 +297,13 @@ async def voice_turn(session_id: int, body: dict,
             raise HTTPException(
                 status_code=409,
                 detail="audioBase64 编码非法") from exc
+    stream_bytes = int(body.get("streamBytes") or 0)
+    if stream_bytes > 0 and audio_bytes:
+        # 流式轨已逐帧计量, 整段音频再回传 = 同一段话双计费;
+        # 不阻断(兼容旧客户端), 留痕供灰度期核算。
+        logger.warning(
+            "voice_turn_upload_after_stream session=%s member=%s bytes=%s",
+            session_id, member_id, len(audio_bytes))
     try:
         from services.xiaozhu_service import XiaozhuService
         # 前端唤醒标志点亮 member 级免唤醒窗(21:00:35 实证:
@@ -246,7 +323,7 @@ async def voice_turn(session_id: int, body: dict,
             wakeup_free=(str(body.get("mode") or "")
                          == "tap"),
             transcript=transcript or None,
-            stream_bytes=int(body.get("streamBytes") or 0),
+            stream_bytes=stream_bytes,
             # G3 商品图理解: 页面语境随轮透传(仅 dict)
             page_context=(
                 body.get("pageContext")
@@ -256,6 +333,8 @@ async def voice_turn(session_id: int, body: dict,
         # voice82 字段, 前端走内置默认, 对话零影响)
         from services.voice82_evolution_service import wire_params
         await wire_params(result, member_id)
+        if idem_key and isinstance(result, dict):
+            _voice_idem_put(idem_key, result)
         return result
     except Exception as e:
         raise _handle(e) from e
@@ -284,6 +363,108 @@ async def text_turn(session_id: int, body: dict):
 # ============================================================
 # 流式语音识别代理(P1: H5 PCM 帧→百炼实时识别→partial 推回)
 # ============================================================
+
+# XZ-B-04 长连接时间预算: v2 连接建后常驻, 面板常开可挂一整天,
+# 中间代理/网关静默掉线无人感知(NULL worker 被长期占满)。
+# 空闲上限由客户端 25s ping 刷新, 只对真死连接生效;
+# 总寿命上限到期主动关, 客户端立即重连(秒级, 影响可忽略)。
+_SEG_IDLE_TIMEOUT = 60.0     # 段内(建流后→finish)无消息上限
+
+
+def _ws_idle_timeout() -> float:
+    """armed 空闲上限(秒, 下限 10)"""
+    try:
+        sec = float(os.environ.get("ASR_WS_IDLE_TIMEOUT", "180"))
+    except (TypeError, ValueError):
+        sec = 180.0
+    return max(10.0, sec)
+
+
+def _ws_max_lifetime() -> float:
+    """单连接总寿命上限(秒, 下限 60)"""
+    try:
+        sec = float(os.environ.get("ASR_WS_MAX_LIFETIME", "1800"))
+    except (TypeError, ValueError):
+        sec = 1800.0
+    return max(60.0, sec)
+
+
+# ============================================================
+# XZ-T-03 TTS 闸门(并发上限 + QPS 令牌桶 + 单次总超时)
+# ============================================================
+# 原先 /tts 与 /tts/stream 无任何前置限制: 脚本化循环即可把
+# cogtts 计费口子开到无上限, 且同步 urllib 合成在线程池堆积会
+# 拖慢整个事件循环。三层闸门: QPS 令牌桶(突发挡板) → 并发
+# 信号量(在飞上限) → 单次总超时(慢请求不无限占位)。
+def _tts_max_concurrency() -> int:
+    """TTS 在飞并发上限(默认 8, 下限 1)"""
+    try:
+        n = int(os.environ.get(
+            "XIAOZHU_TTS_MAX_CONCURRENCY", "8"))
+    except (TypeError, ValueError):
+        n = 8
+    return max(1, n)
+
+
+def _tts_qps() -> float:
+    """TTS 每秒放行上限(默认 10; ≤0 表示不限)"""
+    try:
+        q = float(os.environ.get("XIAOZHU_TTS_QPS", "10"))
+    except (TypeError, ValueError):
+        q = 10.0
+    return q
+
+
+def _tts_timeout_sec() -> float:
+    """单次 TTS 总超时(秒, 默认 20, 下限 5)"""
+    try:
+        sec = float(os.environ.get("XIAOZHU_TTS_TIMEOUT", "20"))
+    except (TypeError, ValueError):
+        sec = 20.0
+    return max(5.0, sec)
+
+
+_TTS_SEM = asyncio.Semaphore(_tts_max_concurrency())
+_TTS_BUCKET = {"tokens": max(1.0, _tts_qps()),
+               "ts": time.monotonic()}
+
+
+def _tts_qps_allow() -> bool:
+    """令牌桶放行判定(桶容量=每秒速率, 不足 1 个令牌即拒)"""
+    rate = _tts_qps()
+    if rate <= 0:
+        return True
+    now = time.monotonic()
+    cap = max(1.0, rate)
+    tokens = min(cap, _TTS_BUCKET["tokens"]
+                 + (now - _TTS_BUCKET["ts"]) * rate)
+    _TTS_BUCKET["ts"] = now
+    if tokens < 1.0:
+        _TTS_BUCKET["tokens"] = tokens
+        return False
+    _TTS_BUCKET["tokens"] = tokens - 1.0
+    return True
+
+
+async def _tts_admit(wait_sec: float = 5.0) -> None:
+    """TTS 准入(QPS 超限 429; 并发占满等 wait_sec 后 503)
+
+    成功返回即持有信号量, 调用方必须在 finally 中 release。
+    """
+    if not _tts_qps_allow():
+        logger.warning("tts_qps_rejected qps=%s", _tts_qps())
+        raise HTTPException(
+            status_code=429,
+            detail="请求过于频繁, 请稍后再试")
+    try:
+        await asyncio.wait_for(_TTS_SEM.acquire(), wait_sec)
+    except asyncio.TimeoutError as exc:
+        logger.warning(
+            "tts_busy in_flight=%d", _tts_max_concurrency())
+        raise HTTPException(
+            status_code=503,
+            detail="语音合成繁忙, 请稍后再试") from exc
+
 
 @router.websocket("/ws/asr")
 async def ws_asr(ws: WebSocket):
@@ -370,6 +551,31 @@ async def ws_asr(ws: WebSocket):
         dump_f.setframerate(16000)
         logger.info("ws_asr_dump open %s", _dp)
     _ws_mid = int((member or {}).get("memberId") or 0)
+    _t_conn = time.monotonic()
+
+    async def _meter(label: str) -> str:
+        """XZ-B-03 段计量: 每建一次上游 ASR task 计 1 次日额度
+
+        原实现 WS 推流轨完全不计量(只有 /voice transcript 分支
+        bump), 长连接可无限刷上游 task。返回 ""=放行, 非空=超限
+        提示语(调用方报错并拒建流)。计量异常一律放行——额度
+        系统故障不该把整条语音链打断(可用性优先)。
+        """
+        if not _ws_mid:
+            return ""
+        try:
+            from repositories.hub_repository import HubRepository
+            from services.hub_service import _asr_daily_limit
+            limit = _asr_daily_limit()
+            used, over = await HubRepository().bump_asr_usage(
+                _ws_mid, limit)
+        except Exception as exc:
+            logger.warning("ws_asr_meter_failed %s: %s", label, exc)
+            return ""
+        logger.info("ws_asr_meter %s member=%s used=%d limit=%d "
+                    "over=%s", label, _ws_mid, used, limit, over)
+        return (f"今日语音额度已用完(限 {limit} 次/日)"
+                if over else "")
 
     async def _send_logged(m: dict) -> None:
         if m.get("type") == "partial":
@@ -379,6 +585,13 @@ async def ws_asr(ws: WebSocket):
         if str(auth.get("ver") or "") != "2":
             # 旧协议(v<=37 缓存客户端): auth → 建流 → ready →
             # 单段 → final → 断连(原行为原样, 零影响)
+            _over = await _meter("v1")
+            if _over:
+                await ws.send_json({"type": "error",
+                                    "error": _over,
+                                    "fallback": "upload"})
+                await ws.close()
+                return
             session = AsrStreamSession(_send_logged)
             if not await session.start(
                     await _wake_hot(auth.get("wakeword"))):
@@ -399,9 +612,37 @@ async def ws_asr(ws: WebSocket):
             await ws.send_json({"type": "armed"})
             logger.info("ws_asr_v2_armed")  # 埋点: 预热就绪
             while True:
+                # XZ-B-04 总寿命到期: 主动关连接, 客户端重连(秒级)
+                _life = time.monotonic() - _t_conn
+                if _life > _ws_max_lifetime():
+                    logger.info("ws_asr_v2_lifetime_exceeded "
+                                "life=%.0fs", _life)
+                    with contextlib.suppress(Exception):
+                        await ws.send_json(
+                            {"type": "error",
+                             "error": "连接已到期, 请重连",
+                             "fallback": "upload"})
+                    with contextlib.suppress(Exception):
+                        await ws.close()
+                    return
                 arm = None
                 while arm is None:
-                    msg = await ws.receive()
+                    try:
+                        msg = await asyncio.wait_for(
+                            ws.receive(),
+                            timeout=_ws_idle_timeout())
+                    except TimeoutError:
+                        # XZ-B-04 armed 态空闲超时: 客户端 25s ping
+                        # 会刷新, 命中即真死连接——收资源
+                        logger.info("ws_asr_v2_idle_timeout")
+                        with contextlib.suppress(Exception):
+                            await ws.send_json(
+                                {"type": "error",
+                                 "error": "连接空闲超时, 请重连",
+                                 "fallback": "upload"})
+                        with contextlib.suppress(Exception):
+                            await ws.close()
+                        return
                     if msg.get("type") == "websocket.disconnect":
                         return
                     t = msg.get("text")
@@ -418,6 +659,13 @@ async def ws_asr(ws: WebSocket):
                         arm = m
                 logger.info("ws_asr_v2_arm wakeword=%r",
                             arm.get("wakeword"))  # 埋点: 段开始
+                # XZ-B-03 段计量: 超限不建流, 报错回等下一 arm
+                _over = await _meter("v2")
+                if _over:
+                    await ws.send_json({"type": "error",
+                                        "error": _over,
+                                        "fallback": "upload"})
+                    continue
                 session = AsrStreamSession(_send_logged)
                 if not await session.start(
                         await _wake_hot(arm.get("wakeword"))):
@@ -460,7 +708,19 @@ async def _seg_pump(ws, session, dump_f,
     返回 True=客户端已断连(外层直接收尾, 勿再 receive——
     Starlette disconnect 消息只可消费一次)"""
     while True:
-        msg = await ws.receive()
+        try:
+            msg = await asyncio.wait_for(
+                ws.receive(), timeout=_SEG_IDLE_TIMEOUT)
+        except TimeoutError:
+            # XZ-B-04 段内静默超时: 建流后迟迟不 finish(客户端
+            # 崩溃/网络半开), 上游 task 与 _ACTIVE 名额被白占
+            logger.info("ws_asr_seg_idle_timeout")
+            with contextlib.suppress(Exception):
+                await ws.send_json(
+                    {"type": "error",
+                     "error": "录音段空闲超时, 请重试",
+                     "fallback": "upload"})
+            return False
         if msg.get("type") == "websocket.disconnect":
             return True
         if msg.get("bytes"):
@@ -749,7 +1009,10 @@ async def get_tts_stream(text: str = "",
             status_code=403,
             detail="流式 TTS 未开启(XIAOZHU_TTS_STREAM)")
     _require_member_strict(x_member_id)
-    t = str(text or "").strip()[:200]
+    # XZ-T-01 归一化唯一入口(¥→元 + 超长句末回退显式省略),
+    # 与 /tts 及预合成键同源——原 [:200] 静默截断会切断半句
+    from services.llm_client import normalize_tts_text
+    t = normalize_tts_text(text)
     if not t:
         raise HTTPException(status_code=409,
                             detail="text 不能为空")
@@ -757,12 +1020,51 @@ async def get_tts_stream(text: str = "",
         2.0 if speed > 2.0 else speed)
     from services.llm_client import provider_client
     from fastapi.responses import StreamingResponse
+    from starlette.background import BackgroundTask
+    await _tts_admit()
+    try:
+        it = provider_client.synthesize_stream(
+            t, spd, (voice or None))
+    except Exception:
+        _TTS_SEM.release()
+        raise
+    timeout_sec = _tts_timeout_sec()
+    released = {"done": False}
+
+    def _release_slot() -> None:
+        # 客户端在首块产出前断开时 async 生成器可能压根未启动
+        # (finally 不执行), 由响应 background 兜底释放, 防信号量
+        # 永久泄漏把后续请求全打成 503
+        if not released["done"]:
+            released["done"] = True
+            _TTS_SEM.release()
+
+    async def _guarded():
+        """同步生成器逐块入线程池取; 超总预算即收尾"""
+        deadline = time.monotonic() + timeout_sec
+        try:
+            while True:
+                if time.monotonic() > deadline:
+                    logger.warning(
+                        "tts_stream_timeout text=%.12s", t)
+                    yield ('data: {"error": {"message": '
+                           '"tts timeout"}}\n\n')
+                    return
+                chunk = await asyncio.to_thread(next, it, None)
+                if chunk is None:
+                    return
+                yield chunk
+        finally:
+            with contextlib.suppress(Exception):
+                it.close()
+            _release_slot()
+
     return StreamingResponse(
-        provider_client.synthesize_stream(
-            t, spd, (voice or None)),
+        _guarded(),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache",
-                 "X-Accel-Buffering": "no"})
+                 "X-Accel-Buffering": "no"},
+        background=BackgroundTask(_release_slot))
 
 
 @router.get("/tts")
@@ -782,7 +1084,9 @@ async def get_tts(text: str = "",
     缓存键含 speed/voice 维度(防语速串台)。
     """
     _require_member_strict(x_member_id)
-    t = str(text or "").strip()[:200]
+    # XZ-T-01 归一化唯一入口(与 /tts/stream、预合成同源)
+    from services.llm_client import normalize_tts_text
+    t = normalize_tts_text(text)
     if not t:
         raise HTTPException(status_code=409,
                             detail="text 不能为空")
@@ -813,9 +1117,21 @@ async def get_tts(text: str = "",
     # v2 并发修复: 合成是同步 urllib(2-5s)——直调阻塞事件循环
     # 冻结全后端(含 /voice ASR 轮), 线程池执行解除串行
     import asyncio as _aio
-    audio = await _aio.to_thread(
-        provider_client.synthesize_mp3, t,
-        spd, (voice or None))
+    # XZ-T-03: 缓存未命中才占额度(命中不扣), 总超时封顶
+    await _tts_admit()
+    try:
+        audio = await _aio.wait_for(
+            _aio.to_thread(
+                provider_client.synthesize_mp3, t,
+                spd, (voice or None)),
+            _tts_timeout_sec())
+    except _aio.TimeoutError as exc:
+        logger.warning("tts_timeout text=%.12s", t)
+        raise HTTPException(
+            status_code=503,
+            detail="语音合成超时, 请稍后再试") from exc
+    finally:
+        _TTS_SEM.release()
     if not audio:
         raise HTTPException(
             status_code=503,

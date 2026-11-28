@@ -107,10 +107,16 @@ class XiaozhuExplainabilityService:
         Returns:
             {explainabilityRef, broadcast}(注入响应顶层)
         Raises:
-            ValueError: 结果缺关键业务 id(无法溯源——
+            ValueError: 成功结果缺关键业务 id(无法溯源——
             铁律② 自动阻断, 不返回半成品)
         """
         if action not in EXPLAINABLE_ACTIONS:
+            return {}
+        # [进化 2026-10-27] 失败结果不绑定不阻断——铁律②只约束
+        # "已执行"的写(状态变更才需可溯源); 失败响应本无业务 id,
+        # 旧逻辑把 checkout 阶段失败(如库存不足)包装成 ValueError
+        # "内部错误"崩溃, 用户拿不到真实失败原因(voice_p1 实锤)
+        if (result or {}).get("success") is False:
             return {}
         business_id = extract_business_id(action, result)
         if business_id in (None, 0, ""):

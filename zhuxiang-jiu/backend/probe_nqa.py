@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """novelquickapp.com(红果新域) 页面形态解剖探针
 用法:
   python probe_nqa.py fetch   # 抓首页样本存 nqa_sample.html(带 302 跟随)

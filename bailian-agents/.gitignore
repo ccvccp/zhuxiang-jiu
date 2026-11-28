@@ -1,0 +1,4 @@
+# agents
+agents.state.json
+.openagentpack/versions/
+.env

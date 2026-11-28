@@ -1,0 +1,51 @@
+meta:
+  source_config: acceptance\acceptance_gate_config.yaml
+  config_fingerprint: 19d7f3c859422b29
+calibration:
+  mode: noise_aware
+  recalibrated_threshold:
+    ttft_pct:
+      primary_pass: 3.0
+      guardrail_max: 3.0
+      upper_bound: null
+      se: 0.2475
+      unit: pct
+      sigma: 0.7
+      n: 8
+      kind: gain
+    decode_pct:
+      primary_pass: 3.0
+      guardrail_max: 3.0
+      upper_bound: null
+      se: 0.1768
+      unit: pct
+      sigma: 0.5
+      n: 8
+      kind: gain
+    throughput_pct:
+      primary_pass: 3.0
+      guardrail_max: 3.0
+      upper_bound: null
+      se: 0.4025
+      unit: pct
+      sigma: 0.9
+      n: 5
+      kind: gain
+    pass_at_1:
+      primary_pass: 0.01
+      guardrail_max: 0.01
+      upper_bound: null
+      se: 0.0021
+      unit: abs
+      sigma: 0.006
+      n: 8
+      kind: gain
+    psi:
+      primary_pass: null
+      guardrail_max: null
+      upper_bound: 0.05
+      se: 0.0087
+      unit: abs
+      sigma: 0.015
+      n: 3
+      kind: upper_abs

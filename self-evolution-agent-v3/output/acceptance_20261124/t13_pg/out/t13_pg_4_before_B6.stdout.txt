@@ -1,0 +1,7 @@
+change_type,gate,status,n
+architecture,G2_full_offline,PASS,1
+hyperparam,G2_full_offline,REJECT,1
+inference_kernel,G1_proxy,PASS,2
+inference_kernel,G1_proxy,REJECT,1
+inference_kernel,G2_full_offline,PASS,2
+inference_kernel,G2_full_offline,REJECT,6

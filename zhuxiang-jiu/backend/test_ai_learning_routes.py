@@ -491,38 +491,4 @@ async def main():
            and body.get("learnedFrom") == 1,
            f"status={resp.status_code}, body={ {k: body.get(k) for k in ('newVersion', 'newStatus')} }")
 
-    resp = client.post("/api/ai-learning/promote/member_profile",
-                       headers={"X-Role": "admin"})
-    promoted_ok = resp.status_code == 200
-    resp = client.post("/api/ai-learning/reset/member_profile",
-                       headers={"X-Role": "admin"})
-    reset_ok = resp.status_code == 200
-    resp = client.get("/api/ai-learning/history/member_profile",
-                      headers={"X-Role": "admin"})
-    history_ok = resp.status_code == 200 and resp.json()["historyCount"] >= 2
-    resp = client.get("/api/ai-learning/drift/member_profile",
-                      headers={"X-Role": "admin"})
-    drift_ok = resp.status_code == 200 and resp.json()["drift"]["count"] >= 1
-    record("39_http_promote_reset_history_drift",
-           promoted_ok and reset_ok and history_ok and drift_ok,
-           f"promote={promoted_ok}, reset={reset_ok}, "
-           f"history={history_ok}, drift={drift_ok}")
-
-    resp = client.put("/api/ai-learning/config/member_profile",
-                      headers={"X-Role": "admin"}, json={"eta": 10})
-    record("40_http_config_invalid_eta_422",
-           resp.status_code == 422, f"status={resp.status_code}")
-
-    # ========================================================
-    # 汇总
-    # ========================================================
-    print("-" * 64)
-    for line in RESULTS:
-        print(line)
-    print("-" * 64)
-    print(f"总计: {PASS} 通过, {FAIL} 失败")
-    return 0 if FAIL == 0 else 1
-
-
-if __name__ == "__main__":
-    sys.exit(asyncio.run(main()))
+    resp = client

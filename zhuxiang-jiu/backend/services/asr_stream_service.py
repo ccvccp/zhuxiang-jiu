@@ -34,9 +34,12 @@ import json
 import logging
 import os
 import ssl
+import time
 import uuid
 
 import websockets
+
+from services.llm_client import hotword_vocabulary
 
 logger = logging.getLogger("asr_stream_service")
 
@@ -53,33 +56,39 @@ _SSL_CTX = ssl.create_default_context()
 # (21:59 批 prearm_failed×6)——失败指数退避重试(3/6/9/12s)
 _PRE = {"ws": None, "fails": 0}
 
+# XZ-B-09 预建单例互斥: 段尾 close() 与失败退避重试会并发进入
+# _prearm——无锁时两路都通过"ws is None"判定并各自握手, 后写者
+# 覆盖前者, 先建的连接永不 close(上游侧挂空连接, 长期累积)。
+_PRE_LOCK = asyncio.Lock()
+
 
 async def _prearm() -> None:
     """段尾后台预建连接(armed 态; 失败退避重试兜底)"""
-    if _PRE["ws"] is not None:
-        return
-    api_key = os.environ.get("DASHSCOPE_API_KEY", "").strip()
-    if not api_key:
-        return
-    url = os.environ.get(
-        "DASHSCOPE_WS_URL",
-        "wss://dashscope.aliyuncs.com/api-ws/v1/inference/")
-    try:
-        _PRE["ws"] = await asyncio.wait_for(
-            websockets.connect(url, additional_headers={
-                "Authorization": f"bearer {api_key}"},
-                ssl=_SSL_CTX),
-            timeout=3)
-        _PRE["fails"] = 0
-    except Exception as exc:
-        logger.info("stream_prearm_failed: %s", exc)
-        _PRE["fails"] = min(_PRE.get("fails", 0) + 1, 4)
+    async with _PRE_LOCK:
+        if _PRE["ws"] is not None:
+            return
+        api_key = os.environ.get("DASHSCOPE_API_KEY", "").strip()
+        if not api_key:
+            return
+        url = os.environ.get(
+            "DASHSCOPE_WS_URL",
+            "wss://dashscope.aliyuncs.com/api-ws/v1/inference/")
+        try:
+            _PRE["ws"] = await asyncio.wait_for(
+                websockets.connect(url, additional_headers={
+                    "Authorization": f"bearer {api_key}"},
+                    ssl=_SSL_CTX),
+                timeout=3)
+            _PRE["fails"] = 0
+        except Exception as exc:
+            logger.info("stream_prearm_failed: %s", exc)
+            _PRE["fails"] = min(_PRE.get("fails", 0) + 1, 4)
 
-        async def _retry_later():
-            await asyncio.sleep(3 * _PRE["fails"])
-            if _PRE["ws"] is None:
-                await _prearm()
-        asyncio.create_task(_retry_later())
+            async def _retry_later():
+                await asyncio.sleep(3 * _PRE["fails"])
+                if _PRE["ws"] is None:
+                    await _prearm()
+            asyncio.create_task(_retry_later())
 
 # 生效并发 task 数(资源红线——单 worker 事件循环内增减无竞争)
 _ACTIVE = 0
@@ -101,6 +110,64 @@ _PACING_MAX_RATE = 2.0       # 百炼收帧限速(倍实时; v63 教训:
                               # TCP 缓冲排空的面板直通路径同样
                               # 需节拍, 非仅 pending 回放)
 _PACING_BUDGET_MS = 300.0    # 起步余量(允许 300ms 内瞬时发完)
+
+# XZ-B-05 音频校验(H5 约定裸 PCM; 原先零校验直送上游):
+#   ① 单帧上限(默认 64KB ≫ 正常 200ms=6.4KB, 只拦异常巨帧)
+#   ② 整段时长上限(默认 60s——1 小时录音照收会把成本口子
+#      开到无上限, 且 _pending 512KB 上限只在 ready 前生效)
+#   ③ 首块编码探测: 命中容器/图片头 ⇒ 客户端发的是整段文件而
+#      非 PCM, 上游必然识别全空(用户重试→重复计费), 段内置败
+_FRAME_MAX_DEFAULT_KB = 64
+_MAX_SECONDS_DEFAULT = 60.0
+_BYTES_PER_MS = 32.0         # 16k 16bit mono
+_CONTAINER_MAGIC = (
+    b"\x1aE\xdf\xa3",        # WebM / Matroska(EBML)
+    b"RIFF",                 # WAV
+    b"OggS",                 # Ogg
+    b"ID3",                  # MP3(ID3v2)
+    b"fLaC",                 # FLAC
+    b"\xff\xd8\xff",         # JPEG
+    b"\x89PNG",              # PNG
+    b"GIF8",                 # GIF
+)
+
+
+def _frame_max_bytes() -> int:
+    """单帧字节上限(下限 3200B=100ms——防误配把正常帧拦掉)"""
+    try:
+        kb = int(os.environ.get("ASR_STREAM_MAX_FRAME_KB",
+                                str(_FRAME_MAX_DEFAULT_KB)))
+    except (TypeError, ValueError):
+        kb = _FRAME_MAX_DEFAULT_KB
+    return max(3200, kb * 1024)
+
+
+def _max_audio_ms() -> float:
+    """整段音频时长上限(毫秒; 下限 1s)"""
+    try:
+        sec = float(os.environ.get("ASR_STREAM_MAX_SECONDS",
+                                   str(_MAX_SECONDS_DEFAULT)))
+    except (TypeError, ValueError):
+        sec = _MAX_SECONDS_DEFAULT
+    return max(1.0, sec) * 1000.0
+
+
+# XZ-B-09 轮次整体时长预算(秒; 下限 15s)
+# 段内原先只有局部超时(等 task-started 5s / 等终态 8s)——上游
+# 持续吐 partial 却迟迟不给 task-finished 时, 会话可无限拖住
+# 连接与并发名额(ASR_STREAM_MAX_CONN 默认 10), 名额耗尽后全站
+# 流式轨一起饿死。预算从建会话起算, 超时即段内置败回退整段轨。
+_ROUND_BUDGET_DEFAULT_SEC = 120.0
+
+
+def _round_budget_sec() -> float:
+    """单轮整体时长预算(秒; 下限 15s 防误配把正常长句拦掉)"""
+    try:
+        sec = float(os.environ.get("ASR_STREAM_ROUND_BUDGET",
+                                   str(_ROUND_BUDGET_DEFAULT_SEC)))
+    except (TypeError, ValueError):
+        sec = _ROUND_BUDGET_DEFAULT_SEC
+    return max(15.0, sec)
 
 
 class AsrStreamSession:
@@ -132,6 +199,12 @@ class AsrStreamSession:
         # → 唤醒多次才成功(22:35:12 arm→22:35:14 None 实证,
         # 24h 内 9/20 段空转写); started 后统一补投, 零客户端改动
         self._pending: list[bytes] = []
+        # XZ-B-05 音频校验状态: 累计时长(ms) + 首块是否已探测
+        self._total_ms = 0.0
+        self._probed = False
+        # XZ-B-09 轮次计时起点(建会话即起算; feed 预算判定与
+        # finish 等待余量均以此为准)
+        self._t0 = time.monotonic()
 
     @property
     def failed(self) -> str:
@@ -164,10 +237,10 @@ class AsrStreamSession:
             "DASHSCOPE_WS_URL",
             "wss://dashscope.aliyuncs.com/api-ws/v1/inference/")
         params = {"format": "pcm", "sample_rate": 16000}
-        words = [str(w).strip() for w in (hotwords or [])
-                 if str(w).strip()]
-        if words:
-            params["vocabulary"] = {w: 5 for w in words[:120]}
+        # XZ-A-02: 与整段轨共用 hotword_vocabulary(权重分层/容量 120)
+        vocabulary = hotword_vocabulary(hotwords)
+        if vocabulary:
+            params["vocabulary"] = vocabulary
         # V5: 取预建连接(段尾已握手)——探活 1s, 死/无则现建
         ws = _PRE["ws"]
         _PRE["ws"] = None
@@ -285,16 +358,32 @@ class AsrStreamSession:
         (1007 断连/超时)时置 _failed 并拆除连接——原先只 warning
         吞掉, 段中死连接要拖到 finish 的 8s done 超时才暴露, H5
         回退整段轨的 error 事件晚到; 快速置败让 finish 立即走
-        fallback。"""
+        fallback。
+
+        XZ-B-05: 送上游前先过 _audio_reject_reason(单帧上限/
+        16bit 对齐/容器头探测/总时长上限), 命中即段内置败——
+        原先任意二进制直送, 上游识别全空 → 用户重试 → 重复计费。
+        """
         if self._ws is None:
             return
-        if not self._started.is_set():
-            if pcm:   # 缓冲保护: 超限丢最旧(段生命周期内常态 <64KB)
-                self._pending.append(pcm)
-                if sum(len(b) for b in self._pending) > 512 * 1024:
-                    self._pending.pop(0)
-            return
         if not pcm:
+            return
+        if self._done.is_set():
+            return
+        if time.monotonic() - self._t0 > _round_budget_sec():
+            # XZ-B-09: 轮次整体超预算——即便还在出 partial 也不再
+            # 续命, 段内置败交回整段上传轨, 并发名额可立即回收
+            self._fail_audio("round_timeout")
+            return
+        reason = self._audio_reject_reason(pcm)
+        if reason:
+            self._fail_audio(reason)
+            return
+        if not self._started.is_set():
+            # 缓冲保护: 超限丢最旧(段生命周期内常态 <64KB)
+            self._pending.append(pcm)
+            if sum(len(b) for b in self._pending) > 512 * 1024:
+                self._pending.pop(0)
             return
         try:
             await self._pacing_wait(len(pcm))    # 直通路径同节拍
@@ -304,6 +393,35 @@ class AsrStreamSession:
             if not self._done.is_set():
                 self._failed = str(exc)
                 self._done.set()
+
+    def _fail_audio(self, reason: str) -> None:
+        """音频不合约定 → 段内置败(finish 立即走 fallback 整段轨)"""
+        logger.warning("stream_audio_rejected: %s", reason)
+        if not self._done.is_set():
+            self._failed = reason
+            self._done.set()
+
+    def _audio_reject_reason(self, pcm: bytes) -> str:
+        """音频帧校验: 返回空串=放行, 非空=拒绝原因
+
+        顺序(先廉价后累计, 首块探测只做一次):
+          ① 单帧上限(默认 64KB ≫ 正常 200ms=6.4KB)
+          ② 16bit 对齐(奇数长度必为错位数据)
+          ③ 首块容器/图片头(客户端发了整段文件而非裸 PCM)
+          ④ 整段时长上限(默认 60s)
+        """
+        if len(pcm) > _frame_max_bytes():
+            return f"frame_too_large:{len(pcm)}"
+        if len(pcm) % 2:
+            return f"not_16bit_aligned:{len(pcm)}"
+        if not self._probed:
+            self._probed = True
+            if pcm.startswith(_CONTAINER_MAGIC):
+                return "container_not_pcm"
+        self._total_ms += len(pcm) / _BYTES_PER_MS
+        if self._total_ms > _max_audio_ms():
+            return f"audio_too_long:{int(self._total_ms)}ms"
+        return ""
 
     async def _flush_pending(self) -> None:
         """task-started 后补投 ready 前缓冲的音频(唤醒词前部)
@@ -332,21 +450,41 @@ class AsrStreamSession:
                 return
 
     async def finish(self, timeout: float = 8) -> str | None:
-        """finish-task → 等终态, 返回最终文本(失败/空返回 None)"""
+        """finish-task → 等终态, 返回最终文本(失败/空返回 None)
+
+        XZ-B-09: 等待时长按剩余轮次预算收敛——取
+        min(局部超时, 预算余量), 余量耗尽立即走超时路径,
+        不再单靠 8s 局部值绕过整体预算。
+
+        XZ-A-01: 超时/上游未回终态时回退最后一次 partial
+        (_last_text)。原实现只认 task-finished 后的 _final,
+        没等到就返回 None → H5 判定空转写并整段重传(双计费
+        且体验倒退)。音频校验失败/上游显式失败(_failed)仍
+        返回 None, 保留明确的"回退整段轨"语义。
+        """
         if self._ws is None or not self._started.is_set():
             return None
+        remaining = _round_budget_sec() - (time.monotonic() - self._t0)
+        wait = max(0.0, min(float(timeout), remaining))
+        finished = False
         try:
             await self._ws.send(json.dumps({
                 "header": {"action": "finish-task",
                            "task_id": self._task_id,
                            "streaming": "duplex"},
                 "payload": {"input": {}}}))
-            await asyncio.wait_for(self._done.wait(), timeout)
+            await asyncio.wait_for(self._done.wait(), wait)
+            finished = True
         except Exception as exc:
             logger.warning("stream_finish_failed: %s", exc)
         if self._failed:
             return None
-        return (self._final or "").strip() or None
+        text = ((self._final or "").strip()
+                or (self._last_text or "").strip())
+        if text and not finished:
+            logger.info("stream_finish_partial_fallback len=%d",
+                        len(text))
+        return text or None
 
     async def close(self) -> None:
         """释放资源(幂等; V4.4 连接=task 生命周期, 段末即拆)"""

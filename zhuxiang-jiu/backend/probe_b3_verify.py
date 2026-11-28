@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批3 入池终验: ①今日新增 12 部清单+PUGC ②我李长生/重回1988 itemId 填充
 ③新快照 contentType ④谁说没灵根 IP 季跨度"""
 import io

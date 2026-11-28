@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from services.hook86_service import Hook86Service
+from services.hook86_service import Hook86Service, HookIntentError
 
 
 @pytest.fixture(scope="module")
@@ -89,7 +89,7 @@ async def _lead_body(svc):
 
 def test_lead_phone_invalid(svc):
     import asyncio
-    with pytest.raises(Exception):
+    with pytest.raises(HookIntentError):
         asyncio.run(svc.submit_lead("12345", subject="fp:t3"))
 
 

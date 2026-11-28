@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "desk": {
+      "url": "https://zyjiu.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MCP_GATEWAY_TOKEN}"
+      }
+    }
+  }
+}

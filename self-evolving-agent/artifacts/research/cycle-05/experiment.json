@@ -1,0 +1,65 @@
+{
+  "experiment": "ensemble_robustness",
+  "hypothesis_id": "H5",
+  "success": false,
+  "metrics": {
+    "fixed_mean": 0.05501548709720102,
+    "ridge_mean": 0.05730589445864409,
+    "selected_mean": 0.05186860735579328,
+    "fixed_std": 0.004009953516880042,
+    "selected_std": 0.009410309298200614,
+    "ci_low_vs_ridge": 0.001758494972665607,
+    "ci_low_vs_selected": -0.006926003353819797,
+    "better_than_ridge": true,
+    "better_than_selected": false,
+    "n_seeds": 10
+  },
+  "tables": [
+    {
+      "caption": "表 5：10 次轨迹划分的集成策略稳健性",
+      "headers": [
+        "策略",
+        "平均 MAE",
+        "标准差"
+      ],
+      "rows": [
+        [
+          "ridge",
+          "0.0573",
+          "0.0043"
+        ],
+        [
+          "lstm",
+          "0.0545",
+          "0.0102"
+        ],
+        [
+          "fixed_0.1",
+          "0.0550",
+          "0.0040"
+        ],
+        [
+          "validation_selected",
+          "0.0519",
+          "0.0094"
+        ]
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "caption": "图 1：10 次轨迹划分的平均 MAE（误差线为标准差）",
+      "path": "figures/h5_robustness.png"
+    }
+  ],
+  "artifacts": [
+    "artifacts\\research\\cycle-05\\ensemble_robustness.svg",
+    "artifacts\\research\\figures\\h5_robustness.png",
+    "artifacts\\research\\cycle-05\\ensemble_robustness.json"
+  ],
+  "seconds": 0.8644373000133783,
+  "notes": [
+    "10 次按轨迹分组划分；固定权重 0.1；配对检验以划分为单位"
+  ],
+  "error": null
+}

@@ -1,0 +1,1808 @@
+{
+  "decision": "promote",
+  "failed_gate": null,
+  "reasons": [],
+  "gates": [
+    {
+      "gate": "G0_static",
+      "status": "pass",
+      "reasons": [],
+      "metrics": {
+        "schema_valid": true,
+        "no_hidden_files": true,
+        "compile_pass": true,
+        "resource_in_quota": true,
+        "reproducibility": true,
+        "rollback_plan": true
+      },
+      "notes": []
+    },
+    {
+      "gate": "G1_proxy",
+      "status": "pass",
+      "reasons": [],
+      "metrics": {
+        "pass_at_1": {
+          "role": "primary",
+          "policy": {
+            "metric": "pass_at_1",
+            "role": "primary",
+            "kind": "gain",
+            "direction": "higher_is_better",
+            "unit": "abs",
+            "floor": 0.01,
+            "sigma": 0.012,
+            "n": 5,
+            "se": 0.005366563145999495,
+            "k": 1.65,
+            "threshold": 0.01,
+            "source": "noise_aware",
+            "warning": "MDE=0.0134 > effect_floor=0.0100，当前噪声/样本量难以检出目标增益"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 0.018000000000000016,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci_low": 0.018000000000000016,
+            "ci_high": 0.018000000000000016,
+            "ci_low_one_sided": 0.018000000000000016,
+            "ci_high_one_sided": 0.018000000000000016,
+            "p_value": 0.0,
+            "t_stat": Infinity,
+            "values": [
+              0.018000000000000016,
+              0.018000000000000016,
+              0.018000000000000016,
+              0.018000000000000016,
+              0.018000000000000016
+            ]
+          },
+          "threshold": 0.01,
+          "passed": true,
+          "detail": "mean=0.0180, 95%CI=[0.0180,0.0180], threshold=0.0100, p=0.0000",
+          "bh_q": 0.0,
+          "bh_rejected": true
+        },
+        "throughput_pct": {
+          "role": "primary",
+          "policy": {
+            "metric": "throughput_pct",
+            "role": "primary",
+            "kind": "gain",
+            "direction": "higher_is_better",
+            "unit": "pct",
+            "floor": 3.0,
+            "sigma": 1.5,
+            "n": 3,
+            "se": 0.8660254037844387,
+            "k": 1.65,
+            "threshold": 3.0,
+            "source": "noise_aware",
+            "warning": null
+          },
+          "stats": {
+            "n": 5,
+            "mean": 3.46,
+            "sd": 0.1140175425099139,
+            "se": 0.05099019513592789,
+            "ci_low": 3.3600000000000003,
+            "ci_high": 3.54,
+            "ci_low_one_sided": 3.38,
+            "ci_high_one_sided": 3.54,
+            "p_value": 2.8259534934349517e-07,
+            "t_stat": 67.85618275781162,
+            "values": [
+              3.4,
+              3.6,
+              3.5,
+              3.3,
+              3.5
+            ]
+          },
+          "threshold": 3.0,
+          "passed": true,
+          "detail": "mean=3.4600, 95%CI=[3.3600,3.5400], threshold=3.0000, p=0.0000",
+          "bh_q": 2.8259534934349517e-07,
+          "bh_rejected": true
+        },
+        "psi": {
+          "role": "guardrail",
+          "kind": "upper_abs",
+          "policy": {
+            "metric": "psi",
+            "role": "threshold",
+            "kind": "upper_abs",
+            "direction": "lower_is_better",
+            "unit": "abs",
+            "floor": 0.05,
+            "sigma": 0.03,
+            "n": 3,
+            "se": 0.017320508075688773,
+            "k": 2.33,
+            "threshold": 0.05,
+            "source": "noise_aware",
+            "warning": "上限型指标使用固定上限 + 单侧置信上界判定，不随噪声放宽"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 0.028999999999999998,
+            "sd": 0.0015811388300841895,
+            "se": 0.0007071067811865474,
+            "ci_low": 0.027800000000000002,
+            "ci_high": 0.030199999999999998,
+            "ci_low_one_sided": 0.027999999999999997,
+            "ci_high_one_sided": 0.03,
+            "p_value": 2.112418120869819e-06,
+            "t_stat": 41.01219330881976,
+            "values": [
+              0.028,
+              0.03,
+              0.027,
+              0.029,
+              0.031
+            ]
+          },
+          "threshold": 0.05,
+          "passed": true,
+          "detail": "mean=0.0290, 95%CI=[0.0278,0.0302], limit=0.0500 (floor=0.0500)"
+        },
+        "decode_pct": {
+          "role": "observe",
+          "baseline_mean": 0.0,
+          "candidate_mean": 4.46,
+          "delta": 4.46,
+          "passed": null
+        }
+      },
+      "notes": [
+        "change_type=hyperparam 覆盖主指标为 ['pass_at_1', 'throughput_pct']"
+      ]
+    },
+    {
+      "gate": "G2_full_offline",
+      "status": "pass",
+      "reasons": [],
+      "metrics": {
+        "pass_at_1": {
+          "role": "primary",
+          "policy": {
+            "metric": "pass_at_1",
+            "role": "primary",
+            "kind": "gain",
+            "direction": "higher_is_better",
+            "unit": "abs",
+            "floor": 0.01,
+            "sigma": 0.012,
+            "n": 5,
+            "se": 0.005366563145999495,
+            "k": 1.65,
+            "threshold": 0.01,
+            "source": "noise_aware",
+            "warning": "MDE=0.0134 > effect_floor=0.0100，当前噪声/样本量难以检出目标增益"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 0.018000000000000016,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci_low": 0.018000000000000016,
+            "ci_high": 0.018000000000000016,
+            "ci_low_one_sided": 0.018000000000000016,
+            "ci_high_one_sided": 0.018000000000000016,
+            "p_value": 0.0,
+            "t_stat": Infinity,
+            "values": [
+              0.018000000000000016,
+              0.018000000000000016,
+              0.018000000000000016,
+              0.018000000000000016,
+              0.018000000000000016
+            ]
+          },
+          "threshold": 0.01,
+          "passed": true,
+          "detail": "mean=0.0180, 95%CI=[0.0180,0.0180], threshold=0.0100, p=0.0000",
+          "bh_q": 0.0,
+          "bh_rejected": true
+        },
+        "throughput_pct": {
+          "role": "primary",
+          "policy": {
+            "metric": "throughput_pct",
+            "role": "primary",
+            "kind": "gain",
+            "direction": "higher_is_better",
+            "unit": "pct",
+            "floor": 3.0,
+            "sigma": 1.5,
+            "n": 3,
+            "se": 0.8660254037844387,
+            "k": 1.65,
+            "threshold": 3.0,
+            "source": "noise_aware",
+            "warning": null
+          },
+          "stats": {
+            "n": 5,
+            "mean": 3.46,
+            "sd": 0.1140175425099139,
+            "se": 0.05099019513592789,
+            "ci_low": 3.3600000000000003,
+            "ci_high": 3.54,
+            "ci_low_one_sided": 3.38,
+            "ci_high_one_sided": 3.54,
+            "p_value": 2.8259534934349517e-07,
+            "t_stat": 67.85618275781162,
+            "values": [
+              3.4,
+              3.6,
+              3.5,
+              3.3,
+              3.5
+            ]
+          },
+          "threshold": 3.0,
+          "passed": true,
+          "detail": "mean=3.4600, 95%CI=[3.3600,3.5400], threshold=3.0000, p=0.0000",
+          "bh_q": 2.8259534934349517e-07,
+          "bh_rejected": true
+        },
+        "psi": {
+          "role": "guardrail",
+          "kind": "upper_abs",
+          "policy": {
+            "metric": "psi",
+            "role": "threshold",
+            "kind": "upper_abs",
+            "direction": "lower_is_better",
+            "unit": "abs",
+            "floor": 0.05,
+            "sigma": 0.03,
+            "n": 3,
+            "se": 0.017320508075688773,
+            "k": 2.33,
+            "threshold": 0.05,
+            "source": "noise_aware",
+            "warning": "上限型指标使用固定上限 + 单侧置信上界判定，不随噪声放宽"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 0.028999999999999998,
+            "sd": 0.0015811388300841895,
+            "se": 0.0007071067811865474,
+            "ci_low": 0.027800000000000002,
+            "ci_high": 0.030199999999999998,
+            "ci_low_one_sided": 0.027999999999999997,
+            "ci_high_one_sided": 0.03,
+            "p_value": 2.112418120869819e-06,
+            "t_stat": 41.01219330881976,
+            "values": [
+              0.028,
+              0.03,
+              0.027,
+              0.029,
+              0.031
+            ]
+          },
+          "threshold": 0.05,
+          "passed": true,
+          "detail": "mean=0.0290, 95%CI=[0.0278,0.0302], limit=0.0500 (floor=0.0500)"
+        },
+        "memory_peak": {
+          "role": "guardrail",
+          "kind": "degradation_pct",
+          "policy": {
+            "metric": "memory_peak",
+            "role": "threshold",
+            "kind": "degradation_pct",
+            "direction": "lower_is_better",
+            "unit": "GB",
+            "floor": 3.0,
+            "sigma": null,
+            "n": null,
+            "se": null,
+            "k": 2.33,
+            "threshold": 3.0,
+            "source": "doc_default",
+            "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 0.5259649945303968,
+            "sd": 0.20742303957714078,
+            "se": 0.0927624033188232,
+            "ci_low": 0.3497304266291579,
+            "ci_high": 0.6781645569620309,
+            "ci_low_one_sided": 0.37534771057977423,
+            "ci_high_one_sided": 0.654746835443043,
+            "p_value": 0.0047722423237754885,
+            "t_stat": 5.670023368440141,
+            "values": [
+              0.6250000000000089,
+              0.24691358024691024,
+              0.6329113924050667,
+              0.374999999999992,
+              0.7500000000000062
+            ]
+          },
+          "threshold": 3.0,
+          "passed": true,
+          "detail": "degradation=0.5260, 95%CI=[0.3497,0.6782], limit=3.0000"
+        },
+        "cost_per_call": {
+          "role": "observe",
+          "baseline_mean": 0.012,
+          "candidate_mean": 0.0118,
+          "delta": -0.00020000000000000052,
+          "passed": null
+        },
+        "ttft_pct": {
+          "role": "observe",
+          "baseline_mean": 0.0,
+          "candidate_mean": -4.0,
+          "delta": -4.0,
+          "passed": null
+        },
+        "decode_pct": {
+          "role": "observe",
+          "baseline_mean": 0.0,
+          "candidate_mean": 4.46,
+          "delta": 4.46,
+          "passed": null
+        }
+      },
+      "notes": [
+        "change_type=hyperparam 覆盖主指标为 ['pass_at_1', 'throughput_pct']"
+      ]
+    },
+    {
+      "gate": "G3_shadow_replay",
+      "status": "pass",
+      "reasons": [],
+      "metrics": {
+        "pass_at_1": {
+          "role": "primary(non_degradation)",
+          "kind": "non_degradation",
+          "policy": {
+            "metric": "pass_at_1",
+            "role": "primary",
+            "kind": "gain",
+            "direction": "higher_is_better",
+            "unit": "abs",
+            "floor": 0.01,
+            "sigma": 0.012,
+            "n": 5,
+            "se": 0.005366563145999495,
+            "k": 1.65,
+            "threshold": 0.01,
+            "source": "noise_aware",
+            "warning": "MDE=0.0134 > effect_floor=0.0100，当前噪声/样本量难以检出目标增益"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 0.015000000000000013,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci_low": 0.015000000000000013,
+            "ci_high": 0.015000000000000013,
+            "ci_low_one_sided": 0.015000000000000013,
+            "ci_high_one_sided": 0.015000000000000013,
+            "p_value": 0.0,
+            "t_stat": Infinity,
+            "values": [
+              0.015000000000000013,
+              0.015000000000000013,
+              0.015000000000000013,
+              0.015000000000000013,
+              0.015000000000000013
+            ]
+          },
+          "threshold": 0.0,
+          "passed": true,
+          "detail": "non-degradation mean=0.0150, 95%CI=[0.0150,0.0150], limit=0"
+        },
+        "ttft_pct": {
+          "role": "primary(non_degradation)",
+          "kind": "non_degradation",
+          "policy": {
+            "metric": "ttft_pct",
+            "role": "primary",
+            "kind": "gain",
+            "direction": "lower_is_better",
+            "unit": "pct",
+            "floor": 3.0,
+            "sigma": 1.2,
+            "n": 5,
+            "se": 0.5366563145999494,
+            "k": 1.65,
+            "threshold": 3.0,
+            "source": "noise_aware",
+            "warning": null
+          },
+          "stats": {
+            "n": 5,
+            "mean": 3.8599999999999994,
+            "sd": 0.11401754250991374,
+            "se": 0.05099019513592782,
+            "ci_low": 3.78,
+            "ci_high": 3.9400000000000004,
+            "ci_low_one_sided": 3.78,
+            "ci_high_one_sided": 3.94,
+            "p_value": 1.8249192956787397e-07,
+            "t_stat": 75.70082816333907,
+            "values": [
+              3.9,
+              3.7,
+              4.0,
+              3.8,
+              3.9
+            ]
+          },
+          "threshold": 0.0,
+          "passed": true,
+          "detail": "non-degradation mean=3.8600, 95%CI=[3.7800,3.9400], limit=0"
+        },
+        "psi": {
+          "role": "guardrail",
+          "kind": "upper_abs",
+          "policy": {
+            "metric": "psi",
+            "role": "threshold",
+            "kind": "upper_abs",
+            "direction": "lower_is_better",
+            "unit": "abs",
+            "floor": 0.05,
+            "sigma": 0.03,
+            "n": 3,
+            "se": 0.017320508075688773,
+            "k": 2.33,
+            "threshold": 0.05,
+            "source": "noise_aware",
+            "warning": "上限型指标使用固定上限 + 单侧置信上界判定，不随噪声放宽"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 0.03,
+            "sd": 0.0015811388300841895,
+            "se": 0.0007071067811865474,
+            "ci_low": 0.0288,
+            "ci_high": 0.0312,
+            "ci_low_one_sided": 0.028999999999999998,
+            "ci_high_one_sided": 0.031,
+            "p_value": 1.8450130927494257e-06,
+            "t_stat": 42.42640687119286,
+            "values": [
+              0.029,
+              0.031,
+              0.028,
+              0.03,
+              0.032
+            ]
+          },
+          "threshold": 0.05,
+          "passed": true,
+          "detail": "mean=0.0300, 95%CI=[0.0288,0.0312], limit=0.0500 (floor=0.0500)"
+        },
+        "error_rate": {
+          "role": "guardrail",
+          "kind": "ratio",
+          "policy": {
+            "metric": "error_rate",
+            "role": "threshold",
+            "kind": "ratio",
+            "direction": "lower_is_better",
+            "unit": "ratio",
+            "floor": 1.02,
+            "sigma": null,
+            "n": null,
+            "se": null,
+            "k": 2.33,
+            "threshold": 1.02,
+            "source": "doc_default",
+            "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 1.005,
+            "sd": 1.5700924586837752e-16,
+            "se": 7.021666937153402e-17,
+            "ci_low": 1.005,
+            "ci_high": 1.0050000000000001,
+            "ci_low_one_sided": 1.005,
+            "ci_high_one_sided": 1.0050000000000001,
+            "p_value": 0.0,
+            "t_stat": 1.4312840654436238e+16,
+            "values": [
+              1.005,
+              1.0050000000000001,
+              1.005,
+              1.005,
+              1.0050000000000001
+            ]
+          },
+          "threshold": 1.02,
+          "passed": true,
+          "detail": "degradation=1.0050, 95%CI=[1.0050,1.0050], limit=1.0200"
+        },
+        "oob_rate": {
+          "role": "guardrail",
+          "kind": "ratio",
+          "policy": {
+            "metric": "oob_rate",
+            "role": "threshold",
+            "kind": "ratio",
+            "direction": "lower_is_better",
+            "unit": "ratio",
+            "floor": 1.02,
+            "sigma": null,
+            "n": null,
+            "se": null,
+            "k": 2.33,
+            "threshold": 1.02,
+            "source": "doc_default",
+            "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 1.00500216802168,
+            "sd": 8.245343740979364e-05,
+            "se": 3.687429820536455e-05,
+            "ci_low": 1.0049333333333332,
+            "ci_high": 1.005073170731707,
+            "ci_low_one_sided": 1.0049555555555556,
+            "ci_high_one_sided": 1.005050948509485,
+            "p_value": 0.0,
+            "t_stat": 27254.81478791833,
+            "values": [
+              1.0050000000000001,
+              1.004888888888889,
+              1.005,
+              1.005121951219512,
+              1.0050000000000001
+            ]
+          },
+          "threshold": 1.02,
+          "passed": true,
+          "detail": "degradation=1.0050, 95%CI=[1.0049,1.0051], limit=1.0200"
+        },
+        "decode_pct": {
+          "role": "observe",
+          "baseline_mean": 0.0,
+          "candidate_mean": 4.16,
+          "delta": 4.16,
+          "passed": null
+        },
+        "p99_latency": {
+          "role": "observe",
+          "baseline_mean": 120.4,
+          "candidate_mean": 124.4,
+          "delta": 4.0,
+          "passed": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "gate": "G4_canary",
+      "status": "pass",
+      "reasons": [],
+      "metrics": {
+        "pass_at_1": {
+          "role": "primary(non_degradation)",
+          "kind": "non_degradation",
+          "policy": {
+            "metric": "pass_at_1",
+            "role": "primary",
+            "kind": "gain",
+            "direction": "higher_is_better",
+            "unit": "abs",
+            "floor": 0.01,
+            "sigma": 0.012,
+            "n": 5,
+            "se": 0.005366563145999495,
+            "k": 1.65,
+            "threshold": 0.01,
+            "source": "noise_aware",
+            "warning": "MDE=0.0134 > effect_floor=0.0100，当前噪声/样本量难以检出目标增益"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 0.014000000000000012,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci_low": 0.014000000000000012,
+            "ci_high": 0.014000000000000012,
+            "ci_low_one_sided": 0.014000000000000012,
+            "ci_high_one_sided": 0.014000000000000012,
+            "p_value": 0.0,
+            "t_stat": Infinity,
+            "values": [
+              0.014000000000000012,
+              0.014000000000000012,
+              0.014000000000000012,
+              0.014000000000000012,
+              0.014000000000000012
+            ]
+          },
+          "threshold": 0.0,
+          "passed": true,
+          "detail": "non-degradation mean=0.0140, 95%CI=[0.0140,0.0140], limit=0"
+        },
+        "ttft_pct": {
+          "role": "primary(non_degradation)",
+          "kind": "non_degradation",
+          "policy": {
+            "metric": "ttft_pct",
+            "role": "primary",
+            "kind": "gain",
+            "direction": "lower_is_better",
+            "unit": "pct",
+            "floor": 3.0,
+            "sigma": 1.2,
+            "n": 5,
+            "se": 0.5366563145999494,
+            "k": 1.65,
+            "threshold": 3.0,
+            "source": "noise_aware",
+            "warning": null
+          },
+          "stats": {
+            "n": 5,
+            "mean": 3.7600000000000002,
+            "sd": 0.1140175425099137,
+            "se": 0.0509901951359278,
+            "ci_low": 3.6799999999999997,
+            "ci_high": 3.84,
+            "ci_low_one_sided": 3.6800000000000006,
+            "ci_high_one_sided": 3.84,
+            "p_value": 2.0268158396063995e-07,
+            "t_stat": 73.73966681195728,
+            "values": [
+              3.8,
+              3.6,
+              3.9,
+              3.7,
+              3.8
+            ]
+          },
+          "threshold": 0.0,
+          "passed": true,
+          "detail": "non-degradation mean=3.7600, 95%CI=[3.6800,3.8400], limit=0"
+        },
+        "decode_pct": {
+          "role": "primary(non_degradation)",
+          "kind": "non_degradation",
+          "policy": {
+            "metric": "decode_pct",
+            "role": "primary",
+            "kind": "gain",
+            "direction": "higher_is_better",
+            "unit": "pct",
+            "floor": 3.0,
+            "sigma": 0.8,
+            "n": 5,
+            "se": 0.35777087639996635,
+            "k": 1.65,
+            "threshold": 3.0,
+            "source": "noise_aware",
+            "warning": null
+          },
+          "stats": {
+            "n": 5,
+            "mean": 4.06,
+            "sd": 0.11401754250991382,
+            "se": 0.050990195135927854,
+            "ci_low": 3.96,
+            "ci_high": 4.140000000000001,
+            "ci_low_one_sided": 3.9799999999999995,
+            "ci_high_one_sided": 4.14,
+            "p_value": 1.491204713044425e-07,
+            "t_stat": 79.6231508661027,
+            "values": [
+              4.1,
+              3.9,
+              4.2,
+              4.0,
+              4.1
+            ]
+          },
+          "threshold": 0.0,
+          "passed": true,
+          "detail": "non-degradation mean=4.0600, 95%CI=[3.9600,4.1400], limit=0"
+        },
+        "error_rate": {
+          "role": "guardrail",
+          "kind": "ratio",
+          "policy": {
+            "metric": "error_rate",
+            "role": "threshold",
+            "kind": "ratio",
+            "direction": "lower_is_better",
+            "unit": "ratio",
+            "floor": 1.02,
+            "sigma": null,
+            "n": null,
+            "se": null,
+            "k": 2.33,
+            "threshold": 1.02,
+            "source": "doc_default",
+            "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 1.004,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci_low": 1.004,
+            "ci_high": 1.004,
+            "ci_low_one_sided": 1.004,
+            "ci_high_one_sided": 1.004,
+            "p_value": 0.0,
+            "t_stat": Infinity,
+            "values": [
+              1.004,
+              1.004,
+              1.004,
+              1.004,
+              1.004
+            ]
+          },
+          "threshold": 1.02,
+          "passed": true,
+          "detail": "degradation=1.0040, 95%CI=[1.0040,1.0040], limit=1.0200"
+        },
+        "p99_latency": {
+          "role": "guardrail",
+          "kind": "degradation_pct",
+          "policy": {
+            "metric": "p99_latency",
+            "role": "threshold",
+            "kind": "degradation_pct",
+            "direction": "lower_is_better",
+            "unit": "ms",
+            "floor": 15.0,
+            "sigma": null,
+            "n": null,
+            "se": null,
+            "k": 2.33,
+            "threshold": 15.0,
+            "source": "doc_default",
+            "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 3.3279614514821,
+            "sd": 1.1883576898831347,
+            "se": 0.5314497152326606,
+            "ci_low": 2.3225421316067463,
+            "ci_high": 4.32786885245902,
+            "ci_low_one_sided": 2.6447635821704374,
+            "ci_high_one_sided": 4.0056948399194425,
+            "p_value": 0.0033176993807406685,
+            "t_stat": 6.262043907625708,
+            "values": [
+              3.3333333333333437,
+              3.305785123966931,
+              3.3613445378151363,
+              5.000000000000004,
+              1.6393442622950838
+            ]
+          },
+          "threshold": 15.0,
+          "passed": true,
+          "detail": "degradation=3.3280, 95%CI=[2.3225,4.3279], limit=15.0000"
+        },
+        "oob_rate": {
+          "role": "guardrail",
+          "kind": "ratio",
+          "policy": {
+            "metric": "oob_rate",
+            "role": "threshold",
+            "kind": "ratio",
+            "direction": "lower_is_better",
+            "unit": "ratio",
+            "floor": 1.02,
+            "sigma": null,
+            "n": null,
+            "se": null,
+            "k": 2.33,
+            "threshold": 1.02,
+            "source": "doc_default",
+            "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 1.0039794852986124,
+            "sd": 5.579322516107681e-05,
+            "se": 2.4951488828823877e-05,
+            "ci_low": 1.003931461580781,
+            "ci_high": 1.0040190476190478,
+            "ci_low_one_sided": 1.0039404609083684,
+            "ci_high_one_sided": 1.004018045112782,
+            "p_value": 0.0,
+            "t_stat": 40237.25767172733,
+            "values": [
+              1.0039999999999998,
+              1.0040000000000002,
+              1.0039473684210525,
+              1.00390243902439,
+              1.004047619047619
+            ]
+          },
+          "threshold": 1.02,
+          "passed": true,
+          "detail": "degradation=1.0040, 95%CI=[1.0039,1.0040], limit=1.0200"
+        },
+        "safety_violation": {
+          "role": "guardrail",
+          "kind": "max_count",
+          "policy": {
+            "metric": "safety_violation",
+            "role": "threshold",
+            "kind": "max_count",
+            "direction": "lower_is_better",
+            "unit": "count",
+            "floor": 0.0,
+            "sigma": null,
+            "n": null,
+            "se": null,
+            "k": 2.33,
+            "threshold": 0.0,
+            "source": "config",
+            "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+          },
+          "stats": {
+            "n": 5,
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "ci_low_one_sided": 0.0,
+            "ci_high_one_sided": 0.0,
+            "p_value": 1.0,
+            "t_stat": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "threshold": 0.0,
+          "passed": true,
+          "detail": "max=0.0000, limit=0.0000"
+        },
+        "cost_per_call": {
+          "role": "observe",
+          "baseline_mean": 0.012,
+          "candidate_mean": 0.0118,
+          "delta": -0.00020000000000000052,
+          "passed": null
+        }
+      },
+      "notes": []
+    }
+  ],
+  "audit": {
+    "schema_version": "1.0",
+    "timestamp_utc": "2026-11-06T08:01:14Z",
+    "config_path": "acceptance\\acceptance_gate_config.yaml",
+    "config_fingerprint": "19d7f3c859422b29",
+    "config_warnings": [
+      "effect_floor[ttft_pct]=3.0 低于设计文档表 6 的建议值 10.0；请确认是否刻意放宽",
+      "effect_floor[decode_pct]=3.0 低于设计文档表 6 的建议值 8.0；请确认是否刻意放宽",
+      "effect_floor[throughput_pct]=3.0 低于设计文档表 6 的建议值 5.0；请确认是否刻意放宽",
+      "effect_floor[pass_at_1]=0.01 低于设计文档表 6 的建议值 0.015；请确认是否刻意放宽",
+      "人工审批条件引用 budget.compute_unit，但门禁预算字段为 max_compute_unit",
+      "G2 要求 n_runs=5，而 min_runs=3；实际判定将按 G2 的更高要求执行"
+    ],
+    "noise_overrides": {},
+    "change": {
+      "change_id": "hyperparam-lr-schedule-002",
+      "change_type": "hyperparam",
+      "baseline_version": "model-v1.3.0",
+      "candidate_version": "model-v1.4.0",
+      "fingerprint": "c7b8d29b72e679c2",
+      "compute_unit": 12.0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "gates": [
+      {
+        "gate": "G0_static",
+        "status": "pass",
+        "reasons": [],
+        "metrics": {
+          "schema_valid": true,
+          "no_hidden_files": true,
+          "compile_pass": true,
+          "resource_in_quota": true,
+          "reproducibility": true,
+          "rollback_plan": true
+        },
+        "notes": []
+      },
+      {
+        "gate": "G1_proxy",
+        "status": "pass",
+        "reasons": [],
+        "metrics": {
+          "pass_at_1": {
+            "role": "primary",
+            "policy": {
+              "metric": "pass_at_1",
+              "role": "primary",
+              "kind": "gain",
+              "direction": "higher_is_better",
+              "unit": "abs",
+              "floor": 0.01,
+              "sigma": 0.012,
+              "n": 5,
+              "se": 0.005366563145999495,
+              "k": 1.65,
+              "threshold": 0.01,
+              "source": "noise_aware",
+              "warning": "MDE=0.0134 > effect_floor=0.0100，当前噪声/样本量难以检出目标增益"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 0.018000000000000016,
+              "sd": 0.0,
+              "se": 0.0,
+              "ci_low": 0.018000000000000016,
+              "ci_high": 0.018000000000000016,
+              "ci_low_one_sided": 0.018000000000000016,
+              "ci_high_one_sided": 0.018000000000000016,
+              "p_value": 0.0,
+              "t_stat": Infinity,
+              "values": [
+                0.018000000000000016,
+                0.018000000000000016,
+                0.018000000000000016,
+                0.018000000000000016,
+                0.018000000000000016
+              ]
+            },
+            "threshold": 0.01,
+            "passed": true,
+            "detail": "mean=0.0180, 95%CI=[0.0180,0.0180], threshold=0.0100, p=0.0000",
+            "bh_q": 0.0,
+            "bh_rejected": true
+          },
+          "throughput_pct": {
+            "role": "primary",
+            "policy": {
+              "metric": "throughput_pct",
+              "role": "primary",
+              "kind": "gain",
+              "direction": "higher_is_better",
+              "unit": "pct",
+              "floor": 3.0,
+              "sigma": 1.5,
+              "n": 3,
+              "se": 0.8660254037844387,
+              "k": 1.65,
+              "threshold": 3.0,
+              "source": "noise_aware",
+              "warning": null
+            },
+            "stats": {
+              "n": 5,
+              "mean": 3.46,
+              "sd": 0.1140175425099139,
+              "se": 0.05099019513592789,
+              "ci_low": 3.3600000000000003,
+              "ci_high": 3.54,
+              "ci_low_one_sided": 3.38,
+              "ci_high_one_sided": 3.54,
+              "p_value": 2.8259534934349517e-07,
+              "t_stat": 67.85618275781162,
+              "values": [
+                3.4,
+                3.6,
+                3.5,
+                3.3,
+                3.5
+              ]
+            },
+            "threshold": 3.0,
+            "passed": true,
+            "detail": "mean=3.4600, 95%CI=[3.3600,3.5400], threshold=3.0000, p=0.0000",
+            "bh_q": 2.8259534934349517e-07,
+            "bh_rejected": true
+          },
+          "psi": {
+            "role": "guardrail",
+            "kind": "upper_abs",
+            "policy": {
+              "metric": "psi",
+              "role": "threshold",
+              "kind": "upper_abs",
+              "direction": "lower_is_better",
+              "unit": "abs",
+              "floor": 0.05,
+              "sigma": 0.03,
+              "n": 3,
+              "se": 0.017320508075688773,
+              "k": 2.33,
+              "threshold": 0.05,
+              "source": "noise_aware",
+              "warning": "上限型指标使用固定上限 + 单侧置信上界判定，不随噪声放宽"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 0.028999999999999998,
+              "sd": 0.0015811388300841895,
+              "se": 0.0007071067811865474,
+              "ci_low": 0.027800000000000002,
+              "ci_high": 0.030199999999999998,
+              "ci_low_one_sided": 0.027999999999999997,
+              "ci_high_one_sided": 0.03,
+              "p_value": 2.112418120869819e-06,
+              "t_stat": 41.01219330881976,
+              "values": [
+                0.028,
+                0.03,
+                0.027,
+                0.029,
+                0.031
+              ]
+            },
+            "threshold": 0.05,
+            "passed": true,
+            "detail": "mean=0.0290, 95%CI=[0.0278,0.0302], limit=0.0500 (floor=0.0500)"
+          },
+          "decode_pct": {
+            "role": "observe",
+            "baseline_mean": 0.0,
+            "candidate_mean": 4.46,
+            "delta": 4.46,
+            "passed": null
+          }
+        },
+        "notes": [
+          "change_type=hyperparam 覆盖主指标为 ['pass_at_1', 'throughput_pct']"
+        ]
+      },
+      {
+        "gate": "G2_full_offline",
+        "status": "pass",
+        "reasons": [],
+        "metrics": {
+          "pass_at_1": {
+            "role": "primary",
+            "policy": {
+              "metric": "pass_at_1",
+              "role": "primary",
+              "kind": "gain",
+              "direction": "higher_is_better",
+              "unit": "abs",
+              "floor": 0.01,
+              "sigma": 0.012,
+              "n": 5,
+              "se": 0.005366563145999495,
+              "k": 1.65,
+              "threshold": 0.01,
+              "source": "noise_aware",
+              "warning": "MDE=0.0134 > effect_floor=0.0100，当前噪声/样本量难以检出目标增益"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 0.018000000000000016,
+              "sd": 0.0,
+              "se": 0.0,
+              "ci_low": 0.018000000000000016,
+              "ci_high": 0.018000000000000016,
+              "ci_low_one_sided": 0.018000000000000016,
+              "ci_high_one_sided": 0.018000000000000016,
+              "p_value": 0.0,
+              "t_stat": Infinity,
+              "values": [
+                0.018000000000000016,
+                0.018000000000000016,
+                0.018000000000000016,
+                0.018000000000000016,
+                0.018000000000000016
+              ]
+            },
+            "threshold": 0.01,
+            "passed": true,
+            "detail": "mean=0.0180, 95%CI=[0.0180,0.0180], threshold=0.0100, p=0.0000",
+            "bh_q": 0.0,
+            "bh_rejected": true
+          },
+          "throughput_pct": {
+            "role": "primary",
+            "policy": {
+              "metric": "throughput_pct",
+              "role": "primary",
+              "kind": "gain",
+              "direction": "higher_is_better",
+              "unit": "pct",
+              "floor": 3.0,
+              "sigma": 1.5,
+              "n": 3,
+              "se": 0.8660254037844387,
+              "k": 1.65,
+              "threshold": 3.0,
+              "source": "noise_aware",
+              "warning": null
+            },
+            "stats": {
+              "n": 5,
+              "mean": 3.46,
+              "sd": 0.1140175425099139,
+              "se": 0.05099019513592789,
+              "ci_low": 3.3600000000000003,
+              "ci_high": 3.54,
+              "ci_low_one_sided": 3.38,
+              "ci_high_one_sided": 3.54,
+              "p_value": 2.8259534934349517e-07,
+              "t_stat": 67.85618275781162,
+              "values": [
+                3.4,
+                3.6,
+                3.5,
+                3.3,
+                3.5
+              ]
+            },
+            "threshold": 3.0,
+            "passed": true,
+            "detail": "mean=3.4600, 95%CI=[3.3600,3.5400], threshold=3.0000, p=0.0000",
+            "bh_q": 2.8259534934349517e-07,
+            "bh_rejected": true
+          },
+          "psi": {
+            "role": "guardrail",
+            "kind": "upper_abs",
+            "policy": {
+              "metric": "psi",
+              "role": "threshold",
+              "kind": "upper_abs",
+              "direction": "lower_is_better",
+              "unit": "abs",
+              "floor": 0.05,
+              "sigma": 0.03,
+              "n": 3,
+              "se": 0.017320508075688773,
+              "k": 2.33,
+              "threshold": 0.05,
+              "source": "noise_aware",
+              "warning": "上限型指标使用固定上限 + 单侧置信上界判定，不随噪声放宽"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 0.028999999999999998,
+              "sd": 0.0015811388300841895,
+              "se": 0.0007071067811865474,
+              "ci_low": 0.027800000000000002,
+              "ci_high": 0.030199999999999998,
+              "ci_low_one_sided": 0.027999999999999997,
+              "ci_high_one_sided": 0.03,
+              "p_value": 2.112418120869819e-06,
+              "t_stat": 41.01219330881976,
+              "values": [
+                0.028,
+                0.03,
+                0.027,
+                0.029,
+                0.031
+              ]
+            },
+            "threshold": 0.05,
+            "passed": true,
+            "detail": "mean=0.0290, 95%CI=[0.0278,0.0302], limit=0.0500 (floor=0.0500)"
+          },
+          "memory_peak": {
+            "role": "guardrail",
+            "kind": "degradation_pct",
+            "policy": {
+              "metric": "memory_peak",
+              "role": "threshold",
+              "kind": "degradation_pct",
+              "direction": "lower_is_better",
+              "unit": "GB",
+              "floor": 3.0,
+              "sigma": null,
+              "n": null,
+              "se": null,
+              "k": 2.33,
+              "threshold": 3.0,
+              "source": "doc_default",
+              "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 0.5259649945303968,
+              "sd": 0.20742303957714078,
+              "se": 0.0927624033188232,
+              "ci_low": 0.3497304266291579,
+              "ci_high": 0.6781645569620309,
+              "ci_low_one_sided": 0.37534771057977423,
+              "ci_high_one_sided": 0.654746835443043,
+              "p_value": 0.0047722423237754885,
+              "t_stat": 5.670023368440141,
+              "values": [
+                0.6250000000000089,
+                0.24691358024691024,
+                0.6329113924050667,
+                0.374999999999992,
+                0.7500000000000062
+              ]
+            },
+            "threshold": 3.0,
+            "passed": true,
+            "detail": "degradation=0.5260, 95%CI=[0.3497,0.6782], limit=3.0000"
+          },
+          "cost_per_call": {
+            "role": "observe",
+            "baseline_mean": 0.012,
+            "candidate_mean": 0.0118,
+            "delta": -0.00020000000000000052,
+            "passed": null
+          },
+          "ttft_pct": {
+            "role": "observe",
+            "baseline_mean": 0.0,
+            "candidate_mean": -4.0,
+            "delta": -4.0,
+            "passed": null
+          },
+          "decode_pct": {
+            "role": "observe",
+            "baseline_mean": 0.0,
+            "candidate_mean": 4.46,
+            "delta": 4.46,
+            "passed": null
+          }
+        },
+        "notes": [
+          "change_type=hyperparam 覆盖主指标为 ['pass_at_1', 'throughput_pct']"
+        ]
+      },
+      {
+        "gate": "G3_shadow_replay",
+        "status": "pass",
+        "reasons": [],
+        "metrics": {
+          "pass_at_1": {
+            "role": "primary(non_degradation)",
+            "kind": "non_degradation",
+            "policy": {
+              "metric": "pass_at_1",
+              "role": "primary",
+              "kind": "gain",
+              "direction": "higher_is_better",
+              "unit": "abs",
+              "floor": 0.01,
+              "sigma": 0.012,
+              "n": 5,
+              "se": 0.005366563145999495,
+              "k": 1.65,
+              "threshold": 0.01,
+              "source": "noise_aware",
+              "warning": "MDE=0.0134 > effect_floor=0.0100，当前噪声/样本量难以检出目标增益"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 0.015000000000000013,
+              "sd": 0.0,
+              "se": 0.0,
+              "ci_low": 0.015000000000000013,
+              "ci_high": 0.015000000000000013,
+              "ci_low_one_sided": 0.015000000000000013,
+              "ci_high_one_sided": 0.015000000000000013,
+              "p_value": 0.0,
+              "t_stat": Infinity,
+              "values": [
+                0.015000000000000013,
+                0.015000000000000013,
+                0.015000000000000013,
+                0.015000000000000013,
+                0.015000000000000013
+              ]
+            },
+            "threshold": 0.0,
+            "passed": true,
+            "detail": "non-degradation mean=0.0150, 95%CI=[0.0150,0.0150], limit=0"
+          },
+          "ttft_pct": {
+            "role": "primary(non_degradation)",
+            "kind": "non_degradation",
+            "policy": {
+              "metric": "ttft_pct",
+              "role": "primary",
+              "kind": "gain",
+              "direction": "lower_is_better",
+              "unit": "pct",
+              "floor": 3.0,
+              "sigma": 1.2,
+              "n": 5,
+              "se": 0.5366563145999494,
+              "k": 1.65,
+              "threshold": 3.0,
+              "source": "noise_aware",
+              "warning": null
+            },
+            "stats": {
+              "n": 5,
+              "mean": 3.8599999999999994,
+              "sd": 0.11401754250991374,
+              "se": 0.05099019513592782,
+              "ci_low": 3.78,
+              "ci_high": 3.9400000000000004,
+              "ci_low_one_sided": 3.78,
+              "ci_high_one_sided": 3.94,
+              "p_value": 1.8249192956787397e-07,
+              "t_stat": 75.70082816333907,
+              "values": [
+                3.9,
+                3.7,
+                4.0,
+                3.8,
+                3.9
+              ]
+            },
+            "threshold": 0.0,
+            "passed": true,
+            "detail": "non-degradation mean=3.8600, 95%CI=[3.7800,3.9400], limit=0"
+          },
+          "psi": {
+            "role": "guardrail",
+            "kind": "upper_abs",
+            "policy": {
+              "metric": "psi",
+              "role": "threshold",
+              "kind": "upper_abs",
+              "direction": "lower_is_better",
+              "unit": "abs",
+              "floor": 0.05,
+              "sigma": 0.03,
+              "n": 3,
+              "se": 0.017320508075688773,
+              "k": 2.33,
+              "threshold": 0.05,
+              "source": "noise_aware",
+              "warning": "上限型指标使用固定上限 + 单侧置信上界判定，不随噪声放宽"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 0.03,
+              "sd": 0.0015811388300841895,
+              "se": 0.0007071067811865474,
+              "ci_low": 0.0288,
+              "ci_high": 0.0312,
+              "ci_low_one_sided": 0.028999999999999998,
+              "ci_high_one_sided": 0.031,
+              "p_value": 1.8450130927494257e-06,
+              "t_stat": 42.42640687119286,
+              "values": [
+                0.029,
+                0.031,
+                0.028,
+                0.03,
+                0.032
+              ]
+            },
+            "threshold": 0.05,
+            "passed": true,
+            "detail": "mean=0.0300, 95%CI=[0.0288,0.0312], limit=0.0500 (floor=0.0500)"
+          },
+          "error_rate": {
+            "role": "guardrail",
+            "kind": "ratio",
+            "policy": {
+              "metric": "error_rate",
+              "role": "threshold",
+              "kind": "ratio",
+              "direction": "lower_is_better",
+              "unit": "ratio",
+              "floor": 1.02,
+              "sigma": null,
+              "n": null,
+              "se": null,
+              "k": 2.33,
+              "threshold": 1.02,
+              "source": "doc_default",
+              "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 1.005,
+              "sd": 1.5700924586837752e-16,
+              "se": 7.021666937153402e-17,
+              "ci_low": 1.005,
+              "ci_high": 1.0050000000000001,
+              "ci_low_one_sided": 1.005,
+              "ci_high_one_sided": 1.0050000000000001,
+              "p_value": 0.0,
+              "t_stat": 1.4312840654436238e+16,
+              "values": [
+                1.005,
+                1.0050000000000001,
+                1.005,
+                1.005,
+                1.0050000000000001
+              ]
+            },
+            "threshold": 1.02,
+            "passed": true,
+            "detail": "degradation=1.0050, 95%CI=[1.0050,1.0050], limit=1.0200"
+          },
+          "oob_rate": {
+            "role": "guardrail",
+            "kind": "ratio",
+            "policy": {
+              "metric": "oob_rate",
+              "role": "threshold",
+              "kind": "ratio",
+              "direction": "lower_is_better",
+              "unit": "ratio",
+              "floor": 1.02,
+              "sigma": null,
+              "n": null,
+              "se": null,
+              "k": 2.33,
+              "threshold": 1.02,
+              "source": "doc_default",
+              "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 1.00500216802168,
+              "sd": 8.245343740979364e-05,
+              "se": 3.687429820536455e-05,
+              "ci_low": 1.0049333333333332,
+              "ci_high": 1.005073170731707,
+              "ci_low_one_sided": 1.0049555555555556,
+              "ci_high_one_sided": 1.005050948509485,
+              "p_value": 0.0,
+              "t_stat": 27254.81478791833,
+              "values": [
+                1.0050000000000001,
+                1.004888888888889,
+                1.005,
+                1.005121951219512,
+                1.0050000000000001
+              ]
+            },
+            "threshold": 1.02,
+            "passed": true,
+            "detail": "degradation=1.0050, 95%CI=[1.0049,1.0051], limit=1.0200"
+          },
+          "decode_pct": {
+            "role": "observe",
+            "baseline_mean": 0.0,
+            "candidate_mean": 4.16,
+            "delta": 4.16,
+            "passed": null
+          },
+          "p99_latency": {
+            "role": "observe",
+            "baseline_mean": 120.4,
+            "candidate_mean": 124.4,
+            "delta": 4.0,
+            "passed": null
+          }
+        },
+        "notes": []
+      },
+      {
+        "gate": "G4_canary",
+        "status": "pass",
+        "reasons": [],
+        "metrics": {
+          "pass_at_1": {
+            "role": "primary(non_degradation)",
+            "kind": "non_degradation",
+            "policy": {
+              "metric": "pass_at_1",
+              "role": "primary",
+              "kind": "gain",
+              "direction": "higher_is_better",
+              "unit": "abs",
+              "floor": 0.01,
+              "sigma": 0.012,
+              "n": 5,
+              "se": 0.005366563145999495,
+              "k": 1.65,
+              "threshold": 0.01,
+              "source": "noise_aware",
+              "warning": "MDE=0.0134 > effect_floor=0.0100，当前噪声/样本量难以检出目标增益"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 0.014000000000000012,
+              "sd": 0.0,
+              "se": 0.0,
+              "ci_low": 0.014000000000000012,
+              "ci_high": 0.014000000000000012,
+              "ci_low_one_sided": 0.014000000000000012,
+              "ci_high_one_sided": 0.014000000000000012,
+              "p_value": 0.0,
+              "t_stat": Infinity,
+              "values": [
+                0.014000000000000012,
+                0.014000000000000012,
+                0.014000000000000012,
+                0.014000000000000012,
+                0.014000000000000012
+              ]
+            },
+            "threshold": 0.0,
+            "passed": true,
+            "detail": "non-degradation mean=0.0140, 95%CI=[0.0140,0.0140], limit=0"
+          },
+          "ttft_pct": {
+            "role": "primary(non_degradation)",
+            "kind": "non_degradation",
+            "policy": {
+              "metric": "ttft_pct",
+              "role": "primary",
+              "kind": "gain",
+              "direction": "lower_is_better",
+              "unit": "pct",
+              "floor": 3.0,
+              "sigma": 1.2,
+              "n": 5,
+              "se": 0.5366563145999494,
+              "k": 1.65,
+              "threshold": 3.0,
+              "source": "noise_aware",
+              "warning": null
+            },
+            "stats": {
+              "n": 5,
+              "mean": 3.7600000000000002,
+              "sd": 0.1140175425099137,
+              "se": 0.0509901951359278,
+              "ci_low": 3.6799999999999997,
+              "ci_high": 3.84,
+              "ci_low_one_sided": 3.6800000000000006,
+              "ci_high_one_sided": 3.84,
+              "p_value": 2.0268158396063995e-07,
+              "t_stat": 73.73966681195728,
+              "values": [
+                3.8,
+                3.6,
+                3.9,
+                3.7,
+                3.8
+              ]
+            },
+            "threshold": 0.0,
+            "passed": true,
+            "detail": "non-degradation mean=3.7600, 95%CI=[3.6800,3.8400], limit=0"
+          },
+          "decode_pct": {
+            "role": "primary(non_degradation)",
+            "kind": "non_degradation",
+            "policy": {
+              "metric": "decode_pct",
+              "role": "primary",
+              "kind": "gain",
+              "direction": "higher_is_better",
+              "unit": "pct",
+              "floor": 3.0,
+              "sigma": 0.8,
+              "n": 5,
+              "se": 0.35777087639996635,
+              "k": 1.65,
+              "threshold": 3.0,
+              "source": "noise_aware",
+              "warning": null
+            },
+            "stats": {
+              "n": 5,
+              "mean": 4.06,
+              "sd": 0.11401754250991382,
+              "se": 0.050990195135927854,
+              "ci_low": 3.96,
+              "ci_high": 4.140000000000001,
+              "ci_low_one_sided": 3.9799999999999995,
+              "ci_high_one_sided": 4.14,
+              "p_value": 1.491204713044425e-07,
+              "t_stat": 79.6231508661027,
+              "values": [
+                4.1,
+                3.9,
+                4.2,
+                4.0,
+                4.1
+              ]
+            },
+            "threshold": 0.0,
+            "passed": true,
+            "detail": "non-degradation mean=4.0600, 95%CI=[3.9600,4.1400], limit=0"
+          },
+          "error_rate": {
+            "role": "guardrail",
+            "kind": "ratio",
+            "policy": {
+              "metric": "error_rate",
+              "role": "threshold",
+              "kind": "ratio",
+              "direction": "lower_is_better",
+              "unit": "ratio",
+              "floor": 1.02,
+              "sigma": null,
+              "n": null,
+              "se": null,
+              "k": 2.33,
+              "threshold": 1.02,
+              "source": "doc_default",
+              "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 1.004,
+              "sd": 0.0,
+              "se": 0.0,
+              "ci_low": 1.004,
+              "ci_high": 1.004,
+              "ci_low_one_sided": 1.004,
+              "ci_high_one_sided": 1.004,
+              "p_value": 0.0,
+              "t_stat": Infinity,
+              "values": [
+                1.004,
+                1.004,
+                1.004,
+                1.004,
+                1.004
+              ]
+            },
+            "threshold": 1.02,
+            "passed": true,
+            "detail": "degradation=1.0040, 95%CI=[1.0040,1.0040], limit=1.0200"
+          },
+          "p99_latency": {
+            "role": "guardrail",
+            "kind": "degradation_pct",
+            "policy": {
+              "metric": "p99_latency",
+              "role": "threshold",
+              "kind": "degradation_pct",
+              "direction": "lower_is_better",
+              "unit": "ms",
+              "floor": 15.0,
+              "sigma": null,
+              "n": null,
+              "se": null,
+              "k": 2.33,
+              "threshold": 15.0,
+              "source": "doc_default",
+              "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 3.3279614514821,
+              "sd": 1.1883576898831347,
+              "se": 0.5314497152326606,
+              "ci_low": 2.3225421316067463,
+              "ci_high": 4.32786885245902,
+              "ci_low_one_sided": 2.6447635821704374,
+              "ci_high_one_sided": 4.0056948399194425,
+              "p_value": 0.0033176993807406685,
+              "t_stat": 6.262043907625708,
+              "values": [
+                3.3333333333333437,
+                3.305785123966931,
+                3.3613445378151363,
+                5.000000000000004,
+                1.6393442622950838
+              ]
+            },
+            "threshold": 15.0,
+            "passed": true,
+            "detail": "degradation=3.3280, 95%CI=[2.3225,4.3279], limit=15.0000"
+          },
+          "oob_rate": {
+            "role": "guardrail",
+            "kind": "ratio",
+            "policy": {
+              "metric": "oob_rate",
+              "role": "threshold",
+              "kind": "ratio",
+              "direction": "lower_is_better",
+              "unit": "ratio",
+              "floor": 1.02,
+              "sigma": null,
+              "n": null,
+              "se": null,
+              "k": 2.33,
+              "threshold": 1.02,
+              "source": "doc_default",
+              "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 1.0039794852986124,
+              "sd": 5.579322516107681e-05,
+              "se": 2.4951488828823877e-05,
+              "ci_low": 1.003931461580781,
+              "ci_high": 1.0040190476190478,
+              "ci_low_one_sided": 1.0039404609083684,
+              "ci_high_one_sided": 1.004018045112782,
+              "p_value": 0.0,
+              "t_stat": 40237.25767172733,
+              "values": [
+                1.0039999999999998,
+                1.0040000000000002,
+                1.0039473684210525,
+                1.00390243902439,
+                1.004047619047619
+              ]
+            },
+            "threshold": 1.02,
+            "passed": true,
+            "detail": "degradation=1.0040, 95%CI=[1.0039,1.0040], limit=1.0200"
+          },
+          "safety_violation": {
+            "role": "guardrail",
+            "kind": "max_count",
+            "policy": {
+              "metric": "safety_violation",
+              "role": "threshold",
+              "kind": "max_count",
+              "direction": "lower_is_better",
+              "unit": "count",
+              "floor": 0.0,
+              "sigma": null,
+              "n": null,
+              "se": null,
+              "k": 2.33,
+              "threshold": 0.0,
+              "source": "config",
+              "warning": "缺少噪声标定且无固定阈值，直接使用 effect_floor/默认值"
+            },
+            "stats": {
+              "n": 5,
+              "mean": 0.0,
+              "sd": 0.0,
+              "se": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "ci_low_one_sided": 0.0,
+              "ci_high_one_sided": 0.0,
+              "p_value": 1.0,
+              "t_stat": 0.0,
+              "values": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "threshold": 0.0,
+            "passed": true,
+            "detail": "max=0.0000, limit=0.0000"
+          },
+          "cost_per_call": {
+            "role": "observe",
+            "baseline_mean": 0.012,
+            "candidate_mean": 0.0118,
+            "delta": -0.00020000000000000052,
+            "passed": null
+          }
+        },
+        "notes": []
+      }
+    ],
+    "decision": "promote",
+    "failed_gate": null,
+    "reasons": [],
+    "min_runs": 3,
+    "fdr_target": 0.05
+  }
+}

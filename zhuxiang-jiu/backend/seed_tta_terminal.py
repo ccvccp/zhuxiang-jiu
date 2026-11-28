@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """toutiaoapi(悟空搜索 SERP) 评估结论留痕 crawl_job
 形态: 搜索聚合结果页(1.26MB 壳, 结果卡片为资讯/短视频混合流);
 robots.txt 404 不存在(按允许) —— 非 robots 终局, 是价值判定不接入:

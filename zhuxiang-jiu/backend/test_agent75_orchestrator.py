@@ -138,8 +138,8 @@ def test_t5_routes(monkeypatch):
 # P1/P2(2026-10-05): 模型路由历史 + 进化引擎审批闭环
 # ------------------------------------------------------------
 
-from services.agent75_orchestrator_service import ModelRouter  # noqa: E402
-from services.agent75_evolution_service import (  # noqa: E402
+from services.agent75_orchestrator_service import ModelRouter
+from services.agent75_evolution_service import (
     AgentEvolutionService)
 
 
@@ -281,7 +281,7 @@ def test_t8_evolution_routes(tmp_path):
 # P3a(2026-10-05): Skill 层(注册表/工作流/生命周期/淘汰/进化技能)
 # ------------------------------------------------------------
 
-from services.agent75_skill_service import (  # noqa: E402
+from services.agent75_skill_service import (
     SkillDefinition, SkillKind, SkillRuntime, SkillStatus)
 
 
@@ -389,8 +389,8 @@ def test_t11_evolution_skill_loop(_skill_dirs):
 # P3b(2026-10-05): 沙箱容器 + code_tool
 # ------------------------------------------------------------
 
-import importlib.util  # noqa: E402
-from pathlib import Path  # noqa: E402
+import importlib.util
+from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
     "sandbox_app",
@@ -607,10 +607,10 @@ def test_t16_ready_gate(_skill_dirs):
 # RA-P0(2026-10-05): 增强型 Agent 感知认知核心(共鸣面)
 # ------------------------------------------------------------
 
-from services.agent75_resonance_service import (  # noqa: E402
+from services.agent75_resonance_service import (
     DualAxisScorer, EmotionEngine, EmotionState, PerceptionRecord,
     ResonanceService, transpose_agent_task)
-from services.agent75_orchestrator_service import (  # noqa: E402
+from services.agent75_orchestrator_service import (
     TaskRecord, TaskStatus)
 
 
@@ -821,7 +821,7 @@ def test_t21_collect_endpoint(_skill_dirs, monkeypatch):
 # RA-P2(2026-10-05): 决策接线(安抚注入/决策清单/连击进化提议)
 # ------------------------------------------------------------
 
-from services.agent75_resonance_service import (  # noqa: E402
+from services.agent75_resonance_service import (
     ResonanceService as _RS)
 
 
@@ -1008,7 +1008,7 @@ def test_t26_drama_routes(monkeypatch):
 # 76号 DP1(2026-10-05): 注册解锁 + 卡点配置 + 事件扩容
 # ------------------------------------------------------------
 
-from repositories.promo_repository import (  # noqa: E402
+from repositories.promo_repository import (
     PromoRepository as _PR)
 
 _DP1_REPO = _PR()

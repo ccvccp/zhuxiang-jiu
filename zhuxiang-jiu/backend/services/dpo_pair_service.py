@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """DPO 偏好对服务(小竹蓝图 P4-10 第一批·数据面 + 第三批·串联)
 
 五源归集(S1-S5, 全部现成留痕零新建采集)+质量闸+人工评审环+stats:
@@ -626,7 +625,7 @@ class DpoPairService:
         gaps{status=resolved, entryId>0} → get_entry(entryId)"""
         try:
             from services.live_qa_service import LIVE_QA_UNSOLVED_ANSWER
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise RuntimeError(
                 f"unsolved 兜底常量不可用: {exc}") from exc
         unsolved = str(LIVE_QA_UNSOLVED_ANSWER or "").strip()

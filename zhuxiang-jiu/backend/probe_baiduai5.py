@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """百度AI投喂 5 新链探针: robots + 首页形态 + 榜单结构线索"""
 import io
 import re

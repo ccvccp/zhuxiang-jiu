@@ -1,0 +1,54 @@
+{
+ "summary": [
+  {
+   "w": "w1",
+   "base_agg": 3633.7,
+   "cand_agg": 6128.81,
+   "gain_pct": 68.7,
+   "base_ttft_p95": 0.0586,
+   "cand_ttft_p95": 0.0676,
+   "base_p99": 0.073,
+   "cand_p99": 0.088,
+   "err": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "w": "w2",
+   "base_agg": 3568.05,
+   "cand_agg": 6245.3,
+   "gain_pct": 75.0,
+   "base_ttft_p95": 0.0598,
+   "cand_ttft_p95": 0.0596,
+   "base_p99": 0.0733,
+   "cand_p99": 0.077,
+   "err": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "g3": {
+  "pass": true,
+  "per_metric": {
+   "throughput": {
+    "replay_gain_pct": 71.3462,
+    "decay_pct": 0.0,
+    "same_sign": true
+   }
+  },
+  "windows": 2,
+  "reasons": [
+   "OK"
+  ]
+ },
+ "vram_max_mib": 19941,
+ "vram_ratio": 0.8118,
+ "vram_samples": 52,
+ "ttft_p99_ratios": [
+  1.205,
+  1.05
+ ],
+ "final_pass": true
+}

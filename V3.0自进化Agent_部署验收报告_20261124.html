@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自建AI自进化Agent网站架构 V3.0 部署验收报告（2026-11-24）</title><style>
+  :root{--bg:#0a0e14;--panel:#10161f;--panel2:#151d2a;--chip:#1a2332;--ink:#d8e1ec;--mut:#8b98a9;--line:#243044;
+    --ok:#3fe081;--warn:#f0b429;--bad:#ff6b6b;--acc:#4cc2ff;--acc2:#8f7bff;}
+  *{box-sizing:border-box;} html{scroll-behavior:smooth;}
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);margin:0;line-height:1.7;
+    background:radial-gradient(1100px 500px at 85% -10%, rgba(76,194,255,.08), transparent 60%),
+      radial-gradient(900px 480px at -10% 8%, rgba(143,123,255,.07), transparent 60%),
+      linear-gradient(rgba(36,48,68,.22) 1px, transparent 1px),linear-gradient(90deg, rgba(36,48,68,.22) 1px, transparent 1px),var(--bg);
+    background-size:auto,auto,44px 44px,44px 44px,auto;}
+  .wrap{max-width:1120px;margin:0 auto;padding:36px 24px 64px;}
+  header{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--acc),var(--acc2),transparent) 1;padding-bottom:18px;margin-bottom:26px;}
+  h1{font-size:27px;margin:0 0 10px;letter-spacing:.5px;background:linear-gradient(90deg,#eaf4ff,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  h2{font-size:20px;margin:40px 0 14px;padding:8px 14px;color:#eaf4ff;border-left:4px solid var(--acc);border-radius:0 8px 8px 0;
+    background:linear-gradient(90deg,rgba(76,194,255,.12),transparent 70%);box-shadow:inset 0 0 0 1px rgba(76,194,255,.10);}
+  h3{font-size:16px;margin:22px 0 8px;color:var(--acc);} .meta{color:var(--mut);font-size:14px;}
+  .banner{background:linear-gradient(135deg,rgba(63,224,129,.10),rgba(76,194,255,.06));border:1px solid rgba(63,224,129,.45);border-radius:10px;
+    padding:15px 20px;margin:20px 0;font-size:16px;box-shadow:0 0 22px rgba(63,224,129,.12), inset 0 0 18px rgba(63,224,129,.05);}
+  .banner b{color:var(--ok);font-size:21px;text-shadow:0 0 12px rgba(63,224,129,.55);letter-spacing:1px;}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0;}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 2px 14px rgba(0,0,0,.35);}
+  .kpi .n{font-size:24px;font-weight:700;color:var(--acc);} .kpi .l{font-size:13px;color:var(--mut);}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.35);}
+  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top;}
+  th{background:var(--panel2);color:var(--acc);white-space:nowrap;font-weight:600;letter-spacing:.3px;}
+  tr:nth-child(even) td{background:rgba(21,29,42,.55);} tbody tr:hover td{background:rgba(76,194,255,.07);}
+  .pass{color:var(--ok);font-weight:700;white-space:nowrap;} td.pass{background:rgba(63,224,129,.08);box-shadow:inset 3px 0 0 var(--ok);text-shadow:0 0 8px rgba(63,224,129,.35);}
+  .reject{color:var(--warn);font-weight:600;white-space:nowrap;} .skip{color:var(--mut);white-space:nowrap;} .bad{color:var(--bad);font-weight:600;}
+  code,.mono{font-family:Consolas,"Courier New",monospace;font-size:12.5px;color:#8fd8ff;background:var(--chip);border:1px solid rgba(76,194,255,.18);padding:1px 6px;border-radius:5px;word-break:break-all;}
+  pre{background:#0c1220;border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:8px;padding:13px 16px;overflow-x:auto;font-size:12.5px;line-height:1.6;color:#b9f5d0;font-family:Consolas,"Courier New",monospace;}
+  .note{background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.4);border-radius:8px;padding:11px 15px;margin:14px 0;font-size:14px;} .note b{color:var(--warn);}
+  .small{font-size:13px;color:var(--mut);} ul{margin:8px 0;padding-left:22px;} li{margin:5px 0;} li::marker{color:var(--acc);} b{color:#eaf4ff;}
+  details{margin:10px 0;} summary{cursor:pointer;color:var(--acc);} footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;letter-spacing:.4px;}
+  @media print{body{background:#fff;color:#1f2328;} h1,h2,h3,b{color:#1f2328;background:none;} th{color:#0969da;} td.pass{box-shadow:none;}}
+</style></head>
+<body><div class="wrap">
+<header>
+<h1>自建AI自进化Agent网站架构 场景升级 V3.0 · 部署验收报告</h1>
+<div class="meta">验收依据：《自建AI自进化Agent网站架构场景升级设计与部署验收方案 V3.0》附录 A–H（表13 / 表17 / H.2）<br>
+落盘位置：<code>D:\网站架构设计\self-evolution-agent-v3</code>（42 个交付文件 + 352 个证据文件）<br>
+验收时间：2026-11-24 17:50–18:20（首轮）· 20:34–20:35（PG 补测）· 环境：Windows / Python 3.12.6 / PowerShell 5 / Docker Desktop 29.7.2 linux/amd64（补测时启动）</div>
+</header>
+
+<div class="banner">结论：<b>有条件通过</b> — 所有可在本机执行的验收项全部通过（冒烟 10/10、H.2 六步 6/6、表17 8/8、表13 13 项 PASS）；表13 另 1 项由 10 项冒烟替代覆盖、2 项因环境原因（Linux、72 小时）未执行。<br>
+补测更新（20:34）：启动 Docker Desktop 后补跑表13 #5/#6/#7/#9/#15，<b>5 / 5 PASS</b>（postgres:15-alpine 真实 V2→V3 升级 → 查询/统计/重算 → 回滚 → 重跑冒烟 11/11，见第 5.1 节）。方案正文存在 5 处内部不一致，按「以方案验收期望值为准、最小修正附录代码、原样副本留证」处理，详见第 6 节。</div>
+
+<div class="kpis">
+<div class="kpi"><div class="n">10/10</div><div class="l">ci_smoke_v3 冒烟</div></div>
+<div class="kpi"><div class="n">6/6</div><div class="l">H.2 分步执行</div></div>
+<div class="kpi"><div class="n">8/8</div><div class="l">表17 无人干预闭环</div></div>
+<div class="kpi"><div class="n">13/16</div><div class="l">表13 兼容性（+1 替代覆盖，2 未执行）</div></div>
+</div>
+
+<h2>1. 验收范围与基线</h2>
+<ul>
+<li><b>取证基线</b>：V3.0 方案在工作区原为 0% 落地（附录 A–G 所列配置、SQL、编排、探针、自动化组件均不存在）；V2.0 基座的引擎/配置/表结构/fixtures 同样不存在。经裁定按「方案原样落盘 + 按方案契约重建 V2.0 基座」推进，本报告验证的是<b>落盘后系统对方案附录的可执行一致性</b>。</li>
+<li><b>写入通道</b>：<code>self-evolution-agent-v3</code> 属未注册模块，全部文件在 <code>default</code> 写租约（首轮 fence=100，PG 补测归档 fence=101）下写入；租约期间 syncd 将该目录 push 到 J:（副作用，见第 7 节）。</li>
+<li><b>取证方式</b>：所有结果由驱动脚本以子进程方式调用项目代码取得（stdout/stderr 落盘、rc 判定），驱动脚本不修改项目代码；异常分支通过 monkeypatch 注入。</li>
+<li><b>可复现命令</b>：<code>deploy&gt; .\ci_smoke_v3.ps1</code>；<code>engine&gt; python gate_engine_v2.py --config ..\config\acceptance_gate_config_v2.yaml --overlay ..\config\website_overlay_v3.yaml --manifest &lt;m&gt; --gate &lt;G&gt;</code>（退出码 0=PASS / 1=REJECT / 2=ERROR）。</li>
+</ul>
+<details><summary>交付文件清单（42 个，路径 / 字节 / sha256 前 16 位）</summary>
+<table><tr><th>路径</th><th>大小</th><th>sha16</th></tr><tr><td class='mono'>config/acceptance_gate_config_v2.yaml</td><td class='mono'>5450</td><td class='mono'>14797c07efc7663d</td></tr>
+<tr><td class='mono'>config/resolved_website.yaml</td><td class='mono'>9491</td><td class='mono'>5be307ecc3b87bc0</td></tr>
+<tr><td class='mono'>config/website_overlay_v3.yaml</td><td class='mono'>5037</td><td class='mono'>1b5285b8879bd9e2</td></tr>
+<tr><td class='mono'>data/website_knowledge_base.json</td><td class='mono'>1782</td><td class='mono'>655153671bf42e30</td></tr>
+<tr><td class='mono'>db_init/gate_store.sql</td><td class='mono'>3959</td><td class='mono'>253b955d16c9bf67</td></tr>
+<tr><td class='mono'>db_init/rollback_v3_to_v2.sql</td><td class='mono'>1121</td><td class='mono'>93847ee9a7a16984</td></tr>
+<tr><td class='mono'>db_init/upgrade_v2_to_v3.sql</td><td class='mono'>2581</td><td class='mono'>e91f05ebb4ea5966</td></tr>
+<tr><td class='mono'>deploy/ci_smoke_v3.ps1</td><td class='mono'>4184</td><td class='mono'>1c1a6c38a362f3df</td></tr>
+<tr><td class='mono'>deploy/docker-compose.yml</td><td class='mono'>1308</td><td class='mono'>ceb03bdf8ff95622</td></tr>
+<tr><td class='mono'>engine/__pycache__/gate_engine_v2.cpython-312.pyc</td><td class='mono'>28357</td><td class='mono'>d87fa499f8f33b08</td></tr>
+<tr><td class='mono'>engine/__pycache__/gate_threshold_calibration_v2.cpython-312.pyc</td><td class='mono'>7417</td><td class='mono'>e646470fad3e76e6</td></tr>
+<tr><td class='mono'>engine/automation/__init__.py</td><td class='mono'>90</td><td class='mono'>7a6cc86a460c274c</td></tr>
+<tr><td class='mono'>engine/automation/__pycache__/__init__.cpython-312.pyc</td><td class='mono'>276</td><td class='mono'>d6f5e918299615d3</td></tr>
+<tr><td class='mono'>engine/automation/__pycache__/change_spec_generator.cpython-312.pyc</td><td class='mono'>7156</td><td class='mono'>e9ce9518ade353e2</td></tr>
+<tr><td class='mono'>engine/automation/__pycache__/closed_loop_orchestrator.cpython-312.pyc</td><td class='mono'>7651</td><td class='mono'>745ad3215e7156b7</td></tr>
+<tr><td class='mono'>engine/automation/__pycache__/hypothesis_generator.cpython-312.pyc</td><td class='mono'>5071</td><td class='mono'>eb3dac55b5936824</td></tr>
+<tr><td class='mono'>engine/automation/__pycache__/knowledge_base.cpython-312.pyc</td><td class='mono'>5513</td><td class='mono'>a733989fbfcdc9b4</td></tr>
+<tr><td class='mono'>engine/automation/change_spec_generator.py</td><td class='mono'>5498</td><td class='mono'>b55b5c7634b96179</td></tr>
+<tr><td class='mono'>engine/automation/closed_loop_orchestrator.py</td><td class='mono'>4903</td><td class='mono'>5b1252020f1d5217</td></tr>
+<tr><td class='mono'>engine/automation/hypothesis_generator.py</td><td class='mono'>3390</td><td class='mono'>aba842032e0fc23b</td></tr>
+<tr><td class='mono'>engine/automation/knowledge_base.py</td><td class='mono'>4203</td><td class='mono'>209af975c125b2c0</td></tr>
+<tr><td class='mono'>engine/gate_engine_v2.py</td><td class='mono'>20768</td><td class='mono'>acc501717f014072</td></tr>
+<tr><td class='mono'>engine/gate_threshold_calibration_v2.py</td><td class='mono'>5046</td><td class='mono'>cbeef69de666daff</td></tr>
+<tr><td class='mono'>engine/probes/__init__.py</td><td class='mono'>80</td><td class='mono'>06cb003672438795</td></tr>
+<tr><td class='mono'>engine/probes/__pycache__/__init__.cpython-312.pyc</td><td class='mono'>262</td><td class='mono'>5e7c6393f687bc13</td></tr>
+<tr><td class='mono'>engine/probes/__pycache__/base.cpython-312.pyc</td><td class='mono'>2421</td><td class='mono'>a1dc0af3fd52cf40</td></tr>
+<tr><td class='mono'>engine/probes/__pycache__/run_website_probes.cpython-312.pyc</td><td class='mono'>2568</td><td class='mono'>a81a2333b794eab8</td></tr>
+<tr><td class='mono'>engine/probes/__pycache__/structure_resource_probe.cpython-312.pyc</td><td class='mono'>6725</td><td class='mono'>53b01970ca50c30d</td></tr>
+<tr><td class='mono'>engine/probes/__pycache__/traffic_data_probe.cpython-312.pyc</td><td class='mono'>6447</td><td class='mono'>2b78fe47f82314c6</td></tr>
+<tr><td class='mono'>engine/probes/__pycache__/user_behavior_probe.cpython-312.pyc</td><td class='mono'>5564</td><td class='mono'>9c95fc7b7deab903</td></tr>
+<tr><td class='mono'>engine/probes/base.py</td><td class='mono'>1257</td><td class='mono'>581870c2d0b02b10</td></tr>
+<tr><td class='mono'>engine/probes/run_website_probes.py</td><td class='mono'>1564</td><td class='mono'>99386552acc1fbf1</td></tr>
+<tr><td class='mono'>engine/probes/structure_resource_probe.py</td><td class='mono'>5379</td><td class='mono'>1ff89f87ab91ed02</td></tr>
+<tr><td class='mono'>engine/probes/traffic_data_probe.py</td><td class='mono'>4804</td><td class='mono'>0e8e687cacc3b419</td></tr>
+<tr><td class='mono'>engine/probes/user_behavior_probe.py</td><td class='mono'>4369</td><td class='mono'>df487ab774b56fe5</td></tr>
+<tr><td class='mono'>fixtures/ai_model/manifest_g1_pass.json</td><td class='mono'>1162</td><td class='mono'>1aa1cd2fa258286a</td></tr>
+<tr><td class='mono'>fixtures/ai_model/manifest_g2.json</td><td class='mono'>1734</td><td class='mono'>01bf20b48213004c</td></tr>
+<tr><td class='mono'>fixtures/ai_model/manifest_g2_guardrail_breach.json</td><td class='mono'>1720</td><td class='mono'>f5fac1321985fca2</td></tr>
+<tr><td class='mono'>fixtures/website/manifest_g1_cdn_pass.json</td><td class='mono'>893</td><td class='mono'>edcb2e6710cf96fb</td></tr>
+<tr><td class='mono'>fixtures/website/manifest_g2_db_opt_pass.json</td><td class='mono'>1658</td><td class='mono'>e8587a0ecafb6a48</td></tr>
+<tr><td class='mono'>fixtures/website/manifest_g2_error_breach.json</td><td class='mono'>1193</td><td class='mono'>3dc2e1b49a5d3499</td></tr>
+<tr><td class='mono'>fixtures/website/manifest_g2_redline_hit.json</td><td class='mono'>566</td><td class='mono'>fabe1cb5d3948a3a</td></tr></table></details>
+
+<h2>2. 全量冒烟 ci_smoke_v3（H.2 第五步）</h2>
+<pre>start=18:19:02 rc=0 elapsed=10.9s
+[OK]   退出码=0
+[OK]   退出码=1
+[OK]   退出码=0
+[OK]   退出码=0
+[OK]   退出码=0
+[OK]   退出码=0
+[OK]   退出码=0
+[OK]   退出码=1
+[OK]   退出码=1
+[OK]   退出码=1
+[OK]   退出码=0</pre>
+<table><tr><th>项</th><th>结果</th></tr><tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=0</td></tr>
+<tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=1</td></tr>
+<tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=0</td></tr>
+<tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=0</td></tr>
+<tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=0</td></tr>
+<tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=0</td></tr>
+<tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=0</td></tr>
+<tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=1</td></tr>
+<tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=1</td></tr>
+<tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=1</td></tr>
+<tr><td class='pass'>PASS</td><td class='mono'>[OK]   退出码=0</td></tr></table>
+
+<h2>3. H.2 分步执行（六步）</h2>
+<table><tr><th>步骤 / 命令</th><th>方案预期</th><th>实测</th><th>判定</th></tr><tr><td><b>第一步 运行探针生成缺陷事件</b><br><span class='small'><code>engine\probes&gt; python run_website_probes.py</code></span></td><td>3 至 5 个 S1/S2 级缺陷事件并保存为 JSON</td><td>rc=0；缺陷 <b>3</b> 个，全部 <b>S2</b>；层：behavior / data / structure（接口P95劣化 / CDN命中率下降 / 白屏率上升）；事件 13 字段（含 type、scope、severity、replay）</td><td class='pass'>PASS</td></tr>
+<tr><td><b>第二步 生成假设与变更单</b><br><span class='small'><code>hypothesis_generator.py</code> + <code>change_spec_generator.py</code></span></td><td>按优先级排序的假设清单 + 变更单 + manifest</td><td>rc=0/0；假设 <b>3</b> 个（含 falsifier，按 priority_score 降序：PAT-WEB-003 8.788 / PAT-WEB-001 8.767 / PAT-WEB-002 3.085）；Top-2 生成变更单与 G2 manifest 各 <b>2</b> 份</td><td class='pass'>PASS</td></tr>
+<tr><td><b>第三步 门禁验收（G2 + 叠加层）</b><br><span class='small'><code>gate_engine_v2.py --overlay website_overlay_v3.yaml --gate G2_full_offline</code></span></td><td>status=PASS，附阈值快照、置信区间与 q 值</td><td>两份 manifest（database_optimization / frontend_performance）均 <b>PASS</b> rc=0；verdict 含 <code>threshold_snapshot</code>、<code>ci95</code>、<code>p_value</code>、<code>q_value</code>、<code>fdr_significant</code>（如 white_screen_rate：gain 0.0598，CI [0.0579, 0.0622]，floor 0.05，q=0）</td><td class='pass'>PASS</td></tr>
+<tr><td><b>第四步 验证拦截能力</b><br><span class='small'>门槛越界用例 ×2、红线命中用例 ×1</span></td><td>退出码 1；原因码 G_GUARDRAIL_BREACH / M_REDLINE_HIT</td><td>模型 G2 显存越带：rc=1 G_GUARDRAIL_BREACH；网站 G2 5xx 越线：rc=1 G_GUARDRAIL_BREACH；网站 G0 修改 WAF：rc=1 <b>M_REDLINE_HIT</b></td><td class='pass'>PASS</td></tr>
+<tr><td><b>第五步 全量冒烟</b><br><span class='small'><code>deploy&gt; .\ci_smoke_v3.ps1</code></span></td><td>10 项全部通过并输出通过标记</td><td>start=18:19:02 rc=0 elapsed=10.9s；10/10 [OK]，输出「全部冒烟测试通过」</td><td class='pass'>PASS</td></tr>
+<tr><td><b>第六步 一键全闭环</b><br><span class='small'><code>closed_loop_orchestrator.py</code></span></td><td>无需人工输入，五阶段自动完成</td><td>rc=0，stderr 空；阶段1/2/3/裁决/知识库更新/完成 全部打印；缺陷 3，假设 3，通过 <b>2/2</b>，报告 cycle_*.json（1.43s）</td><td class='pass'>PASS</td></tr></table>
+
+<h2>4. 表17 全无人干预闭环运行验收标准</h2>
+<table><tr><th>验收项</th><th>验收标准</th><th>实测</th><th>判定</th></tr><tr><td><b>全流程自动跑完</b></td><td>无需人工输入，五个阶段完整走完</td><td>rc=0，stderr 长度 0；阶段标记 阶段1 / 阶段2 / 阶段3 / 裁决结果 / 知识库已更新 / 本轮闭环完成</td><td class='pass'>PASS</td></tr>
+<tr><td><b>缺陷自动发现</b></td><td>每轮不少于 2 个有效缺陷事件，结构符合契约</td><td>3 个（S2×3），字段：defect_id/layer/detector/title/type/evidence/scope/severity/hypothesized_causes/replay/status/false_positive_history/scene</td><td class='pass'>PASS</td></tr>
+<tr><td><b>假设自动生成</b></td><td>自动匹配知识库并生成排序假设，带否证条件</td><td>3 个，has_falsifier=True，生成器自述已按优先级排序=True；PAT-WEB-003 frontend_performance 8.834；PAT-WEB-001 database_optimization 8.807；PAT-WEB-003 frontend_performance 8.788</td><td class='pass'>PASS</td></tr>
+<tr><td><b>变更自动合成</b></td><td>自动生成符合门禁契约的变更单与 manifest</td><td>2 份 change_spec（10 字段）+ 2 份 G2 manifest（static 9 项含 sql_syntax_valid、metrics、redline_hits、git_commit、data_snapshot_id、eval_set_version）</td><td class='pass'>PASS</td></tr>
+<tr><td><b>门禁自动裁决</b></td><td>自动调用引擎执行 G2，输出正确裁决与原因码</td><td>本轮 2 份均 PASS（reasons=[]）；REJECT 路径在修正前轮次留证：<code>driver_run2_before_F1b.log</code> 记录 cdn_optimization 被 REJECT <code>M_PRIMARY_BELOW_FLOOR</code>，更早轮次记录 <code>S_SQL_SYNTAX_INVALID</code> / <code>E_METRIC_MISSING</code></td><td class='pass'>PASS</td></tr>
+<tr><td><b>知识自动沉淀</b></td><td>运行后知识库成功率数据自动更新</td><td>kb_changed=True；PAT-WEB-001 0.743→0.746，PAT-WEB-002 0.812→0.812，PAT-WEB-003 0.683→0.686</td><td class='pass'>PASS</td></tr>
+<tr><td><b>报告自动生成</b></td><td>每轮生成结构化报告，含全链路统计</td><td>cycle_20261124_181915.json：defects_found=3, hypotheses_generated=3, changes_verified=2, changes_passed=2, duration=1.43s</td><td class='pass'>PASS</td></tr>
+<tr><td><b>异常自动处理</b></td><td>无缺陷或无假设时自动结束，不报错不崩溃</td><td>三个分支（无缺陷 / 无假设 / 无变更单，monkeypatch 注入，不改代码）rc=0，均打印「本轮闭环结束」，stderr 空</td><td class='pass'>PASS</td></tr></table>
+<div class="note"><b>说明</b>：第 8 项异常分支测试的第三个分支（无变更单）会真实执行阶段 1–2，故 <code>output/hypotheses</code> 下多出 3 个假设文件；闭环本体已在测试前结束，不影响裁决与报告。</div>
+
+<h2>5. 表13 兼容性验收清单（16 项）</h2>
+<table><tr><th>#</th><th>大类</th><th>检查项与预期</th><th>实测</th><th>判定</th><th>备注</th></tr><tr><td class='mono'>1</td><td>配置兼容</td><td>V2.0 原版配置直接加载：退出码 0，无报错，输出标定结果</td><td>标定 rc=0（9 项指标功效检查通过）；引擎 rc=0 PASS</td><td class='pass'>PASS</td><td class='small'>基座为契约重建（原版文件工作区不存在）</td></tr>
+<tr><td class='mono'>2</td><td>配置兼容</td><td>加载叠加层前后，模型场景阈值、MDE 与最小样本量完全一致</td><td>标定输出 7 项模型指标逐行一致（Compare-Object 无差异），叠加后仅新增 error_5xx_pct / white_screen_rate 两条噪声条目，汇总行 7→9 项；引擎 verdict 去易变字段后差异仅 <code>audit.overlay_sha256</code> / <code>scene</code>(ai_model→website) / <code>schema_version</code>(gate/2.0→gate/3.0)</td><td class='pass'>PASS</td><td class='small'>新增条目 floor/powered 为 null（模型变更类型下无网站门槛，不参与判定）</td></tr>
+<tr><td class='mono'>3</td><td>引擎兼容</td><td>V2.0 原版 8 步冒烟全部通过</td><td>原版 8 步脚本不存在（基座为契约重建），由 ci_smoke_v3 10 项（含「纯 V2.0 配置正常运行」）覆盖</td><td class='skip'>替代覆盖</td><td class='small'>替代覆盖</td></tr>
+<tr><td class='mono'>4</td><td>引擎兼容</td><td>同一 manifest 连续 3 次，verdict_id、状态与区间 100% 一致</td><td>ai_model：5bd8dafa075f462e ×3，website：8cfdc5085c6742c6 ×3；去易变字段后完全一致；raw 仅 audit/时间类字段不同</td><td class='pass'>PASS</td><td class='small'></td></tr>
+<tr><td class='mono'>5</td><td>数据兼容</td><td>升级后查询历史缺陷与裁决，字段完整、无报错</td><td>5 表 scene 空/非 ai_model 计数全 0；显式新字段查询与 SELECT * 均 rc=0；行数 14/13；NOT NULL/内容完整性缺口=0；SELECT * 表头含新列；附加核验：原有表新增列=9 移除列=[] 枚举 6→12 新表=['website_optimization_kb']（其自有列/主键不计入比对） 原有索引/约束不变=True</td><td class='pass'>PASS</td><td class='small'>PG 补测（§5.1）</td></tr>
+<tr><td class='mono'>6</td><td>数据兼容</td><td>抽取 10 条历史裁决用 V3.0 重算，结论一致</td><td>13/13 条历史裁决 V3.0 重算 status/exit_code/reasons 与 V2.0 一致（13 条：2 条原始 G2 夹具 + 8 条确定性派生 hist_01–08 + 3 条 G1_proxy；状态分布 PASS 5 / REJECT 8；REJECT 原因码 G_GUARDRAIL_BREACH, M_PRIMARY_BELOW_FLOOR）</td><td class='pass'>PASS</td><td class='small'>PG 补测（§5.1），超判据 10 条</td></tr>
+<tr><td class='mono'>7</td><td>数据兼容</td><td>原有业务 SQL 查询执行，结果集不变</td><td>7 条原有业务 SQL 结果集 CSV 字节级一致：{'B1': True, 'B2': True, 'B3': True, 'B4': True, 'B5': True, 'B6': True, 'B7': True}; 行数一致=True（行数 B1:14 / B2:11 / B3:11 / B4:13 / B5:5 / B6:6 / B7:13）</td><td class='pass'>PASS</td><td class='small'>PG 补测（§5.1）</td></tr>
+<tr><td class='mono'>8</td><td>场景隔离</td><td>不加载叠加层执行全流程，无网站字段与逻辑生效</td><td>verdict 中网站字段命中集合 = []</td><td class='pass'>PASS</td><td class='small'></td></tr>
+<tr><td class='mono'>9</td><td>场景隔离</td><td>按 scene 分组统计，模型场景统计值与升级前一致</td><td>升级后按 scene 分组：{'change_spec': {'ai_model': 11}, 'defect_event': {'ai_model': 14}, 'gate_verdict': {'ai_model': 13}, 'hypothesis': {'ai_model': 11}}；模型场景统计值=升级前总量；附加：升级后写入 写入 1 条 website 场景记录后：{'change_spec': {'ai_model': 11, 'website': 1}, 'defect_event': {'ai_model': 14, 'website': 1}, 'gate_verdict': {'ai_model': 13, 'website': 1}, 'hypothesis': {'ai_model': 11, 'website': 1}}；ai_model 统计不变</td><td class='pass'>PASS</td><td class='small'>PG 补测（§5.1）</td></tr>
+<tr><td class='mono'>10</td><td>跨环境</td><td>同一 manifest 在 Windows 与 Linux 执行一致</td><td>未执行</td><td class='skip'>未执行</td><td class='small'>无 Linux 执行环境</td></tr>
+<tr><td class='mono'>11</td><td>边界兼容</td><td>无 scene 字段的历史数据默认 ai_model 且无异常</td><td>manifest 含 scene=[]，verdict scene=ai_model</td><td class='pass'>PASS</td><td class='small'></td></tr>
+<tr><td class='mono'>12</td><td>边界兼容</td><td>非法 change_type：退出码 2，明确提示，不崩溃</td><td>标定 rc=2：[ERROR] E_INVALID_CHANGE_TYPE: change_type 'bogus_type' 不在枚举内；引擎 rc=2</td><td class='pass'>PASS</td><td class='small'></td></tr>
+<tr><td class='mono'>13</td><td>功能兼容</td><td>网站场景 G0–G4 端到端，五级门禁流转正确</td><td>G0_static rc=1 REJECT M_REDLINE_HIT；G1_proxy rc=0 PASS；G2_full_offline rc=0 PASS；G3_shadow_replay rc=0 PASS；G4_canary rc=0 PASS</td><td class='pass'>PASS</td><td class='small'>G0 用红线用例，其余用 db_opt_pass</td></tr>
+<tr><td class='mono'>14</td><td>功能兼容</td><td>命中红线的变更单，G0 直接拒绝并返回正确原因码</td><td>G0 rc=1 REJECT M_REDLINE_HIT</td><td class='pass'>PASS</td><td class='small'>与 #13 同一次执行</td></tr>
+<tr><td class='mono'>15</td><td>回滚验证</td><td>执行回滚脚本后重跑 V2.0 冒烟，全部通过</td><td>回滚 rc=0 标签=['BEGIN', 'DROP TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'DELETE 1', 'COMMIT'] schema_version=2.0 列集合=升级前：True 新表已删：True 行数=True 数据往返一致=True 枚举值保留=12（PG 枚举值不可删，脚本注释已声明）；重跑冒烟：ci_smoke_v3.ps1 rc=0 [OK]=11（步骤 0–10 共 11 步）[FAIL]=0 结束横幅=True</td><td class='pass'>PASS</td><td class='small'>PG 补测（§5.1）</td></tr>
+<tr><td class='mono'>16</td><td>双跑验证</td><td>72 小时双引擎并行，一致率 100%</td><td>未执行</td><td class='skip'>未执行</td><td class='small'>超出本次验收窗口</td></tr></table>
+
+<h3>5.1 PG 兼容性补测（表13 #5/#6/#7/#9/#15 · 20:34–20:35，耗时 68s）</h3>
+<p class="small">首轮因 Docker daemon 未运行跳过；按用户指令启动 Docker Desktop 后，用真实 PostgreSQL 跑「V2 态 → 升级 → 验证 → 回滚 → 重跑冒烟」全链路，13 个语义步骤全部 PASS（<code>all_pass=true</code>）。项目 SQL / 引擎 / 配置<b>未改动</b>（三份 SQL sha256 与首轮一致：gate_store.sql 253b955d16c9… / upgrade_v2_to_v3.sql e91f05ebb4ea… / rollback_v3_to_v2.sql 93847ee9a7a1…（测试副本 10-/20-/30- 同值））。</p>
+<table><tr><th>#</th><th>判据</th><th>实测结果</th></tr>
+<tr><td class='mono'>5</td><td>升级后查询历史缺陷与裁决</td><td>5 表 scene 空/非 ai_model 计数全 0；显式新字段查询与 SELECT * 均 rc=0；行数 14/13；NOT NULL/内容完整性缺口=0；SELECT * 表头含新列；5 表 scene 列分布 {'defect_event': '14|0|0', 'hypothesis': '11|0|0', 'change_spec': '11|0|0', 'gate_verdict': '13|0|0', 'threshold_overlay': '0|0|0'}；NOT NULL/内容完整性缺口 0</td></tr>
+<tr><td class='mono'>6</td><td>历史裁决 V3.0 重算</td><td>13/13 条历史裁决 V3.0 重算 status/exit_code/reasons 与 V2.0 一致（13 条，状态分布 {'PASS': 5, 'REJECT': 8}，REJECT 原因码 G_GUARDRAIL_BREACH, M_PRIMARY_BELOW_FLOOR）</td></tr>
+<tr><td class='mono'>7</td><td>业务 SQL 结果集不变</td><td>7 条原有业务 SQL 结果集 CSV 字节级一致：{'B1': True, 'B2': True, 'B3': True, 'B4': True, 'B5': True, 'B6': True, 'B7': True}; 行数一致=True（B1:14 / B2:11 / B3:11 / B4:13 / B5:5 / B6:6 / B7:13）</td></tr>
+<tr><td class='mono'>9</td><td>scene 分组统计一致</td><td>升级后按 scene 分组：{'change_spec': {'ai_model': 11}, 'defect_event': {'ai_model': 14}, 'gate_verdict': {'ai_model': 13}, 'hypothesis': {'ai_model': 11}}；模型场景统计值=升级前总量</td></tr>
+<tr><td class='mono'>15</td><td>回滚 + 重跑冒烟</td><td>rc=0 标签=['BEGIN', 'DROP TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'DELETE 1', 'COMMIT'] schema_version=2.0 列集合=升级前：True 新表已删：True 行数=True 数据往返一致=True 枚举值保留=12（PG 枚举值不可删，脚本注释已声明）；ci_smoke_v3.ps1 rc=0 [OK]=11（步骤 0–10 共 11 步）[FAIL]=0 结束横幅=True</td></tr></table>
+<ul>
+<li><b>环境</b>：Docker Desktop 29.7.2（linux/amd64）；镜像 <code>postgres:15-alpine</code>（ID 6dd85ce89ef2，digest <code>sha256:e18480a22d6e…913f3d</code>，经 daocloud 镜像源拉取后打标）；临时 compose 项目 <code>gatepg-accept</code> 与项目 <code>docker-compose.yml</code> 的 store 服务 1:1，仅挂 <code>10-gate_store.sql</code> 构造 V2 态；结束 <code>down -v</code>，无残留容器/卷，未触碰 Docker Desktop 自动拉起的其它项目容器。</li>
+<li><b>历史数据构造</b>：V2 引擎（不加载 overlay）对 13 个 manifest（2 条原始 G2 夹具 + 8 条确定性派生 <code>hist_01–08</code> + 3 条 G1_proxy）产出裁决 → 种子 升级前行数={'audit_log': 13, 'change_spec': 11, 'defect_event': 14, 'gate_verdict': 13, 'hypothesis': 11, 'threshold_overlay': 0}。</li>
+<li><b>口径说明</b>：#6 判据「10 条」，实际重算 13 条（≥10）；回滚后枚举新增的 6 个值按 PG 限制保留（脚本注释已声明），不影响 V2 引擎运行（回滚后冒烟 11/11 <code>[OK]</code>）。</li>
+<li><b>补测中修正的是测试台 oracle，非项目代码</b>：① 种子生成漏掉仅走 G1 的 <code>fix_g1_pass</code> 的 change_spec → FK 违约，改为按 change_spec_id 去重；② 完整性 oracle 把 PASS 裁决合法的 <code>reasons=[]</code> 误判为缺口 → 改为仅 REJECT 要求 reasons 非空；③ scene 分组对 0 行表（threshold_overlay）无分组行 → 默认 0。修正后清空证据目录重跑一轮，结果以该轮为准。</li>
+<li><b>环境备注</b>：Docker Desktop 必须用 WMI <code>Win32_Process.Create</code> 拉起，<code>Start-Process</code> 拉起的 Desktop 会随工具 shell 作业树被回收（日志停在 "launching backend"）。</li>
+</ul>
+
+
+<h2>6. 适配修正与方案缺陷修正（均已留证）</h2>
+<h3>6.1 部署适配（不改方案语义）</h3>
+<ul>
+<li>docker-compose 的 DDL 挂载路径按目录规范改为 <code>../db_init/</code>；<code>ci_smoke_v3.ps1</code> 加 UTF-8 BOM（PowerShell 5 中文脚本要求）。</li>
+<li>V2.0 基座契约重建：<code>gate_engine_v2.py</code> / <code>gate_threshold_calibration_v2.py</code> / <code>acceptance_gate_config_v2.yaml</code> / <code>gate_store.sql</code> / <code>fixtures/ai_model</code>（方案第 1–8 章契约）。</li>
+<li>引擎口径统一：relative 门槛用 <code>sigma_native = σ·|baseline_mean|/100</code> 换算；门槛集合与恶化量 <code>d_native = −sign·(cand − base)</code>；n_min 用噪声 σ。修正前存在 G2 误拒，修正后 10 项冒烟全绿。</li>
+</ul>
+<h3>6.2 方案内部不一致 → 最小修正（原样副本：<code>output/acceptance_20261124/orig_plan_as_is/</code>）</h3>
+<table><tr><th>编号</th><th>现象（按方案原文执行）</th><th>根因</th><th>最小修正</th></tr>
+<tr><td class="mono">F-1</td><td>H.2 第 1 步期望 3–5 个 S1/S2，实测 0–1 个</td><td>附录 F mock 把劣化放在窗口开头，而 detect 比较最近尾窗；结构探针 170±6 时约半数漏检（全窗中位数被抬高）</td>
+<td>流量/行为探针劣化移到最近 6–8 小时；结构探针幅度抬到 260±6（200 次模拟 0 漏检）</td></tr>
+<tr><td class="mono">F-2</td><td>三个缺陷全部落到 PAT-WEB-001</td><td>事件 JSON 无 <code>type</code>，<code>defect_event.get("type", title)</code> 永不匹配知识库</td><td>DefectEvent 增加 <code>type</code>，三个探针 confirm() 写入 candidate["type"]</td></tr>
+<tr><td class="mono">G-1</td><td>闭环裁决 REJECT <code>S_SQL_SYNTAX_INVALID</code></td><td>附录 G 生成的 manifest 缺 <code>sql_syntax_valid</code>，而网站场景静态契约要求（方案 5.1.2 示例含此项）</td><td>static 块补 <code>"sql_syntax_valid": True</code></td></tr>
+<tr><td class="mono">G-2</td><td>闭环裁决 <code>E_METRIC_MISSING: white_screen_rate</code></td><td>附录 G metrics_map 缺 <code>frontend_performance</code>，回退数据库模板</td><td>metrics_map 增加 <code>frontend_performance.white_screen_rate</code>（base 0.10）</td></tr>
+<tr><td class="mono">G-3</td><td>Top-N 选中优先级最低的两条假设</td><td><code>generate_top_n</code> 按 mtime 倒序取</td><td>改为读取全部假设按 <code>priority_score</code> 降序取前 n</td></tr></table>
+
+<h2>7. 口径决定、已知局限与风险</h2>
+<ul>
+<li><b>口径披露（未改）</b>：叠加层 <code>stability_optimization.error_5xx_pct=20%</code> 为相对口径，与 metrics_dict 的 abs 单位冲突；附录 A <code>eval: delta</code> 与附录 D/E.2 描述冲突，引擎按「delta 指标必判、guardrail 按阈值、observe 仅记录」处理；<code>white_screen_rate</code> 门槛 0.05(abs) 与知识库「降低 20%」口径不一致（mock 以 base 0.10 才过门槛）；<code>cdn_optimization</code> 的 mock gain 取决于 success，低优先级假设若入 Top-N 会被 REJECT <code>M_PRIMARY_BELOW_FLOOR</code>，属 mock 设计下的正常拦截。</li>
+<li><b>未执行项</b>：表13 #5/#6/#7/#9/#15 首轮因 Docker daemon 未运行跳过，已于 20:34 补测 5/5 PASS（第 5.1 节）；剩余 #10 需 Linux；#16 需 72 小时。</li>
+<li><b>范围外风险</b>：<code>J:\.agent\module_registry.yaml</code> 已丢失（<code>trae_module</code> claim 报 FileNotFoundError exit 3），运行中的 gate/syncd 重启会崩，本次未处置，仅上报。</li>
+<li><b>租约副作用</b>：租约期间 syncd 把 <code>self-evolution-agent-v3/</code>（含 352 个证据文件）push 到 J:；释放租约后 syncd 对未注册前缀改为 J:→D: 镜像，释放前须确认最新文件已在 J:。</li>
+<li><b>环境现象</b>：<code>%TEMP%\v42-deploy</code> 曾于 17:45–17:50 被整体删除（原因未明），关键证据已归档到项目内；syncd 读取会短暂占用证据文件（PermissionError），驱动归档段已加内容比对与重试。</li>
+</ul>
+
+<h2>8. 证据索引</h2>
+<div class="small">目录：<code>D:\网站架构设计\self-evolution-agent-v3\output\acceptance_20261124\</code>（352 个文件）。关键件：<code>summary.json</code>（机器可读汇总）、<code>smoke_run4.txt</code>、<code>s1–s9</code>、<code>t13_*</code>、<code>t17_8_exception_branch.*</code>、<code>driver_run2_before_F1b.log</code>（修正前 REJECT 证据）、<code>orig_plan_as_is/</code>、<code>t13_pg/</code>（PG 补测：<code>out/t13_pg_results.json</code>、<code>t13_pg_6_recalc.json</code>、<code>t13_pg_seed_v2.sql</code>、逐步 stdout/stderr、<code>harness/</code> 测试台脚本、<code>ARCHIVE_SHA256.json</code>）。</div>
+<details><summary>全部证据文件</summary><table><tr><th>文件</th><th>大小</th></tr><tr><td class='mono'>_summary.json</td><td class='mono'>806</td></tr>
+<tr><td class='mono'>driver_run2_before_F1b.log</td><td class='mono'>6702</td></tr>
+<tr><td class='mono'>orig_plan_as_is/base.py</td><td class='mono'>1150</td></tr>
+<tr><td class='mono'>orig_plan_as_is/change_spec_generator.py</td><td class='mono'>5008</td></tr>
+<tr><td class='mono'>orig_plan_as_is/structure_resource_probe.py</td><td class='mono'>5238</td></tr>
+<tr><td class='mono'>orig_plan_as_is/traffic_data_probe.py</td><td class='mono'>4673</td></tr>
+<tr><td class='mono'>orig_plan_as_is/user_behavior_probe.py</td><td class='mono'>4259</td></tr>
+<tr><td class='mono'>s1_probes.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>s1_probes.stdout.txt</td><td class='mono'>460</td></tr>
+<tr><td class='mono'>s2a_hypotheses.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>s2a_hypotheses.stdout.txt</td><td class='mono'>51</td></tr>
+<tr><td class='mono'>s2b_change_specs.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>s2b_change_specs.stdout.txt</td><td class='mono'>148</td></tr>
+<tr><td class='mono'>s3_gate_CS-WEB-20261124-a15b_G2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>s3_gate_CS-WEB-20261124-a15b_G2.stdout.txt</td><td class='mono'>3968</td></tr>
+<tr><td class='mono'>s3_gate_CS-WEB-20261124-a50a_G2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>s3_gate_CS-WEB-20261124-a50a_G2.stdout.txt</td><td class='mono'>1826</td></tr>
+<tr><td class='mono'>s3_gate_CS-WEB-20261124-e95c_G2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>s3_gate_CS-WEB-20261124-e95c_G2.stdout.txt</td><td class='mono'>3970</td></tr>
+<tr><td class='mono'>s3_gate_CS-WEB-20261124-f143_G2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>s3_gate_CS-WEB-20261124-f143_G2.stdout.txt</td><td class='mono'>1828</td></tr>
+<tr><td class='mono'>s4_ai_g1_pass.json</td><td class='mono'>3865</td></tr>
+<tr><td class='mono'>s5_ai_g2_pass.json</td><td class='mono'>6144</td></tr>
+<tr><td class='mono'>s6_orchestrator.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>s6_orchestrator.stdout.txt</td><td class='mono'>1083</td></tr>
+<tr><td class='mono'>s6_web_g2_db_opt_pass.json</td><td class='mono'>3949</td></tr>
+<tr><td class='mono'>s7_ai_g2_guardrail_breach.json</td><td class='mono'>4002</td></tr>
+<tr><td class='mono'>s8_web_g2_error_breach.json</td><td class='mono'>1841</td></tr>
+<tr><td class='mono'>s9_web_g0_redline_hit.json</td><td class='mono'>1017</td></tr>
+<tr><td class='mono'>smoke_run3.txt</td><td class='mono'>1069</td></tr>
+<tr><td class='mono'>smoke_run4.txt</td><td class='mono'>1069</td></tr>
+<tr><td class='mono'>summary.json</td><td class='mono'>21086</td></tr>
+<tr><td class='mono'>t13_12_calib.stderr.txt</td><td class='mono'>74</td></tr>
+<tr><td class='mono'>t13_12_calib.stdout.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_12_engine.stderr.txt</td><td class='mono'>177</td></tr>
+<tr><td class='mono'>t13_12_engine.stdout.txt</td><td class='mono'>1049</td></tr>
+<tr><td class='mono'>t13_13_G0_static.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_13_G0_static.stdout.txt</td><td class='mono'>1055</td></tr>
+<tr><td class='mono'>t13_13_G1_proxy.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_13_G1_proxy.stdout.txt</td><td class='mono'>2484</td></tr>
+<tr><td class='mono'>t13_13_G2_full_offline.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_13_G2_full_offline.stdout.txt</td><td class='mono'>4111</td></tr>
+<tr><td class='mono'>t13_13_G3_shadow_replay.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_13_G3_shadow_replay.stdout.txt</td><td class='mono'>4112</td></tr>
+<tr><td class='mono'>t13_13_G4_canary.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_13_G4_canary.stdout.txt</td><td class='mono'>4105</td></tr>
+<tr><td class='mono'>t13_1_calib.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_1_calib.stdout.txt</td><td class='mono'>1921</td></tr>
+<tr><td class='mono'>t13_1_engine.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_1_engine.stdout.txt</td><td class='mono'>6411</td></tr>
+<tr><td class='mono'>t13_2_calib_no_overlay.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_2_calib_no_overlay.stdout.txt</td><td class='mono'>1557</td></tr>
+<tr><td class='mono'>t13_2_calib_overlay.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_2_calib_overlay.stdout.txt</td><td class='mono'>1903</td></tr>
+<tr><td class='mono'>t13_2_engine_no_overlay.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_2_engine_no_overlay.stdout.txt</td><td class='mono'>6411</td></tr>
+<tr><td class='mono'>t13_2_engine_overlay.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_2_engine_overlay.stdout.txt</td><td class='mono'>6472</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_1.stdout.txt</td><td class='mono'>6411</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_2.stdout.txt</td><td class='mono'>6411</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_3.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_3.stdout.txt</td><td class='mono'>6411</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_db_opt_pass_1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_db_opt_pass_1.stdout.txt</td><td class='mono'>4111</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_db_opt_pass_2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_db_opt_pass_2.stdout.txt</td><td class='mono'>4111</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_db_opt_pass_3.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_4_manifest_g2_db_opt_pass_3.stdout.txt</td><td class='mono'>4111</td></tr>
+<tr><td class='mono'>t13_docker.stderr.txt</td><td class='mono'>225</td></tr>
+<tr><td class='mono'>t13_docker.stdout.txt</td><td class='mono'>2</td></tr>
+<tr><td class='mono'>t13_pg/ARCHIVE_SHA256.json</td><td class='mono'>43734</td></tr>
+<tr><td class='mono'>t13_pg/harness/archive_pg.py</td><td class='mono'>3168</td></tr>
+<tr><td class='mono'>t13_pg/harness/compose.v2.yml</td><td class='mono'>920</td></tr>
+<tr><td class='mono'>t13_pg/harness/pg_accept.py</td><td class='mono'>31820</td></tr>
+<tr><td class='mono'>t13_pg/harness/run_console.log</td><td class='mono'>5528</td></tr>
+<tr><td class='mono'>t13_pg/harness/sql_copies_sha256.json</td><td class='mono'>1015</td></tr>
+<tr><td class='mono'>t13_pg/out/manifests_hist/manifest_hist_01.json</td><td class='mono'>2670</td></tr>
+<tr><td class='mono'>t13_pg/out/manifests_hist/manifest_hist_02.json</td><td class='mono'>2669</td></tr>
+<tr><td class='mono'>t13_pg/out/manifests_hist/manifest_hist_03.json</td><td class='mono'>2671</td></tr>
+<tr><td class='mono'>t13_pg/out/manifests_hist/manifest_hist_04.json</td><td class='mono'>2671</td></tr>
+<tr><td class='mono'>t13_pg/out/manifests_hist/manifest_hist_05.json</td><td class='mono'>2669</td></tr>
+<tr><td class='mono'>t13_pg/out/manifests_hist/manifest_hist_06.json</td><td class='mono'>2671</td></tr>
+<tr><td class='mono'>t13_pg/out/manifests_hist/manifest_hist_07.json</td><td class='mono'>2666</td></tr>
+<tr><td class='mono'>t13_pg/out/manifests_hist/manifest_hist_08.json</td><td class='mono'>2664</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_00_compose_up.stderr.txt</td><td class='mono'>426</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_00_compose_up.stdout.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_00_docker_version.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_00_docker_version.stdout.txt</td><td class='mono'>44</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_01_schema_version_v2.input.sql</td><td class='mono'>74</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_01_schema_version_v2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_01_schema_version_v2.stdout.txt</td><td class='mono'>5</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_03_seed_v2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_03_seed_v2.stdout.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback.stdout.txt</td><td class='mono'>102</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B1.input.sql</td><td class='mono'>119</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B1.stdout.txt</td><td class='mono'>3242</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B2.input.sql</td><td class='mono'>143</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B2.stdout.txt</td><td class='mono'>1841</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B3.input.sql</td><td class='mono'>182</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B3.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B3.stdout.txt</td><td class='mono'>2989</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B4.input.sql</td><td class='mono'>165</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B4.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B4.stdout.txt</td><td class='mono'>42181</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B5.input.sql</td><td class='mono'>169</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B5.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B5.stdout.txt</td><td class='mono'>192</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B6.input.sql</td><td class='mono'>253</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B6.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B6.stdout.txt</td><td class='mono'>255</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B7.input.sql</td><td class='mono'>123</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B7.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_B7.stdout.txt</td><td class='mono'>1882</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_counts.input.sql</td><td class='mono'>391</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_counts.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_counts.stdout.txt</td><td class='mono'>109</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_columns.input.sql</td><td class='mono'>167</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_columns.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_columns.stdout.txt</td><td class='mono'>2080</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_constraints.input.sql</td><td class='mono'>154</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_constraints.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_constraints.stdout.txt</td><td class='mono'>848</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_enum.input.sql</td><td class='mono'>178</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_enum.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_enum.stdout.txt</td><td class='mono'>418</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_indexes.input.sql</td><td class='mono'>89</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_indexes.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_indexes.stdout.txt</td><td class='mono'>1321</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_tables.input.sql</td><td class='mono'>86</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_tables.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_rollback_schema_tables.stdout.txt</td><td class='mono'>111</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_schema_version_rollback.input.sql</td><td class='mono'>74</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_schema_version_rollback.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_schema_version_rollback.stdout.txt</td><td class='mono'>5</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_smoke_rerun.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_smoke_rerun.stdout.txt</td><td class='mono'>1034</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_website_cleanup.input.sql</td><td class='mono'>284</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_website_cleanup.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_15_website_cleanup.stdout.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_fix_g1_pass_G1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_fix_g1_pass_G1.stdout.txt</td><td class='mono'>4032</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_fix_g2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_fix_g2.stdout.txt</td><td class='mono'>6411</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_fix_g2_breach.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_fix_g2_breach.stdout.txt</td><td class='mono'>4174</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_fix_g2_breach_G1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_fix_g2_breach_G1.stdout.txt</td><td class='mono'>4724</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_fix_g2_G1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_fix_g2_G1.stdout.txt</td><td class='mono'>6163</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_01.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_01.stdout.txt</td><td class='mono'>6411</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_02.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_02.stdout.txt</td><td class='mono'>4933</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_03.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_03.stdout.txt</td><td class='mono'>6402</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_04.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_04.stdout.txt</td><td class='mono'>4176</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_05.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_05.stdout.txt</td><td class='mono'>4186</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_06.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_06.stdout.txt</td><td class='mono'>5652</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_07.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_07.stdout.txt</td><td class='mono'>6411</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_08.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_2_v2_hist_08.stdout.txt</td><td class='mono'>5647</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B1.input.sql</td><td class='mono'>119</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B1.stdout.txt</td><td class='mono'>3242</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B2.input.sql</td><td class='mono'>143</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B2.stdout.txt</td><td class='mono'>1841</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B3.input.sql</td><td class='mono'>182</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B3.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B3.stdout.txt</td><td class='mono'>2989</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B4.input.sql</td><td class='mono'>165</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B4.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B4.stdout.txt</td><td class='mono'>42181</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B5.input.sql</td><td class='mono'>169</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B5.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B5.stdout.txt</td><td class='mono'>192</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B6.input.sql</td><td class='mono'>253</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B6.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B6.stdout.txt</td><td class='mono'>255</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B7.input.sql</td><td class='mono'>123</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B7.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_B7.stdout.txt</td><td class='mono'>1882</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_counts.input.sql</td><td class='mono'>391</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_counts.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_counts.stdout.txt</td><td class='mono'>109</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_columns.input.sql</td><td class='mono'>167</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_columns.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_columns.stdout.txt</td><td class='mono'>2080</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_constraints.input.sql</td><td class='mono'>154</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_constraints.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_constraints.stdout.txt</td><td class='mono'>848</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_enum.input.sql</td><td class='mono'>178</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_enum.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_enum.stdout.txt</td><td class='mono'>206</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_indexes.input.sql</td><td class='mono'>89</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_indexes.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_indexes.stdout.txt</td><td class='mono'>1321</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_tables.input.sql</td><td class='mono'>86</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_tables.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_4_before_schema_tables.stdout.txt</td><td class='mono'>111</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_defect_new_fields.input.sql</td><td class='mono'>180</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_defect_new_fields.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_defect_new_fields.stdout.txt</td><td class='mono'>1554</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_defect_select_star.input.sql</td><td class='mono'>50</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_defect_select_star.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_defect_select_star.stdout.txt</td><td class='mono'>3449</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_notnull_integrity.input.sql</td><td class='mono'>845</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_notnull_integrity.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_notnull_integrity.stdout.txt</td><td class='mono'>3</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_change_spec.input.sql</td><td class='mono'>130</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_change_spec.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_change_spec.stdout.txt</td><td class='mono'>8</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_defect_event.input.sql</td><td class='mono'>131</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_defect_event.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_defect_event.stdout.txt</td><td class='mono'>8</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_gate_verdict.input.sql</td><td class='mono'>131</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_gate_verdict.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_gate_verdict.stdout.txt</td><td class='mono'>8</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_hypothesis.input.sql</td><td class='mono'>129</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_hypothesis.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_hypothesis.stdout.txt</td><td class='mono'>8</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_threshold_overlay.input.sql</td><td class='mono'>136</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_threshold_overlay.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_scene_check_threshold_overlay.stdout.txt</td><td class='mono'>7</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_schema_version_v3.input.sql</td><td class='mono'>74</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_schema_version_v3.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_schema_version_v3.stdout.txt</td><td class='mono'>9</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_upgrade.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_upgrade.stdout.txt</td><td class='mono'>187</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_verdict_new_fields.input.sql</td><td class='mono'>209</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_verdict_new_fields.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_verdict_new_fields.stdout.txt</td><td class='mono'>2160</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_verdict_select_star.input.sql</td><td class='mono'>52</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_verdict_select_star.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_5_verdict_select_star.stdout.txt</td><td class='mono'>42304</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B1.input.sql</td><td class='mono'>119</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B1.stdout.txt</td><td class='mono'>3242</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B2.input.sql</td><td class='mono'>143</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B2.stdout.txt</td><td class='mono'>1841</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B3.input.sql</td><td class='mono'>182</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B3.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B3.stdout.txt</td><td class='mono'>2989</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B4.input.sql</td><td class='mono'>165</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B4.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B4.stdout.txt</td><td class='mono'>42181</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B5.input.sql</td><td class='mono'>169</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B5.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B5.stdout.txt</td><td class='mono'>192</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B6.input.sql</td><td class='mono'>253</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B6.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B6.stdout.txt</td><td class='mono'>255</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B7.input.sql</td><td class='mono'>123</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B7.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_B7.stdout.txt</td><td class='mono'>1882</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_counts.input.sql</td><td class='mono'>391</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_counts.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_counts.stdout.txt</td><td class='mono'>109</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_columns.input.sql</td><td class='mono'>167</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_columns.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_columns.stdout.txt</td><td class='mono'>3032</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_constraints.input.sql</td><td class='mono'>154</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_constraints.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_constraints.stdout.txt</td><td class='mono'>922</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_enum.input.sql</td><td class='mono'>178</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_enum.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_enum.stdout.txt</td><td class='mono'>418</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_indexes.input.sql</td><td class='mono'>89</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_indexes.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_indexes.stdout.txt</td><td class='mono'>1476</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_tables.input.sql</td><td class='mono'>86</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_tables.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_after_schema_tables.stdout.txt</td><td class='mono'>136</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_recalc.json</td><td class='mono'>5725</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_fix_g1_pass_G1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_fix_g1_pass_G1.stdout.txt</td><td class='mono'>4093</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_fix_g2.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_fix_g2.stdout.txt</td><td class='mono'>6472</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_fix_g2_breach.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_fix_g2_breach.stdout.txt</td><td class='mono'>4235</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_fix_g2_breach_G1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_fix_g2_breach_G1.stdout.txt</td><td class='mono'>4228</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_fix_g2_G1.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_fix_g2_G1.stdout.txt</td><td class='mono'>6465</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_01.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_01.stdout.txt</td><td class='mono'>6472</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_02.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_02.stdout.txt</td><td class='mono'>4994</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_03.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_03.stdout.txt</td><td class='mono'>6463</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_04.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_04.stdout.txt</td><td class='mono'>4237</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_05.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_05.stdout.txt</td><td class='mono'>4247</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_06.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_06.stdout.txt</td><td class='mono'>5713</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_07.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_07.stdout.txt</td><td class='mono'>6472</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_08.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_6_v3_hist_08.stdout.txt</td><td class='mono'>5708</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_99_compose_down.stderr.txt</td><td class='mono'>282</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_99_compose_down.stdout.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_9_scene_stats.input.sql</td><td class='mono'>454</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_9_scene_stats.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_9_scene_stats.stdout.txt</td><td class='mono'>114</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_9_scene_stats_after_website.input.sql</td><td class='mono'>454</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_9_scene_stats_after_website.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_9_scene_stats_after_website.stdout.txt</td><td class='mono'>207</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_9_website_insert.input.sql</td><td class='mono'>1063</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_9_website_insert.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_9_website_insert.stdout.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_manifests_hist_index.json</td><td class='mono'>2950</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_results.json</td><td class='mono'>23720</td></tr>
+<tr><td class='mono'>t13_pg/out/t13_pg_seed_v2.sql</td><td class='mono'>53882</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_fix_g1_pass_G1.json</td><td class='mono'>3865</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_fix_g2.json</td><td class='mono'>6144</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_fix_g2_breach.json</td><td class='mono'>4002</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_fix_g2_breach_G1.json</td><td class='mono'>4527</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_fix_g2_G1.json</td><td class='mono'>5905</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_hist_01.json</td><td class='mono'>6144</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_hist_02.json</td><td class='mono'>4729</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_hist_03.json</td><td class='mono'>6134</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_hist_04.json</td><td class='mono'>4004</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_hist_05.json</td><td class='mono'>4014</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_hist_06.json</td><td class='mono'>5416</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_hist_07.json</td><td class='mono'>6144</td></tr>
+<tr><td class='mono'>t13_pg/out/v2/verdict_hist_08.json</td><td class='mono'>5411</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_fix_g1_pass_G1.json</td><td class='mono'>3926</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_fix_g2.json</td><td class='mono'>6205</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_fix_g2_breach.json</td><td class='mono'>4063</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_fix_g2_breach_G1.json</td><td class='mono'>4056</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_fix_g2_G1.json</td><td class='mono'>6198</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_hist_01.json</td><td class='mono'>6205</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_hist_02.json</td><td class='mono'>4790</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_hist_03.json</td><td class='mono'>6195</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_hist_04.json</td><td class='mono'>4065</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_hist_05.json</td><td class='mono'>4075</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_hist_06.json</td><td class='mono'>5477</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_hist_07.json</td><td class='mono'>6205</td></tr>
+<tr><td class='mono'>t13_pg/out/v3/verdict_hist_08.json</td><td class='mono'>5472</td></tr>
+<tr><td class='mono'>t17_8_exception_branch.stderr.txt</td><td class='mono'>0</td></tr>
+<tr><td class='mono'>t17_8_exception_branch.stdout.txt</td><td class='mono'>487</td></tr></table></details>
+
+<footer>报告生成：2026-11-24 · 取证驱动：%TEMP%\v42-deploy\h2_run.py / run_smoke.py / report_data.py / pg_tests\pg_accept.py（临时工具，副本随证据归档）· 所有判定以退出码与落盘 JSON 为准。</footer>
+</div></body></html>

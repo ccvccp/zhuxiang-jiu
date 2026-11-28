@@ -56,7 +56,6 @@ from repositories.blogger_repository import (
     WEIGHT_DECAY_WEEKLY, EFFICIENCY_WINDOW_DAYS,
     BIAS_LAMBDA, BIAS_CLAMP,
     OSCILLATION_FLIPS, FREEZE_DAYS, FRAUD_SHARE_PAUSE,
-    PLATFORMS,
     fan_tier_weight, derived_weight,
 )
 from repositories.promo_repository import (

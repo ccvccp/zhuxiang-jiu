@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """第 1 链偶发失败复查: 连抓 3 次看形态稳定性"""
 import io
 import sys

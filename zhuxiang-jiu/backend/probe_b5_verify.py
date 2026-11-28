@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批5 verify: 30 链入池状态 + contentType + 主表总量"""
 import io
 import sys

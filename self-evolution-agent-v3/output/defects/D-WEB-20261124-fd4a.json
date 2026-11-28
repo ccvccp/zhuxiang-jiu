@@ -1,0 +1,52 @@
+{
+  "defect_id": "D-WEB-20261124-fd4a",
+  "layer": "structure",
+  "detector": "structure_resource_probe",
+  "title": "核心接口P95响应时间显著劣化",
+  "evidence": [
+    {
+      "metric": "interface_p95_pct",
+      "baseline": 121.28,
+      "current": 259.33,
+      "ci95": [
+        110.84,
+        116.84
+      ],
+      "window": "验证窗口12h"
+    }
+  ],
+  "scope": {
+    "site_id": "main_site",
+    "config_version": "v3.0",
+    "env": "prod",
+    "hardware": "8C16G*4",
+    "domains": [
+      "order",
+      "user"
+    ]
+  },
+  "severity": {
+    "score": 0.74,
+    "grade": "S2",
+    "impact": 1.0,
+    "prevalence": 0.6,
+    "confidence": 1.0,
+    "fixability": 0.7,
+    "risk": 0.3
+  },
+  "hypothesized_causes": [
+    "数据库索引失效",
+    "连接池耗尽",
+    "SQL执行计划劣化"
+  ],
+  "replay": {
+    "reproduce_cmd": "bench/run --target interface_p95 --seed 2026",
+    "artifacts": [
+      "trace/interface_latency.tar"
+    ]
+  },
+  "status": "open",
+  "false_positive_history": 0,
+  "scene": "website",
+  "type": "interface_latency_deterioration"
+}

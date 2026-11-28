@@ -1,0 +1,11 @@
+id: schema-mirror
+description: "类型双镜像: Interface/类型注解 + 运行时 Schema 完全对齐"
+activates_when:
+  - 'scene in ["TOOL", "API", "MODEL", "CONFIG"]'
+priority: 98
+conflicts_with: []
+requires: []
+template: |
+  必须同时产出静态类型(Python type hints / TS Interface)与运行时校验
+  (Pydantic / Zod), 两者字段完全对齐, 禁止 any/unknown/@ts-ignore
+  入参在业务逻辑前经 Schema 前置校验(L3 运行时守卫, 生成后不可删)

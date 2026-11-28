@@ -106,7 +106,7 @@ class HitLogStreamConsumer:
             logger.info(
                 "stream_group_created %s/%s",
                 STREAM_KEY, GROUP_NAME)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             if "BUSYGROUP" not in str(exc):
                 raise
 
@@ -388,7 +388,7 @@ async def xadd_hit(record: dict) -> None:
             STREAM_KEY, fields,
             maxlen=STREAM_MAXLEN,
             approximate=True)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # 降级: 回落内存队列路径由调用方处理
         raise
 

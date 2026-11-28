@@ -1,0 +1,1 @@
+[ERROR] E_INVALID_CHANGE_TYPE: change_type 'bogus_type' 不在枚举 ['inference_kernel', 'training_infra', 'data_recipe', 'hyperparam', 'architecture', 'serving_config'] 内

@@ -1,0 +1,63 @@
+{
+  "experiment": "predictor_benchmark",
+  "hypothesis_id": "H1",
+  "success": true,
+  "metrics": {
+    "test_mae_lstm": 0.06668880662827924,
+    "test_mae_hybrid": 0.06088744799842868,
+    "best_single_mae": 0.059746965763504516,
+    "beats_best_single": false,
+    "relative_improvement": 0.08699148962414494,
+    "best_weight": 0.75,
+    "ci_low": 0.0019131092639341127,
+    "ci_high": 0.009819073943913249,
+    "n_test": 60
+  },
+  "tables": [
+    {
+      "caption": "表 1：留出轨迹上的预测误差",
+      "headers": [
+        "模型",
+        "MAE",
+        "RMSE",
+        "R²"
+      ],
+      "rows": [
+        [
+          "persistence",
+          "0.0692",
+          "0.1018",
+          "-0.183"
+        ],
+        [
+          "ridge",
+          "0.0597",
+          "0.0974",
+          "-0.084"
+        ],
+        [
+          "lstm",
+          "0.0667",
+          "0.0999",
+          "-0.139"
+        ],
+        [
+          "hybrid",
+          "0.0609",
+          "0.0929",
+          "0.014"
+        ]
+      ]
+    }
+  ],
+  "figures": [],
+  "artifacts": [
+    "artifacts\\research\\cycle-01\\predictor_mae.svg",
+    "artifacts\\research\\cycle-01\\predictor_benchmark.json"
+  ],
+  "seconds": 3.0149460999818984,
+  "notes": [
+    "内层验证选择权重 0.75；测试样本 60 条"
+  ],
+  "error": null
+}

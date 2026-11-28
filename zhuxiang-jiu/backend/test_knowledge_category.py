@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """知识检索 category 维度单测(L3: rag_answer 扩 category 参数)
 
 依据 docs/复购预测与直播QA模块优化建议.md §三 P1 L3——

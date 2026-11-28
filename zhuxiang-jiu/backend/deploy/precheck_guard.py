@@ -14,7 +14,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT / "zhuxiang-jiu" / "backend"))
 
-from core.module_guard import full_guard  # noqa: E402
+from core.module_guard import full_guard
 
 
 def git_changed() -> list[str]:

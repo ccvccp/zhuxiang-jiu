@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """三站接入前置: duanjugongcheng 完整 robots + 三站条目细解剖"""
 import io
 import re

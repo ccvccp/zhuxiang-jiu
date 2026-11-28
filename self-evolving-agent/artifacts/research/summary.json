@@ -1,0 +1,163 @@
+{
+  "theme": "噪声感知的自进化 Agent：混合预判与分层验收门禁",
+  "cycles": 1,
+  "findings": [
+    {
+      "hypothesis_id": "H1",
+      "title": "LSTM 与岭回归的混合预判优于单一 LSTM",
+      "supported": true,
+      "summary": "混合预判将留出 MAE 从 0.0667 降至 0.0609（相对改善 8.7%），配对 bootstrap 95% CI 下界为 0.0019。 但未超过最佳单模型（MAE 0.0597），尚不足以证明混合优于岭回归。",
+      "evidence": {
+        "test_mae_lstm": 0.06668880662827924,
+        "test_mae_hybrid": 0.06088744799842868,
+        "best_single_mae": 0.059746965763504516,
+        "beats_best_single": false,
+        "relative_improvement": 0.08699148962414494,
+        "best_weight": 0.75,
+        "ci_low": 0.0019131092639341127,
+        "ci_high": 0.009819073943913249,
+        "n_test": 60
+      },
+      "caveats": [
+        "轨迹来自 48 条合成轨迹，测试样本仅数十条",
+        "混合权重在内层验证集选择，未使用测试集调参；权重选择本身可能过拟合内层验证",
+        "岭回归与 LSTM 的误差差异较小，需在真实数据上复核",
+        "最佳单模型 MAE=0.0597；混合未超过它"
+      ]
+    },
+    {
+      "hypothesis_id": "H2",
+      "title": "分类型提高 floor 能降低门禁误接收率",
+      "supported": false,
+      "summary": "高噪声下，表 6 阈值相对统一 3%/1pp：pass@1 误接收下降 94.4%、真接收损失 17.9pp；decode 误接收下降 100.0%、真接收损失 48.8pp。",
+      "evidence": {
+        "pass_false_accept_reduction": 0.9444444444444444,
+        "pass_true_accept_loss": 0.17941176470588227,
+        "decode_false_accept_reduction": 1.0,
+        "decode_true_accept_loss": 0.488235294117647,
+        "n_changes": 800,
+        "n_runs": 5
+      },
+      "caveats": [
+        "模拟假设零效应占 60%，真效应分布为人为设定",
+        "门禁判定使用配对 bootstrap 近似，未覆盖 G3/G4",
+        "阈值提高的收益依赖误接收/真接收的相对成本，需业务侧定价"
+      ]
+    },
+    {
+      "hypothesis_id": "H3",
+      "title": "多样性验证选择优于纯效用 Top-k",
+      "supported": false,
+      "summary": "多样性选择的选中方案真实效用比 Top-k 高 -0.0012。",
+      "evidence": {
+        "topk_utility": 0.828566581150117,
+        "diversity_utility": 0.8273699227741244,
+        "delta": -0.001196658375992519,
+        "ci_low": -0.0019738456111590944
+      },
+      "caveats": [
+        "候选池为合成分布，未覆盖真实代理评分偏差"
+      ]
+    },
+    {
+      "hypothesis_id": "H4",
+      "title": "固定岭回归为主的混合权重比验证集选权更稳",
+      "supported": true,
+      "summary": "固定 0.1 混合的 MAE 为 0.0573，验证选权为 0.0609，岭回归为 0.0597（相对岭回归 -4.1%）。",
+      "evidence": {
+        "fixed_mae": 0.057300579870447295,
+        "selected_mae": 0.06088744799842868,
+        "ridge_mae": 0.059746965763504516,
+        "relative_to_ridge": -0.04094577627156348,
+        "ci_low": -0.006482110822584002,
+        "best_weight": 0.75,
+        "n_test": 60
+      },
+      "caveats": [
+        "固定权重 0.1 是预注册值，未在测试集上调参",
+        "测试样本仅 60 条，MAE 差异可能不稳定",
+        "若固定 0.1 仅与岭回归持平，工程上应优先选择更简单的岭回归"
+      ]
+    },
+    {
+      "hypothesis_id": "H5",
+      "title": "固定 0.1 混合的优势在多种子划分下稳健",
+      "supported": false,
+      "summary": "10 次轨迹划分上，固定 0.1 的平均 MAE 为 0.0550（std 0.0040），岭回归为 0.0573，验证选权为 0.0519（std 0.0094）。 固定 0.1 优于岭回归，但平均不如验证选权；它的优势是低方差而非高均值。",
+      "evidence": {
+        "fixed_mean": 0.05501548709720102,
+        "ridge_mean": 0.05730589445864409,
+        "selected_mean": 0.05186860735579328,
+        "fixed_std": 0.004009953516880042,
+        "selected_std": 0.009410309298200614,
+        "ci_low_vs_ridge": 0.001758494972665607,
+        "ci_low_vs_selected": -0.006926003353819797,
+        "better_than_ridge": true,
+        "better_than_selected": false,
+        "n_seeds": 10
+      },
+      "caveats": [
+        "10 次划分仍来自同一批 48 条合成轨迹，不是独立数据集",
+        "验证选权的均值更低但方差更大；均值与稳定性需要按业务目标取舍",
+        "固定 0.1 是预注册值，未在测试划分上调参"
+      ]
+    },
+    {
+      "hypothesis_id": "H6",
+      "title": "固定 0.1 的优势在第二任务族复现",
+      "supported": true,
+      "summary": "第二任务族（4 类、28 维）的 10 次划分上，固定 0.1 的平均 MAE 为 0.0462，岭回归为 0.0471，验证选权为 0.0490。",
+      "evidence": {
+        "dataset": "task2",
+        "fixed_mean": 0.04623747784566541,
+        "ridge_mean": 0.04710766061409961,
+        "selected_mean": 0.04896831916893477,
+        "fixed_std": 0.005101074816069282,
+        "selected_std": 0.007022181984099751,
+        "ci_low_vs_ridge": -0.00012993993042301959,
+        "ci_low_vs_selected": 0.0005604000321972469,
+        "n_seeds": 10
+      },
+      "caveats": [
+        "第二任务族的预判模型本身弱于岭回归，外部复现受模型质量限制",
+        "10 次划分仍来自同一批 48 条第二任务轨迹",
+        "第二任务族与主任务共享同一生成器家族，只是类别/维度/教师深度不同"
+      ]
+    }
+  ],
+  "review": {
+    "scores": {
+      "novelty": 5.0,
+      "evidence": 5.0,
+      "rigor": 5.0,
+      "clarity": 4.6,
+      "reproducibility": 5.0
+    },
+    "overall": 4.92,
+    "strengths": [
+      "有 3 个假设得到数据支持，并给出效应量与置信区间",
+      "生成代码全部通过语法与导入校验，可复现",
+      "工程侧有 68 项测试兜底",
+      "论文结构完整，包含相关工作、方法、实验、讨论与有效性威胁"
+    ],
+    "weaknesses": [
+      "有 3 个假设未获支持，需要解释或修改实验设计",
+      "门禁研究基于模拟变更流，尚未接入真实评测分布",
+      "预判轨迹规模小（48 条），测试样本只有数十条",
+      "H1 虽优于 LSTM，但未超过最佳单模型岭回归，实用性证据不足",
+      "论文由规则化写作器生成，引用与表述仍需人工复核"
+    ],
+    "next_actions": [
+      "用团队真实 σ/n 重跑门禁阈值敏感性，替换模拟假设",
+      "把预判实验扩展到 ≥5 个种子与真实轨迹",
+      "重设 H2 的成功判据：把误接收下降与真接收损失按业务成本加权，而不是要求两者同时达标",
+      "对 decode 的 3% 与 8% 分别做业务成本定价，避免一刀切提高 floor",
+      "补充人工评审与外部基线，降低单一自动指标的风险"
+    ],
+    "decision": "revise",
+    "next_hypotheses": []
+  },
+  "paper_markdown": "artifacts\\research\\paper.md",
+  "paper_docx": "artifacts\\research\\paper.docx",
+  "elapsed_seconds": 11.21
+}

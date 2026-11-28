@@ -1,0 +1,1 @@
+SELECT * FROM gate.defect_event ORDER BY event_id;

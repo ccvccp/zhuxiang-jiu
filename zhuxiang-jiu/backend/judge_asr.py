@@ -17,7 +17,7 @@ os.environ.setdefault("LOCK_MODE", "asyncio")
 os.environ.setdefault("STORE_MODE", "asyncio")
 
 # ① TTS 合成一段正常人声(智谱 cogtts)
-from services.llm_client import provider_client  # noqa: E402
+from services.llm_client import provider_client
 
 text = "你好小竹，今天天气怎么样，给我推荐一款好酒"
 data = provider_client.synthesize(text)

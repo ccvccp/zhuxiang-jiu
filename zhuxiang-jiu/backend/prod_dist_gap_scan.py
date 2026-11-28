@@ -7,7 +7,6 @@ api_paths = set()
 template_re = re.compile(r"/api/[a-zA-Z0-9/_$\{\}.-]+")
 
 # dist js
-import glob
 for js in glob.glob("/var/www/zxjiu/dist/js/*.js"):
     try:
         src = open(js, encoding="utf-8", errors="ignore").read()

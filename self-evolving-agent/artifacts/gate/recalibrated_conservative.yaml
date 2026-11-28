@@ -1,0 +1,39 @@
+'# 由 gate_threshold_calibration.py 生成; 覆盖到 config 的 noise_aware 阈值': ''
+calibration:
+  mode: noise_aware
+  recalibrated_threshold:
+    ttft_pct:
+      primary_pass: 3.0
+      threshold_pass_max: null
+      se: 0.5367
+      unit: pct
+      sigma: 1.2
+      n: 5
+    decode_pct:
+      primary_pass: 3.0
+      threshold_pass_max: null
+      se: 0.3578
+      unit: pct
+      sigma: 0.8
+      n: 5
+    throughput_pct:
+      primary_pass: 3.0
+      threshold_pass_max: null
+      se: 0.866
+      unit: pct
+      sigma: 1.5
+      n: 3
+    pass_at_1:
+      primary_pass: 0.01
+      threshold_pass_max: null
+      se: 0.0054
+      unit: abs
+      sigma: 0.012
+      n: 5
+    psi:
+      primary_pass: null
+      threshold_pass_max: 0.05
+      se: 0.0173
+      unit: abs
+      sigma: 0.03
+      n: 3

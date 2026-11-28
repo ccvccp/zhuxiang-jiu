@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """补查: sdc 实际条目(子串定位) + djgc 数据形态(__NEXT_DATA__?)"""
 import io
 import re

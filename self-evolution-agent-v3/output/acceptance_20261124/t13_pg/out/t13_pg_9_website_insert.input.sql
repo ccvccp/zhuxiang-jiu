@@ -1,0 +1,6 @@
+BEGIN;
+INSERT INTO gate.defect_event(event_id,model_id,defect_type,severity_score,evidence,scene,site_id,page_path,interface_path) VALUES ('DE-WEB-2026-001','www.example.com','数据库慢查询',0.6600,'{"source":"apm"}','website','www.example.com','/api/orders','/api/orders') ON CONFLICT DO NOTHING;
+INSERT INTO gate.hypothesis(hypothesis_id,defect_event_id,change_type,direction,rationale,scene,optimization_domain) VALUES ('H-WEB-2026-001','DE-WEB-2026-001','database_optimization','improve','慢查询加索引','website','database_optimization') ON CONFLICT DO NOTHING;
+INSERT INTO gate.change_spec(change_spec_id,hypothesis_id,change_type,targets,diff_uri,rollback_target,scene) VALUES ('CS-WEB-2026-001','H-WEB-2026-001','database_optimization','{idx_orders_uid}','diff/web_001.patch','schema_v1','website') ON CONFLICT DO NOTHING;
+INSERT INTO gate.gate_verdict(verdict_id,change_spec_id,gate,status,config_hash,exit_code,scene) VALUES ('V-WEB-TEST-0001','CS-WEB-2026-001','G2_full_offline','PASS','test',0,'website') ON CONFLICT DO NOTHING;
+COMMIT;

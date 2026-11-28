@@ -107,3 +107,15 @@ CREATE TABLE IF NOT EXISTS crawl_job (
   COMMENT='采集任务表';
 
 -- 5.(预留, 二期)向量知识表 drama_knowledge: 剧情片段/爽点模式/评论摘要/向量ID
+
+-- 6. schema 版本台账(批次 B3: drama85_schema_migrate.py 的 --check/--apply 读写此表;
+--    checksum = 本文件全文 sha256, 用于探测「SQL 文件被改但版本没升」的结构漂移)
+CREATE TABLE IF NOT EXISTS schema_version (
+    version     INT             NOT NULL COMMENT 'schema 版本号',
+    applied_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '登记时间',
+    checksum    CHAR(64)        NOT NULL COMMENT 'schema.sql 全文 sha256(结构漂移探测)',
+    backup_path VARCHAR(512)    DEFAULT NULL COMMENT 'apply 前的结构快照备份路径(安全硬规则强制项④)',
+    note        VARCHAR(255)    DEFAULT NULL COMMENT '本版本做了什么',
+    PRIMARY KEY (version)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='schema 版本台账';

@@ -1,0 +1,34 @@
+{
+  "name": "ops-guard",
+  "version": "0.1.0",
+  "description": "健康巡检、异常告警与受控动作(工具未上线)",
+  "visibility": "internal",
+  "extensions": {
+    "com.doubao": {
+      "display": {
+        "zh": {
+          "name": "运营守护",
+          "description": "健康巡检、异常告警与受控动作(工具未上线)"
+        }
+      },
+      "icon": "./com.doubao/assets/plugin-icon.png",
+      "mcp_servers": [
+        "guard"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "health_probe",
+      "status": "planned"
+    },
+    {
+      "name": "anomaly_alert",
+      "status": "planned"
+    },
+    {
+      "name": "invoke_action",
+      "status": "planned"
+    }
+  ]
+}

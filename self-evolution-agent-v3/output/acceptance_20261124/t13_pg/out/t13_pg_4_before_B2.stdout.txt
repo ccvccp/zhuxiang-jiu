@@ -1,0 +1,12 @@
+hypothesis_id,defect_event_id,change_type,direction,rationale,status,created_at
+H-AI-2026-101,DE-AI-2026-011,inference_kernel,improve,V2.0 历史假设：针对 推理延迟劣化 的 inference_kernel 优化,verdicted,2026-11-21 01:00:00+00
+H-AI-2026-102,DE-AI-2026-001,inference_kernel,improve,V2.0 历史假设：针对 推理延迟劣化 的 inference_kernel 优化,verdicted,2026-11-21 01:00:00+00
+H-AI-2026-103,DE-AI-2026-002,inference_kernel,improve,V2.0 历史假设：针对 显存峰值超限 的 inference_kernel 优化,verdicted,2026-11-21 01:00:00+00
+H-AI-2026-H01,DE-AI-2026-003,inference_kernel,improve,V2.0 历史假设：针对 pass@1 回退 的 inference_kernel 优化,verdicted,2026-11-21 01:00:00+00
+H-AI-2026-H02,DE-AI-2026-004,inference_kernel,improve,V2.0 历史假设：针对 输出越界率上升 的 inference_kernel 优化,verdicted,2026-11-21 01:00:00+00
+H-AI-2026-H03,DE-AI-2026-005,inference_kernel,improve,V2.0 历史假设：针对 运行时错误率抬升 的 inference_kernel 优化,verdicted,2026-11-21 01:00:00+00
+H-AI-2026-H04,DE-AI-2026-006,inference_kernel,improve,V2.0 历史假设：针对 吞吐下降 的 inference_kernel 优化,verdicted,2026-11-21 01:00:00+00
+H-AI-2026-H05,DE-AI-2026-007,inference_kernel,improve,V2.0 历史假设：针对 首token延迟抖动 的 inference_kernel 优化,verdicted,2026-11-21 01:00:00+00
+H-AI-2026-H06,DE-AI-2026-008,inference_kernel,improve,V2.0 历史假设：针对 pass@1 回退 的 inference_kernel 优化,verdicted,2026-11-21 01:00:00+00
+H-AI-2026-H07,DE-AI-2026-009,architecture,improve,V2.0 历史假设：针对 训练吞吐下降 的 architecture 优化,verdicted,2026-11-21 01:00:00+00
+H-AI-2026-H08,DE-AI-2026-010,hyperparam,improve,V2.0 历史假设：针对 输出越界率上升 的 hyperparam 优化,verdicted,2026-11-21 01:00:00+00

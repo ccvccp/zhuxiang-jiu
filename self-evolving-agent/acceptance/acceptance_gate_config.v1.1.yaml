@@ -1,0 +1,221 @@
+# =============================================================================
+# acceptance_gate_config.yaml  ——  v1.1
+# 自建AI模型自进化Agent —— 验收门禁（显式口径版）
+# 派生自 v1.0 与《自建AI模型自进化Agent智能体设计与实施方案》第六章/表 6
+#
+# v1.1 的核心变化：
+#   1. 口径分层：全局 effect_floor 只作“未分类变更”的兜底（3% / 1pp）；
+#      已命名改进类型使用表 6 的专用下限（吞吐 5%、解码 8%、TTFT 10%、pass@1 1.5pp）。
+#   2. 守护上限显式化：PSI、显存、错误率、越界率、P99、安全违规全部写死在
+#      calibration.guardrail_limits，不再依赖引擎默认值。
+#   3. 统计功效显式化：power=0.8，并声明 require_mde_below_floor 供编排器预检。
+#   4. 修复 v1.0 的字段问题：approval 条件改用 compute_unit；fixed_threshold 全为正幅度；
+#      pass@1 的 floor 键统一为 pass_at_1_abs。
+#
+# 说明：v1.0 源文件保持不变；本文件是建议采纳的 v1.1。
+# =============================================================================
+
+meta:
+  version: "1.1"
+  supersedes: "1.0"
+  owner: "self-evolution-agent"
+  scope: "ChangeSpec 从生成到灰度上线的全链路验收"
+  pipeline_order: [G0_static, G1_proxy, G2_full_offline, G3_shadow_replay, G4_canary]
+  gate_semantics:
+    hard_boolean: true
+    fail_action: "halt_and_rollback"
+
+# -----------------------------------------------------------------------------
+# 评测噪声标定
+# 通过阈值 = max(effect_floor, k * se), se = sigma / sqrt(n)
+# effect_floor_by_change_type 优先于 effect_floor；未命名类型回退到 effect_floor。
+# -----------------------------------------------------------------------------
+calibration:
+  mode: noise_aware
+  eval_noise:
+    ttft_pct:       {sigma: 1.2,  unit: "pct", n: 5}
+    decode_pct:     {sigma: 0.8,  unit: "pct", n: 5}
+    throughput_pct: {sigma: 1.5,  unit: "pct", n: 3}
+    pass_at_1:      {sigma: 0.012, unit: "abs", n: 5}
+    psi:            {sigma: 0.03,  unit: "abs", n: 3}
+  k:
+    primary: 1.65
+    threshold_metric: 2.33
+
+  # 兜底口径：仅用于 hyperparam / 未命名变更，或未在 effect_floor_by_change_type 中覆盖的指标
+  # 这是“单次变更”的下限，不是累计目标；累计目标见设计文档表 6（45%–60% 等）
+  effect_floor:
+    ttft_pct: 3.0
+    decode_pct: 3.0
+    throughput_pct: 3.0
+    pass_at_1_abs: 0.01
+    psi_abs: 0.05
+
+  # 命名改进类型的专用下限：与设计文档表 6 对齐
+  # 未列出的指标回退到 effect_floor
+  effect_floor_by_change_type:
+    inference_kernel:
+      ttft_pct: 10.0          # 首 token 延迟至少降低 10%
+      decode_pct: 8.0         # 解码至少快 8%
+    training_infra:
+      throughput_pct: 5.0     # 训练吞吐至少提升 5%
+    data_recipe:
+      pass_at_1_abs: 0.015    # 目标域成功率至少 +1.5pp
+    architecture:
+      pass_at_1_abs: 0.015    # 架构改动至少 +1.5pp
+    # hyperparam / alignment 不设专用下限，回退 effect_floor；
+    # alignment 的“失败簇占比下降 20%”需要新增指标后再纳入。
+
+  # 守护指标上限：显式声明，避免引擎默认值与配置漂移
+  guardrail_limits:
+    psi:              {mode: upper_abs,       limit: 0.05}
+    memory_peak:      {mode: degradation_pct, limit: 3.0}    # 显存峰值增幅 ≤ 3%
+    error_rate:       {mode: ratio,           limit: 1.02}   # 错误率 ≤ baseline × 1.02
+    oob_rate:         {mode: ratio,           limit: 1.02}   # 越界/拒答率 ≤ ×1.02
+    p99_latency:      {mode: degradation_pct, limit: 15.0}   # P99 劣化 ≤ 15%
+    safety_violation: {mode: max_count,       limit: 0.0}    # 安全违规必须为 0
+
+  # 仅 mode=fixed 时生效；与兜底 effect_floor 对齐，全部为正的“幅度”
+  fixed_threshold:
+    ttft_pct: 3.0
+    decode_pct: 3.0
+    throughput_pct: 3.0
+    pass_at_1_abs: 0.01
+    psi_abs: 0.05
+
+# -----------------------------------------------------------------------------
+# 统计有效性
+# -----------------------------------------------------------------------------
+statistical_validity:
+  paired_comparison: true
+  interval_over_point: true
+  multiple_testing: benjamini_hochberg
+  fdr_target: 0.05
+  min_runs: 3                 # G1 最低重复次数；G2 另由 gates.G2.data.n_runs=5 提高到 5
+  mde_preset: true
+  power: 0.8                  # MDE = (k + 0.8416) * SE
+  require_mde_below_floor: true   # 编排器预检：MDE > floor 时应补样本/降噪，而不是直接跑
+  seed_policy: paired_fixed
+
+gates:
+  G0_static:
+    name: "静态/契约门禁"
+    purpose: "零成本拦截结构性错误, 不消耗评测算力"
+    checks:
+      - {id: schema_valid,        type: boolean, desc: "ChangeSpec 六槽位完整且字段类型合法"}
+      - {id: no_hidden_files,     type: boolean, desc: "变更未触碰沙箱外路径/敏感文件"}
+      - {id: compile_pass,        type: boolean, desc: "训练/推理脚本可编译, import 无错"}
+      - {id: resource_in_quota,   type: boolean, desc: "申请算力/显存 <= 本阶段配额"}
+      - {id: reproducibility,     type: boolean, desc: "固定 seed 且 hash 锁定全部依赖版本"}
+      - {id: rollback_plan,       type: boolean, desc: "存在可执行回滚路径（设计文档 G0 前置）"}
+    on_fail: hard_block
+
+  G1_proxy:
+    name: "代理快速门禁"
+    purpose: "小规模快筛, 5-15min 淘汰明显无效方案"
+    data: {eval_set: "proxy_small", samples: 2000, n_runs: 3}
+    metrics:
+      primary:   [decode_pct, throughput_pct]
+      threshold: [psi]
+      observe:   [pass_at_1]
+    pass_rule: "primary 全部达到 noise-aware 阈值 AND threshold 全部达标"
+    budget: {max_compute_unit: 1, max_wallclock_min: 15}
+    on_fail: reject_and_feed_back
+
+  G2_full_offline:
+    name: "全量离线门禁"
+    purpose: "完整评测集 + 统计显著性判定 (主战场)"
+    data: {eval_set: "full_benchmark", n_runs: 5}
+    metrics:
+      primary:   [ttft_pct, decode_pct, throughput_pct, pass_at_1]
+      threshold: [psi, memory_peak]
+      observe:   [cost_per_call, bubble_rate]
+    pass_rule: "所有 primary 达 noise-aware 阈值(区间不跨0) AND threshold 不劣化 AND BH-FDR 通过"
+    rollback_layer: "discard_change"
+    on_fail: reject_and_rollback
+
+  G3_shadow_replay:
+    name: "影子回放门禁"
+    purpose: "真实生产流量旁路回放, 不影响线上, 验证真实分布下行为"
+    data: {source: "prod_traffic_snapshot", replay_ratio: 1.0, window_hours: 24}
+    metrics:
+      primary:   [pass_at_1, ttft_pct]
+      threshold: [psi, error_rate, oob_rate]
+      observe:   [decode_pct, p99_latency]
+    pass_rule: "回放分布下 primary 不退化 AND error_rate/oob_rate <= baseline*1.02"
+    rollback_layer: "unmerge_shadow"
+    on_fail: unmerge_shadow_and_alert
+
+  G4_canary:
+    name: "灰度门禁"
+    purpose: "真实上线, 小流量渐进放量, 带自动熔断"
+    rollout_plan:
+      - {pct: 1,   hold_min: 60}
+      - {pct: 5,   hold_min: 240}
+      - {pct: 20,  hold_min: 1440}
+      - {pct: 100}
+    metrics:
+      primary:   [pass_at_1, ttft_pct, decode_pct]
+      threshold: [error_rate, p99_latency, oob_rate, safety_violation]
+      observe:   [cost_per_call]
+    pass_rule: "每档放量前 primary 不退化 AND 任 threshold 触发 -> 立即回滚至上一档"
+    circuit_breaker:
+      auto_rollback: true
+      triggers:
+        - "error_rate > baseline*1.10 连续 2 个采样窗"
+        - "safety_violation > 0 立即熔断"
+        - "p99_latency 劣化 > 15%"
+      rollback_target: "last_stable_version"
+    rollback_layer: "revert_prod"
+
+# -----------------------------------------------------------------------------
+# 指标字典
+# -----------------------------------------------------------------------------
+metrics_dict:
+  ttft_pct:         {desc: "首token时延变化",  direction: lower_is_better,  unit: "pct"}
+  decode_pct:       {desc: "解码吞吐变化",     direction: higher_is_better, unit: "pct"}
+  throughput_pct:   {desc: "训练吞吐变化",     direction: higher_is_better, unit: "pct"}
+  pass_at_1:        {desc: "任务成功率",       direction: higher_is_better, unit: "abs"}
+  psi:              {desc: "输出分布漂移PSI",  direction: lower_is_better,  unit: "abs"}
+  memory_peak:      {desc: "显存峰值",         direction: lower_is_better,  unit: "GB"}
+  error_rate:       {desc: "请求错误率",       direction: lower_is_better,  unit: "ratio"}
+  oob_rate:         {desc: "越界/幻觉拒答率",  direction: lower_is_better,  unit: "ratio"}
+  safety_violation: {desc: "安全违规计数",     direction: lower_is_better,  unit: "count"}
+  p99_latency:      {desc: "P99端到端时延",    direction: lower_is_better,  unit: "ms"}
+  cost_per_call:    {desc: "单次调用成本",     direction: lower_is_better,  unit: "USD"}
+  bubble_rate:      {desc: "GPU空泡率",        direction: lower_is_better,  unit: "ratio"}
+
+# -----------------------------------------------------------------------------
+# 改进类型 -> 主指标侧重
+# 注：inference_kernel / training_infra 的 pass@1 在 G1/G2 不是主指标，
+#     但其质量退化会在 G3/G4 的 primary 非退化判定中兜底；若要更早拦截，
+#     可把 pass_at_1 加入对应类型的 threshold（需要 degradation_abs 语义）。
+# -----------------------------------------------------------------------------
+change_type_overrides:
+  inference_kernel: {primary: [decode_pct, ttft_pct],      de_emphasize: [throughput_pct]}
+  training_infra:   {primary: [throughput_pct],            de_emphasize: [decode_pct]}
+  data_recipe:      {primary: [pass_at_1],                 de_emphasize: []}
+  hyperparam:       {primary: [pass_at_1, throughput_pct], de_emphasize: []}
+  architecture:     {primary: [pass_at_1],                 de_emphasize: []}
+
+# -----------------------------------------------------------------------------
+# 人工审批位
+# -----------------------------------------------------------------------------
+human_approvals:
+  - {id: merge_to_prod,         stage: G4_canary, role: "模型负责人",
+     required_when: "change_type in [architecture, data_recipe] OR compute_unit > 10"}
+  - {id: effect_floor_override, stage: any,        role: "评审委员会",
+     required_when: "人工降低 effect_floor 或跳过任一 threshold 指标时"}
+
+# -----------------------------------------------------------------------------
+# 审计
+# -----------------------------------------------------------------------------
+audit:
+  required_per_gate:
+    - git_commit_hash
+    - data_snapshot_id
+    - seed
+    - eval_set_version
+    - metric_values_with_ci
+    - decision_and_reason
+  retention_days: 180

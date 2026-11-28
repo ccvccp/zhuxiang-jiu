@@ -159,6 +159,12 @@ services:
       - LOCK_MODE=redis
       - STORE_MODE=redis
       - PYTHONPATH=/app
+      # Alertmanager 回调鉴权 Token(routes/pgops_routes.py 的 /api/alert/webhook)。
+      # 未配置即拒绝所有回调(fail-closed), 故留空是安全的默认值。
+      # 宿主机 .env 设 PGOPS_ALERT_TOKEN=<随机串>, 并把同一值写进
+      # /etc/alertmanager/pgops.token 供 alertmanager.yml 的
+      # http_config.authorization.credentials_file 引用。
+      - PGOPS_ALERT_TOKEN=${PGOPS_ALERT_TOKEN:-}
     ports:
       - "8000:8000"
     depends_on:

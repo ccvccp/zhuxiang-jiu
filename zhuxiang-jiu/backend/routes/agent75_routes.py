@@ -88,7 +88,7 @@ async def list_tasks(limit: int = 20,
 
 # ---------- P2: 进化候选审批面(方案 /api/v1/evolution/*) ----------
 
-from services.agent75_evolution_service import AgentEvolutionService  # noqa: E402
+from services.agent75_evolution_service import AgentEvolutionService
 
 evo_router = APIRouter(
     prefix="/api/v1/evolution",
@@ -142,7 +142,7 @@ async def rollback_candidate(evolution_id: str,
 
 # ---------- P3a: 技能库管理面(方案 /api/v1/skills/*) ----------
 
-from services.agent75_skill_service import (  # noqa: E402
+from services.agent75_skill_service import (
     SkillRuntime, SkillStatus, skill_kill)
 
 skills_router = APIRouter(
@@ -213,7 +213,7 @@ async def deprecate_skill(skill_id: str,
 
 # ---------- P3b: code_tool 注册(强制 dry-run)+沙箱健康 ----------
 
-from pydantic import BaseModel as _BM, Field as _F  # noqa: E402
+from pydantic import BaseModel as _BM, Field as _F
 
 
 class CodeToolCreateRequest(_BM):
@@ -291,8 +291,8 @@ def register_agent75_routes(app):
 
 # ---------- RA-P0: 增强型 Agent 感知认知面(共鸣) ----------
 
-from pydantic import BaseModel as _BM2, Field as _F2  # noqa: E402
-from services.agent75_resonance_service import (  # noqa: E402
+from pydantic import BaseModel as _BM2, Field as _F2
+from services.agent75_resonance_service import (
     MAX_EVENTS_PER_BATCH, PerceptionRecord, ResonanceService,
     resonance_kill)
 
@@ -373,10 +373,10 @@ async def list_res_decisions(limit: int = 30,
 # 安全闸: 事件白名单 + session 正则 + 批量/体积上限 + 内存滑动窗限流
 #         + COLLECT 独立停 + RESONANCE_KILL 总闸; 无 PII
 
-import re as _re2  # noqa: E402
-import time as _time  # noqa: E402
+import re as _re2
+import time as _time
 
-from fastapi import Request as _Request  # noqa: E402
+from fastapi import Request as _Request
 
 _COLLECT_EVENTS = {"click", "scroll", "hover", "error", "back", "like",
                    "share", "complete", "long_stay", "search",

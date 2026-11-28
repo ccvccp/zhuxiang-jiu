@@ -83,7 +83,7 @@ LEAD_FREQ_LIMIT = 2
 _PHONE_RE = re.compile(r"^1[3-9][0-9]{9}$")
 # PII 治理: 出口脱敏 138****1234; 明文仅存储层
 # (mask_phone 已提取至 core.pii 公共件推广全站, 此处保持兼容再导出)
-from core.pii import mask_phone  # noqa: E402
+from core.pii import mask_phone
 
 
 class HookIntentError(ValueError):

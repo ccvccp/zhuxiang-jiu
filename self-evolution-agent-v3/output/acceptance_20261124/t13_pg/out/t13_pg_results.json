@@ -1,0 +1,971 @@
+{
+  "started_at": "2026-11-24T20:34:48",
+  "steps": [
+    {
+      "step": "t13_pg_00_docker_version",
+      "rc": 0,
+      "stdout_lines": 1
+    },
+    {
+      "step": "t13_pg_00_compose_up",
+      "rc": 0,
+      "stdout_lines": 0
+    },
+    {
+      "step": "t13_pg_01_schema_version_v2",
+      "rc": 0,
+      "stdout_lines": 1
+    },
+    {
+      "step": "t13_pg_2_v2_fix_g2",
+      "rc": 0,
+      "stdout_lines": 265
+    },
+    {
+      "step": "t13_pg_2_v2_fix_g2_breach",
+      "rc": 1,
+      "stdout_lines": 170
+    },
+    {
+      "step": "t13_pg_2_v2_hist_01",
+      "rc": 0,
+      "stdout_lines": 265
+    },
+    {
+      "step": "t13_pg_2_v2_hist_02",
+      "rc": 1,
+      "stdout_lines": 202
+    },
+    {
+      "step": "t13_pg_2_v2_hist_03",
+      "rc": 1,
+      "stdout_lines": 266
+    },
+    {
+      "step": "t13_pg_2_v2_hist_04",
+      "rc": 1,
+      "stdout_lines": 170
+    },
+    {
+      "step": "t13_pg_2_v2_hist_05",
+      "rc": 1,
+      "stdout_lines": 170
+    },
+    {
+      "step": "t13_pg_2_v2_hist_06",
+      "rc": 1,
+      "stdout_lines": 234
+    },
+    {
+      "step": "t13_pg_2_v2_hist_07",
+      "rc": 0,
+      "stdout_lines": 265
+    },
+    {
+      "step": "t13_pg_2_v2_hist_08",
+      "rc": 1,
+      "stdout_lines": 234
+    },
+    {
+      "step": "t13_pg_2_v2_fix_g1_pass_G1",
+      "rc": 0,
+      "stdout_lines": 165
+    },
+    {
+      "step": "t13_pg_2_v2_fix_g2_G1",
+      "rc": 0,
+      "stdout_lines": 256
+    },
+    {
+      "step": "t13_pg_2_v2_fix_g2_breach_G1",
+      "rc": 1,
+      "stdout_lines": 195
+    },
+    {
+      "step": "t13_pg_03_seed_v2",
+      "rc": 0,
+      "stdout_lines": 0
+    },
+    {
+      "step": "t13_pg_4_before_counts",
+      "rc": 0,
+      "stdout_lines": 7
+    },
+    {
+      "step": "t13_pg_4_before_B1",
+      "rc": 0,
+      "stdout_lines": 15
+    },
+    {
+      "step": "t13_pg_4_before_B2",
+      "rc": 0,
+      "stdout_lines": 12
+    },
+    {
+      "step": "t13_pg_4_before_B3",
+      "rc": 0,
+      "stdout_lines": 12
+    },
+    {
+      "step": "t13_pg_4_before_B4",
+      "rc": 0,
+      "stdout_lines": 14
+    },
+    {
+      "step": "t13_pg_4_before_B5",
+      "rc": 0,
+      "stdout_lines": 6
+    },
+    {
+      "step": "t13_pg_4_before_B6",
+      "rc": 0,
+      "stdout_lines": 7
+    },
+    {
+      "step": "t13_pg_4_before_B7",
+      "rc": 0,
+      "stdout_lines": 14
+    },
+    {
+      "step": "t13_pg_4_before_schema_tables",
+      "rc": 0,
+      "stdout_lines": 8
+    },
+    {
+      "step": "t13_pg_4_before_schema_columns",
+      "rc": 0,
+      "stdout_lines": 50
+    },
+    {
+      "step": "t13_pg_4_before_schema_enum",
+      "rc": 0,
+      "stdout_lines": 7
+    },
+    {
+      "step": "t13_pg_4_before_schema_indexes",
+      "rc": 0,
+      "stdout_lines": 12
+    },
+    {
+      "step": "t13_pg_4_before_schema_constraints",
+      "rc": 0,
+      "stdout_lines": 12
+    },
+    {
+      "step": "t13_pg_5_upgrade",
+      "rc": 0,
+      "stdout_lines": 16
+    },
+    {
+      "step": "t13_pg_5_schema_version_v3",
+      "rc": 0,
+      "stdout_lines": 1
+    },
+    {
+      "step": "t13_pg_5_scene_check_defect_event",
+      "rc": 0,
+      "stdout_lines": 1
+    },
+    {
+      "step": "t13_pg_5_scene_check_hypothesis",
+      "rc": 0,
+      "stdout_lines": 1
+    },
+    {
+      "step": "t13_pg_5_scene_check_change_spec",
+      "rc": 0,
+      "stdout_lines": 1
+    },
+    {
+      "step": "t13_pg_5_scene_check_gate_verdict",
+      "rc": 0,
+      "stdout_lines": 1
+    },
+    {
+      "step": "t13_pg_5_scene_check_threshold_overlay",
+      "rc": 0,
+      "stdout_lines": 1
+    },
+    {
+      "step": "t13_pg_6_after_counts",
+      "rc": 0,
+      "stdout_lines": 7
+    },
+    {
+      "step": "t13_pg_6_after_B1",
+      "rc": 0,
+      "stdout_lines": 15
+    },
+    {
+      "step": "t13_pg_6_after_B2",
+      "rc": 0,
+      "stdout_lines": 12
+    },
+    {
+      "step": "t13_pg_6_after_B3",
+      "rc": 0,
+      "stdout_lines": 12
+    },
+    {
+      "step": "t13_pg_6_after_B4",
+      "rc": 0,
+      "stdout_lines": 14
+    },
+    {
+      "step": "t13_pg_6_after_B5",
+      "rc": 0,
+      "stdout_lines": 6
+    },
+    {
+      "step": "t13_pg_6_after_B6",
+      "rc": 0,
+      "stdout_lines": 7
+    },
+    {
+      "step": "t13_pg_6_after_B7",
+      "rc": 0,
+      "stdout_lines": 14
+    },
+    {
+      "step": "t13_pg_6_after_schema_tables",
+      "rc": 0,
+      "stdout_lines": 9
+    },
+    {
+      "step": "t13_pg_6_after_schema_columns",
+      "rc": 0,
+      "stdout_lines": 70
+    },
+    {
+      "step": "t13_pg_6_after_schema_enum",
+      "rc": 0,
+      "stdout_lines": 13
+    },
+    {
+      "step": "t13_pg_6_after_schema_indexes",
+      "rc": 0,
+      "stdout_lines": 13
+    },
+    {
+      "step": "t13_pg_6_after_schema_constraints",
+      "rc": 0,
+      "stdout_lines": 13
+    },
+    {
+      "step": "t13_pg_5_defect_new_fields",
+      "rc": 0,
+      "stdout_lines": 15
+    },
+    {
+      "step": "t13_pg_5_verdict_new_fields",
+      "rc": 0,
+      "stdout_lines": 14
+    },
+    {
+      "step": "t13_pg_5_defect_select_star",
+      "rc": 0,
+      "stdout_lines": 15
+    },
+    {
+      "step": "t13_pg_5_verdict_select_star",
+      "rc": 0,
+      "stdout_lines": 14
+    },
+    {
+      "step": "t13_pg_5_notnull_integrity",
+      "rc": 0,
+      "stdout_lines": 1
+    },
+    {
+      "step": "t13_pg_9_scene_stats",
+      "rc": 0,
+      "stdout_lines": 5
+    },
+    {
+      "step": "t13_pg_9_website_insert",
+      "rc": 0,
+      "stdout_lines": 0
+    },
+    {
+      "step": "t13_pg_9_scene_stats_after_website",
+      "rc": 0,
+      "stdout_lines": 9
+    },
+    {
+      "step": "t13_pg_6_v3_fix_g2",
+      "rc": 0,
+      "stdout_lines": 265
+    },
+    {
+      "step": "t13_pg_6_v3_fix_g2_breach",
+      "rc": 1,
+      "stdout_lines": 170
+    },
+    {
+      "step": "t13_pg_6_v3_hist_01",
+      "rc": 0,
+      "stdout_lines": 265
+    },
+    {
+      "step": "t13_pg_6_v3_hist_02",
+      "rc": 1,
+      "stdout_lines": 202
+    },
+    {
+      "step": "t13_pg_6_v3_hist_03",
+      "rc": 1,
+      "stdout_lines": 266
+    },
+    {
+      "step": "t13_pg_6_v3_hist_04",
+      "rc": 1,
+      "stdout_lines": 170
+    },
+    {
+      "step": "t13_pg_6_v3_hist_05",
+      "rc": 1,
+      "stdout_lines": 170
+    },
+    {
+      "step": "t13_pg_6_v3_hist_06",
+      "rc": 1,
+      "stdout_lines": 234
+    },
+    {
+      "step": "t13_pg_6_v3_hist_07",
+      "rc": 0,
+      "stdout_lines": 265
+    },
+    {
+      "step": "t13_pg_6_v3_hist_08",
+      "rc": 1,
+      "stdout_lines": 234
+    },
+    {
+      "step": "t13_pg_6_v3_fix_g1_pass_G1",
+      "rc": 0,
+      "stdout_lines": 165
+    },
+    {
+      "step": "t13_pg_6_v3_fix_g2_G1",
+      "rc": 0,
+      "stdout_lines": 265
+    },
+    {
+      "step": "t13_pg_6_v3_fix_g2_breach_G1",
+      "rc": 1,
+      "stdout_lines": 170
+    },
+    {
+      "step": "t13_pg_15_website_cleanup",
+      "rc": 0,
+      "stdout_lines": 0
+    },
+    {
+      "step": "t13_pg_15_rollback",
+      "rc": 0,
+      "stdout_lines": 9
+    },
+    {
+      "step": "t13_pg_15_schema_version_rollback",
+      "rc": 0,
+      "stdout_lines": 1
+    },
+    {
+      "step": "t13_pg_15_rollback_counts",
+      "rc": 0,
+      "stdout_lines": 7
+    },
+    {
+      "step": "t13_pg_15_rollback_B1",
+      "rc": 0,
+      "stdout_lines": 15
+    },
+    {
+      "step": "t13_pg_15_rollback_B2",
+      "rc": 0,
+      "stdout_lines": 12
+    },
+    {
+      "step": "t13_pg_15_rollback_B3",
+      "rc": 0,
+      "stdout_lines": 12
+    },
+    {
+      "step": "t13_pg_15_rollback_B4",
+      "rc": 0,
+      "stdout_lines": 14
+    },
+    {
+      "step": "t13_pg_15_rollback_B5",
+      "rc": 0,
+      "stdout_lines": 6
+    },
+    {
+      "step": "t13_pg_15_rollback_B6",
+      "rc": 0,
+      "stdout_lines": 7
+    },
+    {
+      "step": "t13_pg_15_rollback_B7",
+      "rc": 0,
+      "stdout_lines": 14
+    },
+    {
+      "step": "t13_pg_15_rollback_schema_tables",
+      "rc": 0,
+      "stdout_lines": 8
+    },
+    {
+      "step": "t13_pg_15_rollback_schema_columns",
+      "rc": 0,
+      "stdout_lines": 50
+    },
+    {
+      "step": "t13_pg_15_rollback_schema_enum",
+      "rc": 0,
+      "stdout_lines": 13
+    },
+    {
+      "step": "t13_pg_15_rollback_schema_indexes",
+      "rc": 0,
+      "stdout_lines": 12
+    },
+    {
+      "step": "t13_pg_15_rollback_schema_constraints",
+      "rc": 0,
+      "stdout_lines": 12
+    },
+    {
+      "step": "t13_pg_15_smoke_rerun",
+      "rc": 0,
+      "stdout_lines": 24
+    },
+    {
+      "step": "t13_pg_99_compose_down",
+      "rc": 0,
+      "stdout_lines": 0
+    }
+  ],
+  "env": {
+    "docker": "client=29.7.2 server=29.7.2 os=linux/amd64",
+    "image": "docker.m.daocloud.io/library/postgres@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d sha256:6dd85ce89ef213831bb1381f41e31c252e89b98676f33e2dcc1dcb273a2083a5",
+    "sql_sha256": [
+      {
+        "file": "gate_store.sql",
+        "bytes": 3959,
+        "sha256": "253b955d16c9bf6739f1a8e7e365002ac32d82703f309c4ce76ef2d8d5e8a686"
+      },
+      {
+        "file": "10-gate_store.sql",
+        "bytes": 3959,
+        "sha256": "253b955d16c9bf6739f1a8e7e365002ac32d82703f309c4ce76ef2d8d5e8a686"
+      },
+      {
+        "file": "upgrade_v2_to_v3.sql",
+        "bytes": 2581,
+        "sha256": "e91f05ebb4ea5966c858e8011b64d438d03ccb9402a91b5b79efcf69044acfe1"
+      },
+      {
+        "file": "20-upgrade_v3.sql",
+        "bytes": 2581,
+        "sha256": "e91f05ebb4ea5966c858e8011b64d438d03ccb9402a91b5b79efcf69044acfe1"
+      },
+      {
+        "file": "rollback_v3_to_v2.sql",
+        "bytes": 1121,
+        "sha256": "93847ee9a7a1698459244036db75112d4450549b7430e295e77f4ab4142fc0d5"
+      },
+      {
+        "file": "30-rollback_v3_to_v2.sql",
+        "bytes": 1121,
+        "sha256": "93847ee9a7a1698459244036db75112d4450549b7430e295e77f4ab4142fc0d5"
+      }
+    ]
+  },
+  "compose_up": {
+    "ok": true,
+    "detail": "healthy=True, schema_version=2.0"
+  },
+  "v2_verdicts_generated": {
+    "ok": true,
+    "detail": "V2 引擎产出 13 条裁决，状态分布={'PASS': 5, 'REJECT': 8}"
+  },
+  "seed_v2": {
+    "ok": true,
+    "detail": "种子 SQL rc=0; ok"
+  },
+  "before_snapshot": {
+    "ok": true,
+    "detail": "升级前行数={'audit_log': 13, 'change_spec': 11, 'defect_event': 14, 'gate_verdict': 13, 'hypothesis': 11, 'threshold_overlay': 0}"
+  },
+  "upgrade_script": {
+    "ok": true,
+    "detail": "rc=0 命令标签=['BEGIN', 'ALTER TYPE', 'ALTER TYPE', 'ALTER TYPE', 'ALTER TYPE', 'ALTER TYPE', 'ALTER TYPE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'CREATE TABLE', 'COMMENT', 'INSERT 0 1', 'COMMIT'] 缺失=[] schema_version=2.0,3.0"
+  },
+  "t13_5_history_query": {
+    "ok": true,
+    "detail": "5 表 scene 空/非 ai_model 计数全 0；显式新字段查询与 SELECT * 均 rc=0；行数 14/13；NOT NULL/内容完整性缺口=0；SELECT * 表头含新列",
+    "scene_check": {
+      "defect_event": "14|0|0",
+      "hypothesis": "11|0|0",
+      "change_spec": "11|0|0",
+      "gate_verdict": "13|0|0",
+      "threshold_overlay": "0|0|0"
+    },
+    "rows": {
+      "defect_event": 14,
+      "gate_verdict": 13
+    },
+    "select_star_header_defect": "event_id,model_id,defect_type,severity_score,evidence,detected_at,scene,site_id,page_path,interface_path",
+    "select_star_header_verdict": "verdict_id,change_spec_id,gate,status,reasons,metrics,threshold_snapshot,config_hash,exit_code,created_at,scene"
+  },
+  "upgrade_additive_only": {
+    "ok": true,
+    "detail": "原有表新增列=9 移除列=[] 枚举 6→12 新表=['website_optimization_kb']（其自有列/主键不计入比对） 原有索引/约束不变=True",
+    "added_columns": [
+      [
+        "change_spec",
+        "scene",
+        "text",
+        "NO",
+        "'ai_model'::text"
+      ],
+      [
+        "defect_event",
+        "interface_path",
+        "text",
+        "YES",
+        ""
+      ],
+      [
+        "defect_event",
+        "page_path",
+        "text",
+        "YES",
+        ""
+      ],
+      [
+        "defect_event",
+        "scene",
+        "text",
+        "NO",
+        "'ai_model'::text"
+      ],
+      [
+        "defect_event",
+        "site_id",
+        "text",
+        "YES",
+        ""
+      ],
+      [
+        "gate_verdict",
+        "scene",
+        "text",
+        "NO",
+        "'ai_model'::text"
+      ],
+      [
+        "hypothesis",
+        "optimization_domain",
+        "text",
+        "YES",
+        ""
+      ],
+      [
+        "hypothesis",
+        "scene",
+        "text",
+        "NO",
+        "'ai_model'::text"
+      ],
+      [
+        "threshold_overlay",
+        "scene",
+        "text",
+        "NO",
+        "'ai_model'::text"
+      ]
+    ],
+    "enum_added": [
+      "cdn_optimization",
+      "database_optimization",
+      "cache_optimization",
+      "service_capacity",
+      "frontend_performance",
+      "stability_optimization"
+    ],
+    "new_table_columns": [
+      "avg_cost",
+      "avg_gain",
+      "change_type",
+      "created_at",
+      "defect_type",
+      "historical_success_rate",
+      "kb_id",
+      "optimization_pattern",
+      "risk_level",
+      "tags",
+      "updated_at"
+    ]
+  },
+  "t13_7_business_sql": {
+    "ok": true,
+    "detail": "7 条原有业务 SQL 结果集 CSV 字节级一致：{'B1': True, 'B2': True, 'B3': True, 'B4': True, 'B5': True, 'B6': True, 'B7': True}; 行数一致=True",
+    "compare": {
+      "B1": {
+        "rc": 0,
+        "identical": true,
+        "rows": 14
+      },
+      "B2": {
+        "rc": 0,
+        "identical": true,
+        "rows": 11
+      },
+      "B3": {
+        "rc": 0,
+        "identical": true,
+        "rows": 11
+      },
+      "B4": {
+        "rc": 0,
+        "identical": true,
+        "rows": 13
+      },
+      "B5": {
+        "rc": 0,
+        "identical": true,
+        "rows": 5
+      },
+      "B6": {
+        "rc": 0,
+        "identical": true,
+        "rows": 6
+      },
+      "B7": {
+        "rc": 0,
+        "identical": true,
+        "rows": 13
+      }
+    },
+    "counts_after": {
+      "audit_log": 13,
+      "change_spec": 11,
+      "defect_event": 14,
+      "gate_verdict": 13,
+      "hypothesis": 11,
+      "threshold_overlay": 0
+    }
+  },
+  "t13_9_scene_stats": {
+    "ok": true,
+    "detail": "升级后按 scene 分组：{'change_spec': {'ai_model': 11}, 'defect_event': {'ai_model': 14}, 'gate_verdict': {'ai_model': 13}, 'hypothesis': {'ai_model': 11}}；模型场景统计值=升级前总量",
+    "groups": {
+      "change_spec": {
+        "ai_model": 11
+      },
+      "defect_event": {
+        "ai_model": 14
+      },
+      "gate_verdict": {
+        "ai_model": 13
+      },
+      "hypothesis": {
+        "ai_model": 11
+      }
+    }
+  },
+  "t13_9_website_scene_write": {
+    "ok": true,
+    "detail": "写入 1 条 website 场景记录后：{'change_spec': {'ai_model': 11, 'website': 1}, 'defect_event': {'ai_model': 14, 'website': 1}, 'gate_verdict': {'ai_model': 13, 'website': 1}, 'hypothesis': {'ai_model': 11, 'website': 1}}；ai_model 统计不变",
+    "groups": {
+      "change_spec": {
+        "ai_model": 11,
+        "website": 1
+      },
+      "defect_event": {
+        "ai_model": 14,
+        "website": 1
+      },
+      "gate_verdict": {
+        "ai_model": 13,
+        "website": 1
+      },
+      "hypothesis": {
+        "ai_model": 11,
+        "website": 1
+      }
+    }
+  },
+  "t13_6_recalc": {
+    "ok": true,
+    "detail": "13/13 条历史裁决 V3.0 重算 status/exit_code/reasons 与 V2.0 一致",
+    "recalc": [
+      {
+        "tag": "fix_g2",
+        "gate": "G2_full_offline",
+        "change_spec_id": "CS-AI-2026-102",
+        "note": "原始夹具 G2",
+        "v2_status": "PASS",
+        "v3_status": "PASS",
+        "v2_exit": 0,
+        "v3_exit": 0,
+        "v2_reasons": [],
+        "v3_reasons": [],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "fix_g2_breach",
+        "gate": "G2_full_offline",
+        "change_spec_id": "CS-AI-2026-103",
+        "note": "原始夹具 显存越带",
+        "v2_status": "REJECT",
+        "v3_status": "REJECT",
+        "v2_exit": 1,
+        "v3_exit": 1,
+        "v2_reasons": [
+          "G_GUARDRAIL_BREACH"
+        ],
+        "v3_reasons": [
+          "G_GUARDRAIL_BREACH"
+        ],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "hist_01",
+        "gate": "G2_full_offline",
+        "change_spec_id": "CS-AI-2026-H01",
+        "note": "decode +8 / ttft -8",
+        "v2_status": "PASS",
+        "v3_status": "PASS",
+        "v2_exit": 0,
+        "v3_exit": 0,
+        "v2_reasons": [],
+        "v3_reasons": [],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "hist_02",
+        "gate": "G2_full_offline",
+        "change_spec_id": "CS-AI-2026-H02",
+        "note": "decode +1 / ttft -1（低于效应下限）",
+        "v2_status": "REJECT",
+        "v3_status": "REJECT",
+        "v2_exit": 1,
+        "v3_exit": 1,
+        "v2_reasons": [
+          "M_PRIMARY_BELOW_FLOOR"
+        ],
+        "v3_reasons": [
+          "M_PRIMARY_BELOW_FLOOR"
+        ],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "hist_03",
+        "gate": "G2_full_offline",
+        "change_spec_id": "CS-AI-2026-H03",
+        "note": "pass@1 +0.003（低于效应下限）",
+        "v2_status": "REJECT",
+        "v3_status": "REJECT",
+        "v2_exit": 1,
+        "v3_exit": 1,
+        "v2_reasons": [
+          "M_PRIMARY_BELOW_FLOOR"
+        ],
+        "v3_reasons": [
+          "M_PRIMARY_BELOW_FLOOR"
+        ],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "hist_04",
+        "gate": "G2_full_offline",
+        "change_spec_id": "CS-AI-2026-H04",
+        "note": "显存峰值 ×1.2（门槛越带）",
+        "v2_status": "REJECT",
+        "v3_status": "REJECT",
+        "v2_exit": 1,
+        "v3_exit": 1,
+        "v2_reasons": [
+          "G_GUARDRAIL_BREACH"
+        ],
+        "v3_reasons": [
+          "G_GUARDRAIL_BREACH"
+        ],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "hist_05",
+        "gate": "G2_full_offline",
+        "change_spec_id": "CS-AI-2026-H05",
+        "note": "错误率 ×1.5（门槛越带）",
+        "v2_status": "REJECT",
+        "v3_status": "REJECT",
+        "v2_exit": 1,
+        "v3_exit": 1,
+        "v2_reasons": [
+          "G_GUARDRAIL_BREACH"
+        ],
+        "v3_reasons": [
+          "G_GUARDRAIL_BREACH"
+        ],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "hist_06",
+        "gate": "G2_full_offline",
+        "change_spec_id": "CS-AI-2026-H06",
+        "note": "decode +5 / ttft -5 / pass@1 +0.015",
+        "v2_status": "REJECT",
+        "v3_status": "REJECT",
+        "v2_exit": 1,
+        "v3_exit": 1,
+        "v2_reasons": [
+          "M_PRIMARY_BELOW_FLOOR"
+        ],
+        "v3_reasons": [
+          "M_PRIMARY_BELOW_FLOOR"
+        ],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "hist_07",
+        "gate": "G2_full_offline",
+        "change_spec_id": "CS-AI-2026-H07",
+        "note": "architecture 类型 decode +6",
+        "v2_status": "PASS",
+        "v3_status": "PASS",
+        "v2_exit": 0,
+        "v3_exit": 0,
+        "v2_reasons": [],
+        "v3_reasons": [],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "hist_08",
+        "gate": "G2_full_offline",
+        "change_spec_id": "CS-AI-2026-H08",
+        "note": "hyperparam 类型 decode +4",
+        "v2_status": "REJECT",
+        "v3_status": "REJECT",
+        "v2_exit": 1,
+        "v3_exit": 1,
+        "v2_reasons": [
+          "M_PRIMARY_BELOW_FLOOR"
+        ],
+        "v3_reasons": [
+          "M_PRIMARY_BELOW_FLOOR"
+        ],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "fix_g1_pass_G1",
+        "gate": "G1_proxy",
+        "change_spec_id": "CS-AI-2026-101",
+        "note": "原始夹具 G1_proxy",
+        "v2_status": "PASS",
+        "v3_status": "PASS",
+        "v2_exit": 0,
+        "v3_exit": 0,
+        "v2_reasons": [],
+        "v3_reasons": [],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "fix_g2_G1",
+        "gate": "G1_proxy",
+        "change_spec_id": "CS-AI-2026-102",
+        "note": "原始夹具 G1_proxy",
+        "v2_status": "PASS",
+        "v3_status": "PASS",
+        "v2_exit": 0,
+        "v3_exit": 0,
+        "v2_reasons": [],
+        "v3_reasons": [],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      },
+      {
+        "tag": "fix_g2_breach_G1",
+        "gate": "G1_proxy",
+        "change_spec_id": "CS-AI-2026-103",
+        "note": "原始夹具 G1_proxy",
+        "v2_status": "REJECT",
+        "v3_status": "REJECT",
+        "v2_exit": 1,
+        "v3_exit": 1,
+        "v2_reasons": [
+          "G_GUARDRAIL_BREACH"
+        ],
+        "v3_reasons": [
+          "G_GUARDRAIL_BREACH"
+        ],
+        "same": true,
+        "v3_scene": "website",
+        "v2_schema": "gate/2.0",
+        "v3_schema": "gate/3.0"
+      }
+    ]
+  },
+  "t13_15_rollback_structure": {
+    "ok": true,
+    "detail": "rc=0 标签=['BEGIN', 'DROP TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'ALTER TABLE', 'DELETE 1', 'COMMIT'] schema_version=2.0 列集合=升级前：True 新表已删：True 行数=True 数据往返一致=True 枚举值保留=12（PG 枚举值不可删，脚本注释已声明）"
+  },
+  "t13_15_smoke_rerun": {
+    "ok": true,
+    "detail": "ci_smoke_v3.ps1 rc=0 [OK]=11（步骤 0–10 共 11 步）[FAIL]=0 结束横幅=True"
+  },
+  "teardown": {
+    "ok": true,
+    "detail": "down -v rc=0; 残留容器='' 残留卷=''"
+  },
+  "finished_at": "2026-11-24T20:35:55",
+  "elapsed_s": 67.7,
+  "core_pass": {
+    "t13_5_history_query": true,
+    "t13_7_business_sql": true,
+    "t13_9_scene_stats": true,
+    "t13_6_recalc": true,
+    "t13_15_rollback_structure": true,
+    "t13_15_smoke_rerun": true
+  },
+  "all_pass": true
+}

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """djtj7 双域终判: .com(已接入8条)池内快照剧名 vs .com.cn 剧名重合 + .com 重试"""
 import io
 import re

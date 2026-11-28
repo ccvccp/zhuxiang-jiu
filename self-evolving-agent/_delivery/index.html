@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自建 AI 模型自进化 Agent 智能体 · 交付总览</title>
+<style>
+  :root{
+    --bg:#f6f8fc; --fg:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --brand:#2563eb; --brand2:#1e3a8a; --ok:#059669; --warn:#d97706; --bad:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI","Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  header{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 65%,#2563eb 100%);color:#fff;padding:56px 32px 40px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  header h1{margin:0 0 10px;font-size:32px;letter-spacing:.5px}
+  header p{margin:0;color:#c7d2fe;max-width:900px}
+  .badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:999px;font-size:12.5px}
+  main{padding:30px 0 70px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:-52px 0 28px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+  .card .k{font-size:12px;color:var(--muted)}
+  .card .v{font-size:26px;font-weight:700;color:var(--brand);margin:6px 0 2px}
+  .card .s{font-size:12px;color:var(--muted)}
+  section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin:18px 0;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+  section h2{margin:0 0 14px;font-size:19px}
+  section h3{margin:22px 0 8px;font-size:15px;color:#334155}
+  p{margin:8px 0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f1f5f9;color:#334155;font-weight:600}
+  tr:hover td{background:#f8fafc}
+  code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px}
+  .muted{color:var(--muted);font-size:13px}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .pill.ok{background:#ecfdf5;color:var(--ok)}
+  .pill.warn{background:#fffbeb;color:var(--warn)}
+  .pill.bad{background:#fef2f2;color:var(--bad)}
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:12px}
+  .shot{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfdff}
+  .shot img{width:100%;display:block;border-radius:8px}
+  .shot .cap{font-size:12px;color:var(--muted);margin-top:8px}
+  .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
+  .link{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg);background:#fbfdff}
+  .link:hover{border-color:#bfdbfe;background:#eff6ff}
+  .link b{display:block;font-size:14px;color:var(--brand2)}
+  .link span{font-size:12px;color:var(--muted)}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;color:#78350f;font-size:13px}
+  footer{color:var(--muted);text-align:center;font-size:12px;padding:10px 0 30px}
+  @media (max-width:700px){header h1{font-size:24px}.cards{margin-top:-36px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>自建 AI 模型自进化 Agent 智能体</h1>
+    <p>架构缺陷感知 · 进化趋势预判 · 规则 + GA/PSO 方案设计 · 理论/仿真/实验验证 · G0–G4 验收门禁</p>
+    <div class="badges">
+      <span class="badge">纯 NumPy 研究原型</span>
+      <span class="badge">54 项测试通过</span>
+      <span class="badge">v1.1 分层门禁口径</span>
+      <span class="badge">可审计 · 可回滚</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cards">
+    <div class="card"><div class="k">演示案例（seed 2）</div><div class="v">+2.20 pp</div><div class="s">准确率 0.8506 → 0.8726</div></div>
+    <div class="card"><div class="k">参数量</div><div class="v">−83.8%</div><div class="s">138,245 → 22,339</div></div>
+    <div class="card"><div class="k">等效计算量</div><div class="v">−84.3%</div><div class="s">0.0687 → 0.0108 ms</div></div>
+    <div class="card"><div class="k">验收门禁</div><div class="v">G0–G4</div><div class="s">硬布尔 · BH-FDR · 审计</div></div>
+  </div>
+
+  <section>
+    <h2>三轮对话，一条可落地的链路</h2>
+    <table>
+      <thead><tr><th style="width:110px">阶段</th><th>输入</th><th>产出</th><th style="width:110px">状态</th></tr></thead>
+      <tbody>
+        <tr><td>第一轮</td><td>论文《自建AI模型自进化Agent智能体》</td><td>纯 NumPy 自建模型、缺陷感知、LSTM+注意力预判、规则+GA/PSO、三级验证、Agent 闭环、五方法对照实验</td><td><span class="pill ok">已运行</span></td></tr>
+        <tr><td>第二轮</td><td>《设计与实施方案》第六章 + 门禁配置 + 标定脚本</td><td>可执行 G0–G4 引擎、噪声感知阈值、BH-FDR、审计、ChangeSpec 示例；修正 10 项问题</td><td><span class="pill ok">已运行</span></td></tr>
+        <tr><td>第三轮</td><td>3%/1pp 还是 5%–10%/1.5pp？</td><td>v1.1 分类型口径 + 显式守护上限；3%/1pp 仅作兜底</td><td><span class="pill ok">已联调</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>研究原型：五方法对照（3 个种子）</h2>
+    <table>
+      <thead><tr><th>方法</th><th>测试准确率</th><th>复合效用</th><th>参数量</th><th>等效延迟</th></tr></thead>
+      <tbody>
+        <tr><td>静态基线</td><td>0.8517 ± 0.0071</td><td>0.7888</td><td>138,245</td><td>0.0687 ms</td></tr>
+        <tr><td>规则驱动</td><td>0.8601 ± 0.0080</td><td>0.7970</td><td>139,781</td><td>0.0687 ms</td></tr>
+        <tr><td>GA 架构搜索</td><td><b>0.8679 ± 0.0050</b></td><td>0.8264</td><td>91,184</td><td>0.0450 ms</td></tr>
+        <tr><td>人工专家</td><td>0.8584 ± 0.0068</td><td><b>0.8336</b></td><td>34,853</td><td>0.0169 ms</td></tr>
+        <tr><td>自进化 Agent</td><td>0.8575 ± 0.0139</td><td>0.8267</td><td>58,652</td><td>0.0289 ms</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Agent 相对静态基线：准确率 +0.58pp、效用 +0.038、参数 −58%；3 个种子下配对 t 检验不显著（p=0.55 / 0.20）。GA 最高准确率、专家最高效用；Agent 的优势是可解释、低评估预算与多目标权衡，不是精度碾压。</p>
+  </section>
+
+  <section>
+    <h2>v1.1 门禁口径：分层，而不是全局二选一</h2>
+    <table>
+      <thead><tr><th>改进类型</th><th>主指标</th><th>单次下限</th></tr></thead>
+      <tbody>
+        <tr><td><code>inference_kernel</code></td><td>decode / TTFT</td><td>decode ≥8%，TTFT ≤−10%</td></tr>
+        <tr><td><code>training_infra</code></td><td>throughput</td><td>≥+5%</td></tr>
+        <tr><td><code>data_recipe</code></td><td>pass@1</td><td>≥+1.5pp</td></tr>
+        <tr><td><code>architecture</code></td><td>pass@1</td><td>≥+1.5pp</td></tr>
+        <tr><td><code>hyperparam</code> / 未分类</td><td>pass@1 / throughput</td><td>≥+1pp / ≥+3%</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">守护上限显式写入：PSI ≤0.05、显存 +3%、错误/越界 ×1.02、P99 +15%、安全违规 0。G3/G4 缺数据时整体 <code>blocked</code>，不静默放行。</p>
+  </section>
+
+  <section>
+    <h2>交付清单截图</h2>
+    <div class="shots">
+      <div class="shot">
+        <img src="screenshots/01_项目文档清单.png" alt="项目文档清单">
+        <div class="cap">项目文档清单：README、实验仪表盘、架构设计、实验报告</div>
+      </div>
+      <div class="shot">
+        <img src="screenshots/02_验收门禁清单.png" alt="验收门禁交付清单">
+        <div class="cap">验收门禁清单：v1.1 配置、验收门禁说明、五级通过裁决</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>快速入口</h2>
+    <div class="links">
+      <a class="link" href="00_对话总结与方案总览.md"><b>对话总结与方案总览</b><span>六轮对话、结论、实测数字与截图内容</span></a>
+      <a class="link" href="01_可落地部署方案.md"><b>可落地部署方案</b><span>环境、安装、CI/CD、运行手册、上线检查清单</span></a>
+      <a class="link" href="research.html"><b>自主研究闭环</b><span>文献→设计→代码→实验→论文→复审，六轮实跑</span></a>
+      <a class="link" href="06_自主研究闭环.md"><b>自主研究说明</b><span>六阶段、H1–H5 结果、投稿层与边界</span></a>
+      <a class="link" href="artifacts/research/submission/manuscript_anonymous.pdf"><b>匿名投稿 PDF</b><span>9 页（8 正文 + 参考文献），含外部复现</span></a>
+      <a class="link" href="docs/验收门禁.md"><b>验收门禁说明</b><span>G0–G4 语义、10 项审计发现、v1.1 决策</span></a>
+      <a class="link" href="docs/架构设计.md"><b>架构设计</b><span>模块、数据契约、算法公式、扩展点</span></a>
+      <a class="link" href="artifacts/experiment/report/index.html"><b>实验仪表盘</b><span>方法对比、精度-成本权衡、统计检验</span></a>
+      <a class="link" href="source/self-evolving-agent/README.md"><b>可运行源码</b><span>纯 NumPy 实现、71 项测试、CLI</span></a>
+      <a class="link" href="acceptance/acceptance_gate_config.v1.1.yaml"><b>v1.1 门禁配置</b><span>分类型 floor、显式守护上限、power/MDE</span></a>
+      <a class="link" href="artifacts/gate/v11_promote.json"><b>五级通过裁决</b><span>完整审计 JSON</span></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="note">
+      <b>诚实声明：</b>本包是研究性实现。论文中的 85.3%→92.7% 等数字来自其原实验环境，本仓库不复刻这些数字；研究原型使用表格基准（1499 条测试样本），生产门禁使用 LLM 指标（TTFT/decode/pass@1/PSI）。两者不可直接比较。墙钟延迟受共享环境影响，主表使用 FLOPs 折算的等效延迟。
+    </div>
+  </section>
+</main>
+
+<footer>selfevo · acceptance gate · 2026-11-06 · 54 tests passed</footer>
+</body>
+</html>

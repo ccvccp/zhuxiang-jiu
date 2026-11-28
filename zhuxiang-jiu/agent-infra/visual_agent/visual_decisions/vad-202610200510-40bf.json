@@ -1,0 +1,76 @@
+{
+  "id": "vad-202610200510-40bf",
+  "scene": "qc",
+  "type": "QC_REVIEW",
+  "priority": "P1",
+  "evidence": {
+    "image_sha256": "b776194ce19c4ec55b58ff01af87ef46243fb3cdaa2f853beda0dd6dc083db19",
+    "phash": "c0838c9c0c030000",
+    "standard": "complaint-appearance-v1",
+    "standard_version": 1,
+    "reference_standard": "企标-QC-2026-2",
+    "overall": "REVIEW",
+    "counts": {
+      "PASS": 0,
+      "REVIEW": 1,
+      "REJECT": 0
+    },
+    "defects": [],
+    "info_words": [
+      "订单",
+      "退款"
+    ],
+    "regions": [
+      {
+        "box": [
+          0.0,
+          0.0,
+          787.5,
+          625.0
+        ],
+        "blocks": 21
+      }
+    ],
+    "pii_hits": [
+      {
+        "type": "phone",
+        "masked": "138****5678"
+      }
+    ],
+    "ocr_chars": 70
+  },
+  "action": {
+    "level": "HUMAN_REVIEW_ONLY",
+    "summary": "[qc/QC_REVIEW] complaint-appearance-v1: 缺陷词 0, 关注区域 1, PII 1 -> REVIEW",
+    "suggestions": [
+      "建议关注区域 1 处(块统计异常, 仅辅助定位)",
+      "检出 PII 1 处, 对外工单必须用脱敏副本: C:\\Users\\ccvcc\\AppData\\Local\\Temp\\complaint_e2e_sanitized.png",
+      "人工定性后执行: qc-confirm <决策ID> --verdict 成立/不成立 --note 原因(回写审计+知识库候选)"
+    ],
+    "ticket_fields": {
+      "现象": "未命中缺陷词典(看图人工判)",
+      "命中词": [],
+      "信息词": [
+        "订单",
+        "退款"
+      ],
+      "建议关注区域": [
+        [
+          0.0,
+          0.0,
+          787.5,
+          625.0
+        ]
+      ],
+      "建议处置": "人工看图定性",
+      "图片SHA256": "b776194ce19c4ec55b58ff01af87ef46243fb3cdaa2f853beda0dd6dc083db19",
+      "对外附件": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\complaint_e2e_sanitized.png"
+    }
+  },
+  "confidence": 0.9,
+  "requires_human_review": true,
+  "created_at": "2026-10-20T05:10:05",
+  "rule_version": "visual-agent-p1",
+  "recorded_at": "2026-10-19T21:10:05+00:00",
+  "kb_candidate": true
+}

@@ -1,0 +1,16 @@
+{
+  "path": "artifacts\\research\\cycle-01\\code\\h1_hybrid_lstm_ridge_69627350fb.py",
+  "module_name": "h1_hybrid_lstm_ridge_69627350fb",
+  "template": "hybrid_predictor.py.tpl",
+  "params": {
+    "RIDGE_LAMBDA": 0.01,
+    "DEFAULT_WEIGHT": 0.5
+  },
+  "syntax_ok": true,
+  "import_ok": true,
+  "classes": [
+    "HybridPredictor"
+  ],
+  "sha256": "69627350fbd6f107c834a6c2b231a8975de6941771b1ad1e212c329fcf493324",
+  "error": null
+}

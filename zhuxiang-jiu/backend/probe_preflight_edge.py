@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """预检层边路单测: ①启发式(空域名库测 bkdjtj) ②robots 根级禁(v.m.chenzhongtech.com)"""
 import io
 import sys

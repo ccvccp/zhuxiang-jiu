@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """DPO 偏好对归集调度器(dpo_collect_scheduler, 蓝图 P4-10 第一批+第三批)
 
 定时批量对齐 repurchase_scan_scheduler 形态:

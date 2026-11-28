@@ -25,6 +25,7 @@ import base64
 b64 = base64.b64encode(INNER.encode()).decode()
 cmd = (f"echo {b64} | base64 -d | "
        f"docker exec -i zhuxiang-backend-1 python -")
+# DEPRECATED(2026-10-27): 跨境新加坡服务器已废弃, 迁移过渡期暂留 IP; 国内迁移完成确认无依赖后整行移除
 r = subprocess.run(["ssh", "root@47.236.61.117", cmd],
                    capture_output=True, text=True, timeout=240)
 print(r.stdout)

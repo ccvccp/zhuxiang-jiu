@@ -1,0 +1,242 @@
+[
+  {
+    "tag": "fix_g2",
+    "gate": "G2_full_offline",
+    "change_spec_id": "CS-AI-2026-102",
+    "note": "原始夹具 G2",
+    "v2_status": "PASS",
+    "v3_status": "PASS",
+    "v2_exit": 0,
+    "v3_exit": 0,
+    "v2_reasons": [],
+    "v3_reasons": [],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "fix_g2_breach",
+    "gate": "G2_full_offline",
+    "change_spec_id": "CS-AI-2026-103",
+    "note": "原始夹具 显存越带",
+    "v2_status": "REJECT",
+    "v3_status": "REJECT",
+    "v2_exit": 1,
+    "v3_exit": 1,
+    "v2_reasons": [
+      "G_GUARDRAIL_BREACH"
+    ],
+    "v3_reasons": [
+      "G_GUARDRAIL_BREACH"
+    ],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "hist_01",
+    "gate": "G2_full_offline",
+    "change_spec_id": "CS-AI-2026-H01",
+    "note": "decode +8 / ttft -8",
+    "v2_status": "PASS",
+    "v3_status": "PASS",
+    "v2_exit": 0,
+    "v3_exit": 0,
+    "v2_reasons": [],
+    "v3_reasons": [],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "hist_02",
+    "gate": "G2_full_offline",
+    "change_spec_id": "CS-AI-2026-H02",
+    "note": "decode +1 / ttft -1（低于效应下限）",
+    "v2_status": "REJECT",
+    "v3_status": "REJECT",
+    "v2_exit": 1,
+    "v3_exit": 1,
+    "v2_reasons": [
+      "M_PRIMARY_BELOW_FLOOR"
+    ],
+    "v3_reasons": [
+      "M_PRIMARY_BELOW_FLOOR"
+    ],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "hist_03",
+    "gate": "G2_full_offline",
+    "change_spec_id": "CS-AI-2026-H03",
+    "note": "pass@1 +0.003（低于效应下限）",
+    "v2_status": "REJECT",
+    "v3_status": "REJECT",
+    "v2_exit": 1,
+    "v3_exit": 1,
+    "v2_reasons": [
+      "M_PRIMARY_BELOW_FLOOR"
+    ],
+    "v3_reasons": [
+      "M_PRIMARY_BELOW_FLOOR"
+    ],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "hist_04",
+    "gate": "G2_full_offline",
+    "change_spec_id": "CS-AI-2026-H04",
+    "note": "显存峰值 ×1.2（门槛越带）",
+    "v2_status": "REJECT",
+    "v3_status": "REJECT",
+    "v2_exit": 1,
+    "v3_exit": 1,
+    "v2_reasons": [
+      "G_GUARDRAIL_BREACH"
+    ],
+    "v3_reasons": [
+      "G_GUARDRAIL_BREACH"
+    ],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "hist_05",
+    "gate": "G2_full_offline",
+    "change_spec_id": "CS-AI-2026-H05",
+    "note": "错误率 ×1.5（门槛越带）",
+    "v2_status": "REJECT",
+    "v3_status": "REJECT",
+    "v2_exit": 1,
+    "v3_exit": 1,
+    "v2_reasons": [
+      "G_GUARDRAIL_BREACH"
+    ],
+    "v3_reasons": [
+      "G_GUARDRAIL_BREACH"
+    ],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "hist_06",
+    "gate": "G2_full_offline",
+    "change_spec_id": "CS-AI-2026-H06",
+    "note": "decode +5 / ttft -5 / pass@1 +0.015",
+    "v2_status": "REJECT",
+    "v3_status": "REJECT",
+    "v2_exit": 1,
+    "v3_exit": 1,
+    "v2_reasons": [
+      "M_PRIMARY_BELOW_FLOOR"
+    ],
+    "v3_reasons": [
+      "M_PRIMARY_BELOW_FLOOR"
+    ],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "hist_07",
+    "gate": "G2_full_offline",
+    "change_spec_id": "CS-AI-2026-H07",
+    "note": "architecture 类型 decode +6",
+    "v2_status": "PASS",
+    "v3_status": "PASS",
+    "v2_exit": 0,
+    "v3_exit": 0,
+    "v2_reasons": [],
+    "v3_reasons": [],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "hist_08",
+    "gate": "G2_full_offline",
+    "change_spec_id": "CS-AI-2026-H08",
+    "note": "hyperparam 类型 decode +4",
+    "v2_status": "REJECT",
+    "v3_status": "REJECT",
+    "v2_exit": 1,
+    "v3_exit": 1,
+    "v2_reasons": [
+      "M_PRIMARY_BELOW_FLOOR"
+    ],
+    "v3_reasons": [
+      "M_PRIMARY_BELOW_FLOOR"
+    ],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "fix_g1_pass_G1",
+    "gate": "G1_proxy",
+    "change_spec_id": "CS-AI-2026-101",
+    "note": "原始夹具 G1_proxy",
+    "v2_status": "PASS",
+    "v3_status": "PASS",
+    "v2_exit": 0,
+    "v3_exit": 0,
+    "v2_reasons": [],
+    "v3_reasons": [],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "fix_g2_G1",
+    "gate": "G1_proxy",
+    "change_spec_id": "CS-AI-2026-102",
+    "note": "原始夹具 G1_proxy",
+    "v2_status": "PASS",
+    "v3_status": "PASS",
+    "v2_exit": 0,
+    "v3_exit": 0,
+    "v2_reasons": [],
+    "v3_reasons": [],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  },
+  {
+    "tag": "fix_g2_breach_G1",
+    "gate": "G1_proxy",
+    "change_spec_id": "CS-AI-2026-103",
+    "note": "原始夹具 G1_proxy",
+    "v2_status": "REJECT",
+    "v3_status": "REJECT",
+    "v2_exit": 1,
+    "v3_exit": 1,
+    "v2_reasons": [
+      "G_GUARDRAIL_BREACH"
+    ],
+    "v3_reasons": [
+      "G_GUARDRAIL_BREACH"
+    ],
+    "same": true,
+    "v3_scene": "website",
+    "v2_schema": "gate/2.0",
+    "v3_schema": "gate/3.0"
+  }
+]

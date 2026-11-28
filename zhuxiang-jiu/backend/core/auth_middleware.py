@@ -153,6 +153,13 @@ PUBLIC_EXACT = {
     # 竹智·Arch-Agent 架构大脑观测面(态势+竹林隐喻态, 游客可查——
     # 对齐 zyh/synapse/zjian 公开 GET 范式; admin 详情仍走 JWT)
     "/api/arch/observe",
+    # Alertmanager 告警回调(routes/pgops_routes.py)。POST 只查 PUBLIC_EXACT
+    # 与 PUBLIC_POST_PATTERNS, 不加这条则 JWTAuthMiddleware 会把回调带的
+    # Authorization: Bearer <PGOPS_ALERT_TOKEN> 当成 JWT 校验并直接 401,
+    # 请求根本到不了路由(prometheus/alertmanager.yml L34-45 的链一直是死的)。
+    # 豁免不等于无鉴权: 安全由路由层的 Token 校验承担, 未配置 env 即拒绝所有
+    # 回调(fail-closed), 与支付/物流回调同一口径。
+    "/api/alert/webhook",
 }
 
 # 公开前缀(仅 GET): 游客浏览类接口
@@ -243,6 +250,10 @@ PUBLIC_GET_PATTERNS = (
 # confirm 不在其中——设计内登录态(X-Member-Id 由 JWT 注入)
 PUBLIC_POST_PATTERNS = (
     re.compile(r"^/api/entry/qr/[^/]+/(scan|exchange|cancel)$"),
+    # Hive 任务平台回调(57章 表 57-2): 平台侧不带用户 JWT, 靠
+    # X-Hive-Ts + X-Hive-Sign 双向 HMAC 验签(密钥 HIVE_SHARED_SECRET,
+    # 未配置时路由层 fail-closed 401)。与支付/物流/告警回调同一口径。
+    re.compile(r"^/api/hive/callback/(review|task)$"),
 )
 
 

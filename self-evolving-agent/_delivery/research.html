@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自主研究闭环 · 文献到论文</title>
+<style>
+  :root{--bg:#f6f8fc;--fg:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#2563eb;--ok:#059669;--bad:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI","Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  header{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:48px 30px 36px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header h1{margin:0 0 8px;font-size:28px}
+  header p{margin:0;color:#c7d2fe}
+  main{padding:28px 0 64px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:-44px 0 24px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+  .card .k{font-size:12px;color:var(--muted)} .card .v{font-size:24px;font-weight:700;color:var(--brand);margin:4px 0}
+  .card .s{font-size:12px;color:var(--muted)}
+  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:16px 0;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+  section h2{margin:0 0 12px;font-size:18px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{background:#f1f5f9}
+  code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px}
+  .ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:600}
+  .muted{color:var(--muted);font-size:13px}
+  .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+  .link{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg);background:#fbfdff}
+  .link:hover{border-color:#bfdbfe;background:#eff6ff}
+  .link b{display:block;color:#1e3a8a}
+  .link span{font-size:12px;color:var(--muted)}
+  .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+  .stage{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfdff;font-size:12.5px;text-align:center}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>自主研究闭环：从文献到论文</h1>
+  <p>文献调研 → 方法设计 → 代码编写 → 实验分析 → 论文撰写 → 自我迭代</p>
+</div></header>
+<main class="wrap">
+  <div class="cards">
+    <div class="card"><div class="k">六轮闭环</div><div class="v">60 s</div><div class="s">第三/四/五/六次为续跑</div></div>
+    <div class="card"><div class="k">H1 混合预判</div><div class="v">+8.7%</div><div class="s">MAE 0.0667 → 0.0609</div></div>
+    <div class="card"><div class="k">H6 第二任务族</div><div class="v">0.0462</div><div class="s">优于岭回归 0.0471 与选权 0.0490</div></div>
+    <div class="card"><div class="k">投稿门禁</div><div class="v">submit</div><div class="s">元评审 3.89 / major revision</div></div>
+  </div>
+
+  <section>
+    <h2>六阶段流水线</h2>
+    <div class="stages">
+      <div class="stage">1. 文献调研<br><span class="muted">BM25 + 缺口</span></div>
+      <div class="stage">2. 方法设计<br><span class="muted">议程 → 规格</span></div>
+      <div class="stage">3. 代码编写<br><span class="muted">模板 + 校验</span></div>
+      <div class="stage">4. 实验分析<br><span class="muted">配对统计</span></div>
+      <div class="stage">5. 论文撰写<br><span class="muted">MD + DOCX</span></div>
+      <div class="stage">6. 自我迭代<br><span class="muted">复审 → 议程</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>六轮实跑结果</h2>
+    <table>
+      <thead><tr><th>假设</th><th>结论</th><th>关键读数</th></tr></thead>
+      <tbody>
+        <tr><td>H1 LSTM+岭回归混合优于单一 LSTM</td><td class="ok">支持（保留）</td><td>MAE 0.0667 → 0.0609（+8.7%），CI 下界 0.0019；未超过岭回归 0.0597</td></tr>
+        <tr><td>H2 提高 floor 降低误接收</td><td class="bad">未支持</td><td>pass@1 误接收 −94.4%，真接收损失 17.9pp；decode 真接收损失 48.8pp</td></tr>
+        <tr><td>H3 多样性选择优于 Top-k</td><td class="bad">未支持</td><td>选中方案真实效用 −0.0012</td></tr>
+        <tr><td>H4 固定 0.1 混合比验证选权更稳</td><td class="ok">单次支持</td><td>MAE 0.0573，验证选权 0.0609，岭回归 0.0597</td></tr>
+        <tr><td>H5 固定 0.1 的多种子稳健性</td><td class="bad">未支持</td><td>10 次划分：固定 0.1 均值 0.0550，验证选权 0.0519</td></tr>
+        <tr><td>H6 固定 0.1 在第二任务族复现</td><td class="ok">支持</td><td>task2：固定 0.1 0.0462，岭回归 0.0471，验证选权 0.0490</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">复审 overall 4.92，decision=revise；H4 由系统在议程耗尽后自动生成，H5 对 H4 做跨划分复核，H6 又在第二任务族上复现。投稿门禁 decision=submit，元评审 3.89 / major_revision，9 页（8 页正文 + 1 页参考文献）。</p>
+  </section>
+
+  <section>
+    <h2>产物与入口</h2>
+    <div class="links">
+      <a class="link" href="06_自主研究闭环.md"><b>自主研究闭环说明</b><span>六阶段、实跑结果、边界</span></a>
+      <a class="link" href="artifacts/research/paper.docx"><b>论文草稿 DOCX</b><span>自动生成的 Markdown/DOCX</span></a>
+      <a class="link" href="artifacts/research/submission/manuscript_anonymous.pdf"><b>匿名投稿 PDF</b><span>9 页（8 正文 + 参考文献），含外部复现</span></a>
+      <a class="link" href="artifacts/research/submission/README.md"><b>投稿包与门禁</b><span>submit / major_revision</span></a>
+      <a class="link" href="artifacts/research/paper.md"><b>论文草稿 Markdown</b><span>含表格与参考文献</span></a>
+      <a class="link" href="artifacts/research/review.json"><b>复审结果</b><span>评分、弱点、下一步</span></a>
+      <a class="link" href="artifacts/research/next_agenda.json"><b>下一轮议程</b><span>无 pending（议程耗尽）</span></a>
+      <a class="link" href="docs/自主研究闭环.md"><b>设计文档</b><span>组件、扩展点、局限</span></a>
+    </div>
+  </section>
+
+  <section>
+    <p class="muted"><b>边界：</b>文献来自本地语料；代码是模板合成；H1 测试样本仅 60 条；H2 是模拟变更流；论文与复审需人工复核。它是研究工程助手，不是可独立投稿的科学家。</p>
+  </section>
+</main>
+<footer>selfevo · autonomous research loop · 2026-11-07</footer>
+</body>
+</html>

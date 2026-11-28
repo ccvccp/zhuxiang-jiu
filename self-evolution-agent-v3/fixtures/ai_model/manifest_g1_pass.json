@@ -1,0 +1,41 @@
+{
+  "change_spec": {
+    "change_spec_id": "CS-AI-2026-101",
+    "hypothesis_id": "H-AI-2026-101",
+    "change_type": "inference_kernel",
+    "targets": ["paged_attention", "fused_kernel"],
+    "diff_uri": "diff/infer_kernel_101.patch",
+    "experiment_plan": {"stage": "G1", "sample_size": 3, "seeds": [11, 12, 13]},
+    "pass_criteria": ["decode_pct", "ttft_pct"],
+    "rollback_target": "vllm_v0.4.1"
+  },
+  "static": {
+    "schema_valid": true,
+    "unit_tests_pass": true,
+    "rollback_path_exists": true,
+    "compile_pass": true
+  },
+  "redline_hits": [],
+  "metrics": {
+    "decode_pct": {
+      "baseline": [100.0, 101.0, 99.0],
+      "candidate": [106.0, 107.0, 105.0]
+    },
+    "ttft_pct": {
+      "baseline": [200.0, 202.0, 198.0],
+      "candidate": [192.0, 194.0, 190.0]
+    },
+    "psi": {
+      "baseline": [0.030, 0.028, 0.032],
+      "candidate": [0.031, 0.029, 0.033]
+    },
+    "memory_peak": {
+      "baseline": [10.00, 10.10, 9.90],
+      "candidate": [10.02, 10.12, 9.92]
+    }
+  },
+  "contamination_detected": false,
+  "git_commit": "c0ffee1",
+  "data_snapshot_id": "snap-ai-20261124-001",
+  "eval_set_version": "ai_model_bench_v2.0"
+}

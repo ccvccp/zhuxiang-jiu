@@ -1,0 +1,15 @@
+{
+  "hypothesis_id": "H3",
+  "title": "多样性验证选择优于纯效用 Top-k",
+  "supported": false,
+  "summary": "多样性选择的选中方案真实效用比 Top-k 高 -0.0012。",
+  "evidence": {
+    "topk_utility": 0.828566581150117,
+    "diversity_utility": 0.8273699227741244,
+    "delta": -0.001196658375992519,
+    "ci_low": -0.0019738456111590944
+  },
+  "caveats": [
+    "候选池为合成分布，未覆盖真实代理评分偏差"
+  ]
+}

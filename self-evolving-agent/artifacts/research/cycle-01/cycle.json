@@ -1,0 +1,169 @@
+{
+  "index": 1,
+  "theme": "噪声感知的自进化 Agent：混合预判与分层验收门禁",
+  "survey_markdown": "# 文献调研：噪声感知的自进化 Agent：混合预判与分层验收门禁\n\n本地语料共 11 条；围绕主题检索到 7 条相关文献。\n\n## 检索结果\n\n| # | 文献 | 年份 | 相关度 | 关键点 |\n| --- | --- | --- | --- | --- |\n| [1] | 自建AI模型自进化Agent智能体设计与实施方案（第六章：验收门禁） | 2026 | 33.04 | 门禁分 G0 静态、G1 代理、G2 全量、G3 影子、G4 灰度五级；通过判据是硬布尔 AND，任一主指标或门槛不过即拒绝 |\n| [2] | 自建AI模型自进化Agent智能体：架构缺陷感知、预判与进化研究 | 2026 | 23.00 | 通过监测指标与数据采集识别性能瓶颈与结构冗余；基于历史数据与当前状态预判进化方向 |\n| [3] | 智能无人蜂群作战系统适应性进化模型仿真研究 | 2023 | 11.98 | 遗传算法可用于复杂系统的适应性进化；个体针对型变异策略能提升进化速度 |\n| [4] | AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery | 2025 | 9.77 | 进化式候选生成与自动评估结合；在算法发现与性能优化任务上展示潜力 |\n| [5] | 基于人工智能代理的负荷态势感知及调控方法 | 2019 | 9.76 | 代理可以在动态环境中持续感知状态并调整策略；时域特征扩展对负荷态势评估有效 |\n| [6] | A Generic Intelligent Agent Design Approach Based on Artificial Neural Networks | 2023 | 7.79 | 神经网络可作为智能代理的通用感知与决策骨架；代理设计需要同时考虑表示能力与计算成本 |\n| [7] | 知识和数据协同驱动的群体智能决策方法研究综述 | 2022 | 6.78 | 单一知识驱动或数据驱动方法在复杂动态环境中都存在覆盖不足；知识与数据协同需要在架构级与算法级同时设计 |\n\n## 研究缺口\n\n- **ref6-g1**（score=0.45，证据 [1]）：阈值多写成固定常数，缺少按评测噪声反推的机制\n- **ref6-g2**（score=0.42，证据 [1]）：不同改进类型的主指标下限缺少统一口径\n- **ref6-g3**（score=0.42，证据 [1]）：G3/G4 的线上数据与离线结论之间缺少自动对齐\n- **ref7-g2**（score=0.31，证据 [2]）：进化预判对当前状态与未来场景的关系建模不足\n- **ref4-g1**（score=0.26，证据 [3]）：进化策略的有效性多在仿真中验证，缺少统一的门禁与统计检验\n\n## 综述\n\n检索结果显示，现有工作集中在 进化、Agent、验收门禁、G0、G1 等方向。其中 自建AI模型自进化Agent智能体设计与实施方案（第六章：验收门禁）（2026）提供了最相关的证据。\n综合来看，最值得推进的缺口是：阈值多写成固定常数，缺少按评测噪声反推的机制；不同改进类型的主指标下限缺少统一口径；G3/G4 的线上数据与离线结论之间缺少自动对齐。这些缺口将作为本轮假设生成的输入。\n\n## 参考文献（本轮检索）\n\n[1] 项目组. 自建AI模型自进化Agent智能体设计与实施方案（第六章：验收门禁）[内部设计文档]. 2026.\n[2] 项目组. 自建AI模型自进化Agent智能体：架构缺陷感知、预判与进化研究[研究论文]. 2026.\n[3] 李志强, 李元龙, 殷来祥, 马向平. 智能无人蜂群作战系统适应性进化模型仿真研究[系统仿真学报]. 2023.\n[4] Alexander Novikov et al.. AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery[arXiv:2506.13131]. 2025.\n[5] 许鹏, 孙毅, 张健, 吕艳霞, 李彬, 祁兵. 基于人工智能代理的负荷态势感知及调控方法[电力系统自动化]. 2019.\n[6] Thierry Noulamo, Alain Djimeli-Tsajio, Roger Kameugne, Jean-Pierre Lienou. A Generic Intelligent Agent Design Approach Based on Artificial Neural Networks[World Journal of Engineering and Technology]. 2023.\n[7] 蒲志强, 易建强, 刘振, 丘腾海, 孙金林, 李非墨. 知识和数据协同驱动的群体智能决策方法研究综述[自动化学报]. 2022.\n",
+  "hypothesis": {
+    "id": "H1",
+    "title": "LSTM 与岭回归的混合预判优于单一 LSTM",
+    "question": "在相同轨迹数据上，将 LSTM 集成与岭回归按验证集权重混合，能否降低留出轨迹的预测 MAE？",
+    "priority": 0.92,
+    "status": "pending",
+    "experiment": "predictor_benchmark",
+    "codegen": "hybrid_predictor",
+    "success_metric": "mae",
+    "expected_direction": "lower",
+    "evidence_gap": "预判模型在小样本轨迹上弱于岭回归，缺少两者结合的验证",
+    "rationale": "LSTM 捕捉时序非线性，岭回归稳定低方差；按验证集选择权重可兼顾两者。"
+  },
+  "method": {
+    "hypothesis_id": "H1",
+    "variant_name": "hybrid_lstm_ridge",
+    "description": "用验证集选择权重的 LSTM 集成 + 岭回归混合预判器",
+    "template": "hybrid_predictor.py.tpl",
+    "params": {
+      "RIDGE_LAMBDA": 0.01,
+      "DEFAULT_WEIGHT": 0.5
+    },
+    "experiment": "predictor_benchmark",
+    "baseline": "LSTM ensemble",
+    "success_criterion": "留出轨迹 MAE 低于 LSTM，且配对 bootstrap 95% CI 下界 > 0"
+  },
+  "code": {
+    "path": "artifacts\\research\\cycle-01\\code\\h1_hybrid_lstm_ridge_69627350fb.py",
+    "module_name": "h1_hybrid_lstm_ridge_69627350fb",
+    "template": "hybrid_predictor.py.tpl",
+    "params": {
+      "RIDGE_LAMBDA": 0.01,
+      "DEFAULT_WEIGHT": 0.5
+    },
+    "syntax_ok": true,
+    "import_ok": true,
+    "classes": [
+      "HybridPredictor"
+    ],
+    "sha256": "69627350fbd6f107c834a6c2b231a8975de6941771b1ad1e212c329fcf493324",
+    "error": null
+  },
+  "experiment": {
+    "experiment": "predictor_benchmark",
+    "hypothesis_id": "H1",
+    "success": true,
+    "metrics": {
+      "test_mae_lstm": 0.06668880662827924,
+      "test_mae_hybrid": 0.06088744799842868,
+      "best_single_mae": 0.059746965763504516,
+      "beats_best_single": false,
+      "relative_improvement": 0.08699148962414494,
+      "best_weight": 0.75,
+      "ci_low": 0.0019131092639341127,
+      "ci_high": 0.009819073943913249,
+      "n_test": 60
+    },
+    "tables": [
+      {
+        "caption": "表 1：留出轨迹上的预测误差",
+        "headers": [
+          "模型",
+          "MAE",
+          "RMSE",
+          "R²"
+        ],
+        "rows": [
+          [
+            "persistence",
+            "0.0692",
+            "0.1018",
+            "-0.183"
+          ],
+          [
+            "ridge",
+            "0.0597",
+            "0.0974",
+            "-0.084"
+          ],
+          [
+            "lstm",
+            "0.0667",
+            "0.0999",
+            "-0.139"
+          ],
+          [
+            "hybrid",
+            "0.0609",
+            "0.0929",
+            "0.014"
+          ]
+        ]
+      }
+    ],
+    "figures": [],
+    "artifacts": [
+      "artifacts\\research\\cycle-01\\predictor_mae.svg",
+      "artifacts\\research\\cycle-01\\predictor_benchmark.json"
+    ],
+    "seconds": 3.0149460999818984,
+    "notes": [
+      "内层验证选择权重 0.75；测试样本 60 条"
+    ],
+    "error": null
+  },
+  "finding": {
+    "hypothesis_id": "H1",
+    "title": "LSTM 与岭回归的混合预判优于单一 LSTM",
+    "supported": true,
+    "summary": "混合预判将留出 MAE 从 0.0667 降至 0.0609（相对改善 8.7%），配对 bootstrap 95% CI 下界为 0.0019。 但未超过最佳单模型（MAE 0.0597），尚不足以证明混合优于岭回归。",
+    "evidence": {
+      "test_mae_lstm": 0.06668880662827924,
+      "test_mae_hybrid": 0.06088744799842868,
+      "best_single_mae": 0.059746965763504516,
+      "beats_best_single": false,
+      "relative_improvement": 0.08699148962414494,
+      "best_weight": 0.75,
+      "ci_low": 0.0019131092639341127,
+      "ci_high": 0.009819073943913249,
+      "n_test": 60
+    },
+    "caveats": [
+      "轨迹来自 48 条合成轨迹，测试样本仅数十条",
+      "混合权重在内层验证集选择，未使用测试集调参；权重选择本身可能过拟合内层验证",
+      "岭回归与 LSTM 的误差差异较小，需在真实数据上复核",
+      "最佳单模型 MAE=0.0597；混合未超过它"
+    ]
+  },
+  "review": {
+    "scores": {
+      "novelty": 4.1,
+      "evidence": 3.3,
+      "rigor": 3.6,
+      "clarity": 4.6,
+      "reproducibility": 3.4
+    },
+    "overall": 3.8,
+    "strengths": [
+      "有 1 个假设得到数据支持，并给出效应量与置信区间",
+      "生成代码全部通过语法与导入校验，可复现",
+      "工程侧有 68 项测试兜底",
+      "论文结构完整，包含相关工作、方法、实验、讨论与有效性威胁"
+    ],
+    "weaknesses": [
+      "研究轮次偏少，结论的稳健性有限",
+      "预判轨迹规模小（48 条），测试样本只有数十条",
+      "H1 虽优于 LSTM，但未超过最佳单模型岭回归，实用性证据不足",
+      "论文由规则化写作器生成，引用与表述仍需人工复核"
+    ],
+    "next_actions": [
+      "继续执行待验证假设：H2, H3",
+      "用团队真实 σ/n 重跑门禁阈值敏感性，替换模拟假设",
+      "把预判实验扩展到 ≥5 个种子与真实轨迹",
+      "补充人工评审与外部基线，降低单一自动指标的风险"
+    ],
+    "decision": "revise",
+    "next_hypotheses": [
+      "H2",
+      "H3"
+    ]
+  },
+  "paper_markdown_path": "artifacts\\research\\cycle-01\\paper.md",
+  "paper_docx_path": "artifacts\\research\\cycle-01\\paper.docx",
+  "seconds": 8.05947589999414
+}

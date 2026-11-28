@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """二轮: 三候选站条目结构解剖"""
 import io
 import re

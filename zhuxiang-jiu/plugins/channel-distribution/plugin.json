@@ -1,0 +1,34 @@
+{
+  "name": "channel-distribution",
+  "version": "0.1.0",
+  "description": "分销铺货、佣金结算与溯源(工具未上线)",
+  "visibility": "internal",
+  "extensions": {
+    "com.doubao": {
+      "display": {
+        "zh": {
+          "name": "渠道分销",
+          "description": "分销铺货、佣金结算与溯源(工具未上线)"
+        }
+      },
+      "icon": "./com.doubao/assets/plugin-icon.png",
+      "mcp_servers": [
+        "channel"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "distribute_product",
+      "status": "planned"
+    },
+    {
+      "name": "settle_commission",
+      "status": "planned"
+    },
+    {
+      "name": "trace_scan",
+      "status": "planned"
+    }
+  ]
+}

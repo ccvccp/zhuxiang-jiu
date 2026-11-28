@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """解析 data-fn-args 属性 → 还原 pageData 结构(Modern.js streaming hydration)"""
 import html
 import io

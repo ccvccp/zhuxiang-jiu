@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """sdc 元数据探测: AI 榜 article→slug 映射 + 详情页 JSON-LD 字段结构"""
 import io
 import json

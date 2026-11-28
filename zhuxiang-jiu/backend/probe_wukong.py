@@ -30,7 +30,7 @@ import sys
 os.environ.setdefault("LOCK_MODE", "asyncio")
 os.environ.setdefault("STORE_MODE", "asyncio")
 
-from drama85_wukong_worker import WukongCollector   # noqa: E402
+from drama85_wukong_worker import WukongCollector
 
 DEMO_PAGE = json.dumps({
     "code": 0, "data": {"list": [

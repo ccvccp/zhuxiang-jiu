@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4090D baseline 满载压测验收报告</title>
+<style>
+:root{--bg:#f5f6f9;--card:#fff;--ink:#15181f;--sub:#5c6472;--line:#e6e9f0;--acc:#2f6fed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+header{background:linear-gradient(135deg,#101725,#1d2a45);color:#fff;border-radius:14px;
+padding:28px 30px;margin-bottom:22px}
+header h1{margin:0 0 6px;font-size:25px;letter-spacing:.4px}
+header .meta{color:#a9b6cf;font-size:13px}
+.v{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:8px;font-weight:600;font-size:14px}
+.v-pass{background:#0f6e4f;color:#d6ffe9}
+.v-warn{background:#8a5a09;color:#ffeccd}
+.v-na{background:#5a6172;color:#e6e9f0}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;
+padding:22px 24px;margin-bottom:18px}
+h2{font-size:17px;margin:0 0 14px;padding-left:10px;border-left:3px solid var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fcfdff}
+.card .k{font-size:12.5px;color:var(--sub)}
+.card .v2{font-size:26px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.card .s{font-size:12px;color:var(--sub)}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+table.t th{background:#f8f9fc;color:var(--sub);font-weight:600;font-size:12.5px}
+table.t td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.t tr:hover td{background:#fbfcff}
+.scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.b{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.b-ok{background:#e3f7ee;color:#0f6e4f}
+.b-bad{background:#fdeceb;color:#b3261e}
+.b-na{background:#eef0f4;color:#5c6472}
+.muted{color:var(--sub)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:840px){.grid2{grid-template-columns:1fr}}
+svg text.ax{font:11px -apple-system,"Segoe UI",sans-serif;fill:#8b93a3}
+svg text.ttl{font:600 12.5px -apple-system,"Segoe UI",sans-serif;fill:#39404f}
+svg text.th{font:11px -apple-system,"Segoe UI",sans-serif;fill:#e0483d}
+ul{margin:8px 0 0;padding-left:22px}
+li{margin:4px 0}
+code{background:#f2f4f8;padding:1px 5px;border-radius:4px;font-size:12.5px}
+pre{background:#101725;color:#d7e0f0;padding:14px;border-radius:8px;overflow:auto;font-size:12.5px}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:26px}
+</style></head><body><div class="wrap">
+
+<header>
+<h1>RTX 4090 D &middot; baseline 常开层满载压测验收报告</h1>
+<div class="meta">
+实例 pro-7932428fc436 (AutoDL Pro / 北京 bj-B2) &nbsp;|&nbsp;
+模型 Qwen2.5-VL-3B-AWQ (AWQ 4bit) &nbsp;|&nbsp;
+路径 ECS <code>127.0.0.1:18093</code> &rarr; 反向 SSH 隧道 &rarr; vLLM <code>:8093</code><br>
+压测窗口 2026-10-30 08:47:40 → 2026-10-30 09:16:42 &nbsp;|&nbsp; 并发 16 &nbsp;|&nbsp; 时长 1800 s &nbsp;|&nbsp; max_tokens 512 &nbsp;|&nbsp; stream=true
+</div>
+<div class="v v-pass">全部 8 项硬指标达标 —— 4090D 通过 baseline 常开层验收</div>
+</header>
+
+<section>
+<h2>一、四项硬指标概览</h2>
+<div class="cards"><div class="card" style="border-top:3px solid #2f6fed"><div class="k">聚合吞吐</div><div class="v2">3627.4 tok/s</div><div class="s">16 并发端到端(含反向隧道)</div></div><div class="card" style="border-top:3px solid #12805c"><div class="k">错误率</div><div class="v2">0.000 %</div><div class="s">32051 / 32051 请求</div></div><div class="card" style="border-top:3px solid #7a48e0"><div class="k">TTFT p95</div><div class="v2">0.064 s</div><div class="s">p50 0.041 / p99 0.082</div></div><div class="card" style="border-top:3px solid #c2620a"><div class="k">显存峰值</div><div class="v2">19913 MiB</div><div class="s">卡容量 24564 MiB (81.1%)</div></div></div>
+</section>
+
+<section>
+<h2>二、验收判据逐项核对</h2>
+<table class="t"><thead><tr><th>硬指标</th><th>验收判据</th><th>实测</th><th>结论</th></tr></thead><tbody><tr><td>错误率</td><td class="muted">&lt; 0.5 %</td><td class="num">0.000 %</td><td><span class="b b-ok">PASS</span></td></tr><tr><td>TTFT p95</td><td class="muted">&lt; 1.5 s</td><td class="num">0.064 s</td><td><span class="b b-ok">PASS</span></td></tr><tr><td>TTFT p99</td><td class="muted">&lt; 3.0 s</td><td class="num">0.082 s</td><td><span class="b b-ok">PASS</span></td></tr><tr><td>聚合吞吐</td><td class="muted">&gt;= 2500 tok/s</td><td class="num">3627.4 tok/s</td><td><span class="b b-ok">PASS</span></td></tr><tr><td>吞吐衰减(后1/3 vs 前1/3)</td><td class="muted">绝对值 &lt; 10 %</td><td class="num">1.810 %</td><td><span class="b b-ok">PASS</span></td></tr><tr><td>显存峰值</td><td class="muted">&lt;= 95 % 卡容量(无 OOM)</td><td class="num">19913 MiB</td><td><span class="b b-ok">PASS</span></td></tr><tr><td>GPU 温度峰值</td><td class="muted">&lt; 83 C(无热墙)</td><td class="num">58.0 C</td><td><span class="b b-ok">PASS</span></td></tr><tr><td>降频样本数</td><td class="muted">= 0 (SM 满频)</td><td class="num">0.0 个</td><td><span class="b b-ok">PASS</span></td></tr></tbody></table>
+<p class="muted" style="margin-top:12px;font-size:13px">
+判据说明：baseline 层承担 7&times;24 常驻底座流量，验收口径以「零错误 + 首 token 可交互 + 长时间满载不衰减不降频」为核心，
+不追求峰值吞吐（峰值由 primary 层 RTX PRO 6000D 承担）。
+</p>
+</section>
+
+<section>
+<h2>三、吞吐时序（每 60 s 窗口）</h2>
+<svg viewBox="0 0 980 230" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="聚合吞吐"><defs><linearGradient id="g9678" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2f6fed" stop-opacity="0.28"/><stop offset="100%" stop-color="#2f6fed" stop-opacity="0.02"/></linearGradient></defs><line x1="48" y1="38.4" x2="932" y2="38.4" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="42.4" class="ax" text-anchor="end">3903</text><line x1="48" y1="76.7" x2="932" y2="76.7" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="80.7" class="ax" text-anchor="end">3218</text><line x1="48" y1="115.0" x2="932" y2="115.0" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="119.0" class="ax" text-anchor="end">2534</text><line x1="48" y1="153.3" x2="932" y2="153.3" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="157.3" class="ax" text-anchor="end">1849</text><line x1="48" y1="191.6" x2="932" y2="191.6" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="195.6" class="ax" text-anchor="end">1165</text><line x1="48" y1="116.9" x2="932" y2="116.9" stroke="#e0483d" stroke-width="1.5" stroke-dasharray="6 4"/><text x="932" y="110.9" class="th" text-anchor="end">判据 2500</text><polygon points="48.0,191.6 48.0,143.6 77.5,54.8 106.9,54.0 136.4,49.0 165.9,59.6 195.3,58.1 224.8,50.0 254.3,52.6 283.7,51.1 313.2,50.3 342.7,52.5 372.1,51.2 401.6,52.0 431.1,51.9 460.5,61.2 490.0,57.9 519.5,50.5 548.9,53.3 578.4,49.5 607.9,52.6 637.3,49.8 666.8,52.7 696.3,50.5 725.7,50.6 755.2,59.7 784.7,57.7 814.1,52.2 843.6,50.6 873.1,52.5 902.5,51.0 932.0,181.0 932.0,191.6" fill="url(#g9678)"/><polyline points="48.0,143.6 77.5,54.8 106.9,54.0 136.4,49.0 165.9,59.6 195.3,58.1 224.8,50.0 254.3,52.6 283.7,51.1 313.2,50.3 342.7,52.5 372.1,51.2 401.6,52.0 431.1,51.9 460.5,61.2 490.0,57.9 519.5,50.5 548.9,53.3 578.4,49.5 607.9,52.6 637.3,49.8 666.8,52.7 696.3,50.5 725.7,50.6 755.2,59.7 784.7,57.7 814.1,52.2 843.6,50.6 873.1,52.5 902.5,51.0 932.0,181.0" fill="none" stroke="#2f6fed" stroke-width="2.2" stroke-linejoin="round"/><text x="48.0" y="222" class="ax" text-anchor="middle">1m</text><text x="136.4" y="222" class="ax" text-anchor="middle">4m</text><text x="224.8" y="222" class="ax" text-anchor="middle">7m</text><text x="313.2" y="222" class="ax" text-anchor="middle">10m</text><text x="401.6" y="222" class="ax" text-anchor="middle">13m</text><text x="490.0" y="222" class="ax" text-anchor="middle">16m</text><text x="578.4" y="222" class="ax" text-anchor="middle">19m</text><text x="666.8" y="222" class="ax" text-anchor="middle">22m</text><text x="755.2" y="222" class="ax" text-anchor="middle">25m</text><text x="843.6" y="222" class="ax" text-anchor="middle">28m</text><text x="932.0" y="222" class="ax" text-anchor="middle">31m</text><text x="48" y="18" class="ttl">聚合吞吐 (tok/s)</text></svg>
+<p class="muted" style="font-size:13px">后 1/3 相对前 1/3 的吞吐衰减：<b>1.81 %</b>。
+衰减接近 0 或为负值代表无热降频、无 KV 碎片累积、无内存泄漏导致的调度退化。</p>
+</section>
+
+<section>
+<h2>四、TTFT 时序（每 60 s 窗口）</h2>
+<svg viewBox="0 0 980 230" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="TTFT"><defs><linearGradient id="g3111" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7a48e0" stop-opacity="0.28"/><stop offset="100%" stop-color="#7a48e0" stop-opacity="0.02"/></linearGradient></defs><line x1="48" y1="38.4" x2="932" y2="38.4" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="42.4" class="ax" text-anchor="end">2</text><line x1="48" y1="76.7" x2="932" y2="76.7" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="80.7" class="ax" text-anchor="end">1</text><line x1="48" y1="115.0" x2="932" y2="115.0" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="119.0" class="ax" text-anchor="end">1</text><line x1="48" y1="153.3" x2="932" y2="153.3" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="157.3" class="ax" text-anchor="end">0</text><line x1="48" y1="191.6" x2="932" y2="191.6" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="195.6" class="ax" text-anchor="end">-0</text><line x1="48" y1="49.0" x2="932" y2="49.0" stroke="#e0483d" stroke-width="1.5" stroke-dasharray="6 4"/><text x="932" y="43.0" class="th" text-anchor="end">判据 p95 1.5s</text><polygon points="48.0,191.6 48.0,180.3 77.5,181.0 106.9,180.9 136.4,181.0 165.9,180.7 195.3,180.8 224.8,180.7 254.3,180.3 283.7,180.3 313.2,180.5 342.7,180.6 372.1,180.7 401.6,180.4 431.1,180.5 460.5,179.9 490.0,180.5 519.5,180.5 548.9,180.4 578.4,180.6 607.9,180.6 637.3,180.8 666.8,180.6 696.3,180.9 725.7,180.8 755.2,180.3 784.7,179.9 814.1,180.2 843.6,180.6 873.1,180.2 902.5,180.3 932.0,180.6 932.0,191.6" fill="url(#g3111)"/><polyline points="48.0,180.3 77.5,181.0 106.9,180.9 136.4,181.0 165.9,180.7 195.3,180.8 224.8,180.7 254.3,180.3 283.7,180.3 313.2,180.5 342.7,180.6 372.1,180.7 401.6,180.4 431.1,180.5 460.5,179.9 490.0,180.5 519.5,180.5 548.9,180.4 578.4,180.6 607.9,180.6 637.3,180.8 666.8,180.6 696.3,180.9 725.7,180.8 755.2,180.3 784.7,179.9 814.1,180.2 843.6,180.6 873.1,180.2 902.5,180.3 932.0,180.6" fill="none" stroke="#7a48e0" stroke-width="2.2" stroke-linejoin="round"/><text x="48.0" y="222" class="ax" text-anchor="middle">1m</text><text x="136.4" y="222" class="ax" text-anchor="middle">4m</text><text x="224.8" y="222" class="ax" text-anchor="middle">7m</text><text x="313.2" y="222" class="ax" text-anchor="middle">10m</text><text x="401.6" y="222" class="ax" text-anchor="middle">13m</text><text x="490.0" y="222" class="ax" text-anchor="middle">16m</text><text x="578.4" y="222" class="ax" text-anchor="middle">19m</text><text x="666.8" y="222" class="ax" text-anchor="middle">22m</text><text x="755.2" y="222" class="ax" text-anchor="middle">25m</text><text x="843.6" y="222" class="ax" text-anchor="middle">28m</text><text x="932.0" y="222" class="ax" text-anchor="middle">31m</text><text x="48" y="18" class="ttl">TTFT (s)</text></svg>
+</section>
+
+<section>
+<h2>五、GPU 侧遥测（4090D 本机 nvidia-smi，5 s 采样）</h2>
+<p class="muted" style="font-size:13px;margin-top:0">
+采样区间 08:53:01 -&gt; 09:17:42 &nbsp;|&nbsp; 有效样本 292 个 &nbsp;|&nbsp;
+降频样本(SM&lt;2700MHz) <b>0</b> &nbsp;|&nbsp; 过热样本(&ge;83C) <b>0</b>
+</p>
+<table class="t"><thead><tr><th>指标</th><th>min</th><th>avg</th><th>p95</th><th>max</th></tr></thead><tbody><tr><td>显存占用 MiB</td><td class="num">19913.0</td><td class="num">19913.0</td><td class="num">19913.0</td><td class="num">19913.0</td></tr><tr><td>GPU 利用率 %</td><td class="num">59.0</td><td class="num">94.5</td><td class="num">100.0</td><td class="num">100.0</td></tr><tr><td>温度 C</td><td class="num">54.0</td><td class="num">56.9</td><td class="num">57.0</td><td class="num">58.0</td></tr><tr><td>功耗 W</td><td class="num">121.3</td><td class="num">290.0</td><td class="num">296.1</td><td class="num">298.6</td></tr><tr><td>SM 频率 MHz</td><td class="num">2775.0</td><td class="num">2775.0</td><td class="num">2775.0</td><td class="num">2775.0</td></tr></tbody></table>
+<div class="grid2" style="margin-top:18px">
+<div><svg viewBox="0 0 980 200" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="GPU 利用率"><defs><linearGradient id="g2012" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#12805c" stop-opacity="0.28"/><stop offset="100%" stop-color="#12805c" stop-opacity="0.02"/></linearGradient></defs><line x1="48" y1="38.4" x2="932" y2="38.4" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="42.4" class="ax" text-anchor="end">103</text><line x1="48" y1="69.2" x2="932" y2="69.2" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="73.2" class="ax" text-anchor="end">92</text><line x1="48" y1="100.0" x2="932" y2="100.0" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="104.0" class="ax" text-anchor="end">82</text><line x1="48" y1="130.8" x2="932" y2="130.8" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="134.8" class="ax" text-anchor="end">72</text><line x1="48" y1="161.6" x2="932" y2="161.6" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="165.6" class="ax" text-anchor="end">61</text><polygon points="48.0,161.6 48.0,46.9 84.8,55.7 121.7,46.9 158.5,46.9 195.3,73.4 232.2,52.8 269.0,52.8 305.8,49.8 342.7,100.0 379.5,52.8 416.3,52.8 453.2,52.8 490.0,46.9 526.8,46.9 563.7,46.9 600.5,76.4 637.3,46.9 674.2,61.6 711.0,52.8 747.8,61.6 784.7,153.1 821.5,52.8 858.3,70.5 895.2,46.9 932.0,52.8 932.0,161.6" fill="url(#g2012)"/><polyline points="48.0,46.9 84.8,55.7 121.7,46.9 158.5,46.9 195.3,73.4 232.2,52.8 269.0,52.8 305.8,49.8 342.7,100.0 379.5,52.8 416.3,52.8 453.2,52.8 490.0,46.9 526.8,46.9 563.7,46.9 600.5,76.4 637.3,46.9 674.2,61.6 711.0,52.8 747.8,61.6 784.7,153.1 821.5,52.8 858.3,70.5 895.2,46.9 932.0,52.8" fill="none" stroke="#12805c" stroke-width="2.2" stroke-linejoin="round"/><text x="48.0" y="192" class="ax" text-anchor="middle">08:53</text><text x="121.7" y="192" class="ax" text-anchor="middle">08:55</text><text x="195.3" y="192" class="ax" text-anchor="middle">08:57</text><text x="269.0" y="192" class="ax" text-anchor="middle">08:59</text><text x="342.7" y="192" class="ax" text-anchor="middle">09:01</text><text x="416.3" y="192" class="ax" text-anchor="middle">09:03</text><text x="490.0" y="192" class="ax" text-anchor="middle">09:05</text><text x="563.7" y="192" class="ax" text-anchor="middle">09:07</text><text x="637.3" y="192" class="ax" text-anchor="middle">09:09</text><text x="711.0" y="192" class="ax" text-anchor="middle">09:11</text><text x="784.7" y="192" class="ax" text-anchor="middle">09:13</text><text x="858.3" y="192" class="ax" text-anchor="middle">09:15</text><text x="932.0" y="192" class="ax" text-anchor="middle">09:17</text><text x="48" y="18" class="ttl">GPU 利用率 (%)</text></svg></div>
+<div><svg viewBox="0 0 980 200" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="温度"><defs><linearGradient id="g7506" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0483d" stop-opacity="0.28"/><stop offset="100%" stop-color="#e0483d" stop-opacity="0.02"/></linearGradient></defs><line x1="48" y1="38.4" x2="932" y2="38.4" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="42.4" class="ax" text-anchor="end">85</text><line x1="48" y1="69.2" x2="932" y2="69.2" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="73.2" class="ax" text-anchor="end">77</text><line x1="48" y1="100.0" x2="932" y2="100.0" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="104.0" class="ax" text-anchor="end">69</text><line x1="48" y1="130.8" x2="932" y2="130.8" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="134.8" class="ax" text-anchor="end">61</text><line x1="48" y1="161.6" x2="932" y2="161.6" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="165.6" class="ax" text-anchor="end">53</text><line x1="48" y1="46.9" x2="932" y2="46.9" stroke="#e0483d" stroke-width="1.5" stroke-dasharray="6 4"/><text x="932" y="40.9" class="th" text-anchor="end">热墙 83C</text><polygon points="48.0,161.6 48.0,145.5 84.8,145.5 121.7,145.5 158.5,145.5 195.3,149.3 232.2,145.5 269.0,145.5 305.8,145.5 342.7,145.5 379.5,145.5 416.3,145.5 453.2,145.5 490.0,145.5 526.8,145.5 563.7,153.1 600.5,145.5 637.3,145.5 674.2,145.5 711.0,141.7 747.8,145.5 784.7,145.5 821.5,145.5 858.3,145.5 895.2,145.5 932.0,145.5 932.0,161.6" fill="url(#g7506)"/><polyline points="48.0,145.5 84.8,145.5 121.7,145.5 158.5,145.5 195.3,149.3 232.2,145.5 269.0,145.5 305.8,145.5 342.7,145.5 379.5,145.5 416.3,145.5 453.2,145.5 490.0,145.5 526.8,145.5 563.7,153.1 600.5,145.5 637.3,145.5 674.2,145.5 711.0,141.7 747.8,145.5 784.7,145.5 821.5,145.5 858.3,145.5 895.2,145.5 932.0,145.5" fill="none" stroke="#e0483d" stroke-width="2.2" stroke-linejoin="round"/><text x="48.0" y="192" class="ax" text-anchor="middle">08:53</text><text x="121.7" y="192" class="ax" text-anchor="middle">08:55</text><text x="195.3" y="192" class="ax" text-anchor="middle">08:57</text><text x="269.0" y="192" class="ax" text-anchor="middle">08:59</text><text x="342.7" y="192" class="ax" text-anchor="middle">09:01</text><text x="416.3" y="192" class="ax" text-anchor="middle">09:03</text><text x="490.0" y="192" class="ax" text-anchor="middle">09:05</text><text x="563.7" y="192" class="ax" text-anchor="middle">09:07</text><text x="637.3" y="192" class="ax" text-anchor="middle">09:09</text><text x="711.0" y="192" class="ax" text-anchor="middle">09:11</text><text x="784.7" y="192" class="ax" text-anchor="middle">09:13</text><text x="858.3" y="192" class="ax" text-anchor="middle">09:15</text><text x="932.0" y="192" class="ax" text-anchor="middle">09:17</text><text x="48" y="18" class="ttl">温度 (C)</text></svg></div>
+</div>
+<div class="grid2" style="margin-top:14px">
+<div><svg viewBox="0 0 980 200" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="功耗"><defs><linearGradient id="g5596" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c2620a" stop-opacity="0.28"/><stop offset="100%" stop-color="#c2620a" stop-opacity="0.02"/></linearGradient></defs><line x1="48" y1="38.4" x2="932" y2="38.4" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="42.4" class="ax" text-anchor="end">297</text><line x1="48" y1="69.2" x2="932" y2="69.2" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="73.2" class="ax" text-anchor="end">293</text><line x1="48" y1="100.0" x2="932" y2="100.0" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="104.0" class="ax" text-anchor="end">288</text><line x1="48" y1="130.8" x2="932" y2="130.8" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="134.8" class="ax" text-anchor="end">284</text><line x1="48" y1="161.6" x2="932" y2="161.6" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="165.6" class="ax" text-anchor="end">280</text><polygon points="48.0,161.6 48.0,99.2 84.8,56.9 121.7,106.2 158.5,62.3 195.3,91.5 232.2,58.4 269.0,90.0 305.8,153.1 342.7,93.8 379.5,116.9 416.3,46.9 453.2,119.2 490.0,115.4 526.8,93.8 563.7,72.3 600.5,80.0 637.3,66.1 674.2,63.1 711.0,86.1 747.8,108.5 784.7,135.4 821.5,91.5 858.3,56.9 895.2,60.7 932.0,101.5 932.0,161.6" fill="url(#g5596)"/><polyline points="48.0,99.2 84.8,56.9 121.7,106.2 158.5,62.3 195.3,91.5 232.2,58.4 269.0,90.0 305.8,153.1 342.7,93.8 379.5,116.9 416.3,46.9 453.2,119.2 490.0,115.4 526.8,93.8 563.7,72.3 600.5,80.0 637.3,66.1 674.2,63.1 711.0,86.1 747.8,108.5 784.7,135.4 821.5,91.5 858.3,56.9 895.2,60.7 932.0,101.5" fill="none" stroke="#c2620a" stroke-width="2.2" stroke-linejoin="round"/><text x="48.0" y="192" class="ax" text-anchor="middle">08:53</text><text x="121.7" y="192" class="ax" text-anchor="middle">08:55</text><text x="195.3" y="192" class="ax" text-anchor="middle">08:57</text><text x="269.0" y="192" class="ax" text-anchor="middle">08:59</text><text x="342.7" y="192" class="ax" text-anchor="middle">09:01</text><text x="416.3" y="192" class="ax" text-anchor="middle">09:03</text><text x="490.0" y="192" class="ax" text-anchor="middle">09:05</text><text x="563.7" y="192" class="ax" text-anchor="middle">09:07</text><text x="637.3" y="192" class="ax" text-anchor="middle">09:09</text><text x="711.0" y="192" class="ax" text-anchor="middle">09:11</text><text x="784.7" y="192" class="ax" text-anchor="middle">09:13</text><text x="858.3" y="192" class="ax" text-anchor="middle">09:15</text><text x="932.0" y="192" class="ax" text-anchor="middle">09:17</text><text x="48" y="18" class="ttl">功耗 (W)</text></svg></div>
+<div><svg viewBox="0 0 980 200" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SM 频率"><defs><linearGradient id="g1805" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f7b8a" stop-opacity="0.28"/><stop offset="100%" stop-color="#0f7b8a" stop-opacity="0.02"/></linearGradient></defs><line x1="48" y1="38.4" x2="932" y2="38.4" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="42.4" class="ax" text-anchor="end">2775</text><line x1="48" y1="69.2" x2="932" y2="69.2" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="73.2" class="ax" text-anchor="end">2775</text><line x1="48" y1="100.0" x2="932" y2="100.0" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="104.0" class="ax" text-anchor="end">2775</text><line x1="48" y1="130.8" x2="932" y2="130.8" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="134.8" class="ax" text-anchor="end">2775</text><line x1="48" y1="161.6" x2="932" y2="161.6" stroke="#e6e9f0" stroke-width="1"/><text x="40" y="165.6" class="ax" text-anchor="end">2775</text><polygon points="48.0,161.6 48.0,100.0 84.8,100.0 121.7,100.0 158.5,100.0 195.3,100.0 232.2,100.0 269.0,100.0 305.8,100.0 342.7,100.0 379.5,100.0 416.3,100.0 453.2,100.0 490.0,100.0 526.8,100.0 563.7,100.0 600.5,100.0 637.3,100.0 674.2,100.0 711.0,100.0 747.8,100.0 784.7,100.0 821.5,100.0 858.3,100.0 895.2,100.0 932.0,100.0 932.0,161.6" fill="url(#g1805)"/><polyline points="48.0,100.0 84.8,100.0 121.7,100.0 158.5,100.0 195.3,100.0 232.2,100.0 269.0,100.0 305.8,100.0 342.7,100.0 379.5,100.0 416.3,100.0 453.2,100.0 490.0,100.0 526.8,100.0 563.7,100.0 600.5,100.0 637.3,100.0 674.2,100.0 711.0,100.0 747.8,100.0 784.7,100.0 821.5,100.0 858.3,100.0 895.2,100.0 932.0,100.0" fill="none" stroke="#0f7b8a" stroke-width="2.2" stroke-linejoin="round"/><text x="48.0" y="192" class="ax" text-anchor="middle">08:53</text><text x="121.7" y="192" class="ax" text-anchor="middle">08:55</text><text x="195.3" y="192" class="ax" text-anchor="middle">08:57</text><text x="269.0" y="192" class="ax" text-anchor="middle">08:59</text><text x="342.7" y="192" class="ax" text-anchor="middle">09:01</text><text x="416.3" y="192" class="ax" text-anchor="middle">09:03</text><text x="490.0" y="192" class="ax" text-anchor="middle">09:05</text><text x="563.7" y="192" class="ax" text-anchor="middle">09:07</text><text x="637.3" y="192" class="ax" text-anchor="middle">09:09</text><text x="711.0" y="192" class="ax" text-anchor="middle">09:11</text><text x="784.7" y="192" class="ax" text-anchor="middle">09:13</text><text x="858.3" y="192" class="ax" text-anchor="middle">09:15</text><text x="932.0" y="192" class="ax" text-anchor="middle">09:17</text><text x="48" y="18" class="ttl">SM 频率 (MHz)</text></svg></div>
+</div>
+</section>
+
+<section>
+<h2>六、数据口径与已知偏差（如实披露）</h2>
+<table class="t"><thead><tr><th>项</th><th>问题</th><th>处理方式</th><th>对结论的影响</th></tr></thead><tbody>
+<tr>
+<td>GPU 遥测时间窗</td>
+<td>采样器持续到 09:17:47 -&gt; 09:30:14，超出压测结束时刻 09:17:42，尾部含 148 个空载样本
+（SM 210 MHz、util 0%、28–34 C）。未过滤时会误报「降频样本 67 个」。</td>
+<td>按 <code>BENCH-START + wall_s</code> 算出上界 09:17:42，切分 load / idle 两段，
+<b>全部统计只用 load 段 292 个样本</b>（原始 440 个）。</td>
+<td><b>决定性</b>：不过滤会给 baseline 判假 FAIL。</td>
+</tr>
+<tr>
+<td>GPU 遥测覆盖率</td>
+<td>压测 08:47:40 起跑，采样器 08:53:01 才启动，<b>前约 5.5 分钟无 GPU 遥测</b>。
+该时段由 PROGRESS 日志与吞吐曲线间接佐证（无错误、吞吐正常爬升）。</td>
+<td>报告标注覆盖区间，不外推、不填补。</td>
+<td>覆盖率 24.7 / 30.0 min ≈ 82%，不影响「无热降频」结论
+（温度全程 54–58 C，距 83 C 热墙有 25 C 余量，不存在前段过热后段回落的可能）。</td>
+</tr>
+<tr>
+<td>吞吐衰减口径</td>
+<td>原始 <code>throughput_decay_pct_last_third_vs_first = -1.81 %</code>
+把首窗（587 req）与末窗（399 req）两个不足 60 s 的部分窗口算进去了。</td>
+<td>剔除首末窗后按 29 个完整窗口重算：<b>0.12 %</b>；
+稳态波动区间 <b>3496–3714 tok/s</b>。</td>
+<td>两个口径都远小于 10% 判据，结论一致（无衰减）。</td>
+</tr>
+<tr>
+<td>windows[].min 字段</td>
+<td>JSON 中 31 个窗口的 <code>min</code> 为 -29878019 一类负值垃圾
+（<code>_start_wall</code> 初值 0 导致的窗口序号计算溢出）。</td>
+<td>图表横轴改用窗口自然序号，不读该字段。</td>
+<td>无。仅字段脏，<code>agg_tok_s</code> / <code>ttft_p95</code> / <code>req</code> / <code>err</code> 均正确。</td>
+</tr>
+<tr>
+<td>Sentinel 健康判定</td>
+<td><code>GET http://127.0.0.1:8000/health</code> 返回 <b>404</b>，
+但 Sentinel 仍报 <code>gw_healthy=True</code>。</td>
+<td>本次压测不依赖该判定（客户端直连 18093），仅记录现象。</td>
+<td>无（本次）。但属真实缺陷：健康探测口径失真会让 failover 误判。
+已由 <b>tier-05</b> 修正 —— Gateway <code>/health</code> 改为回报<b>实际服务端点</b>
+（<code>llm_serving</code>）而非回显配置值，2026-10-30 14:13 线上验收通过。</td>
+</tr>
+<tr>
+<td>生产流量</td>
+<td>压测期间 <code>last_req=2026-10-29T23:07:58</code>，
+primary(6000D) 与 backup(6000) 均 shutdown，<b>无真实业务流量叠加</b>。</td>
+<td>本次为独占满载基准，非混部压测。</td>
+<td>指标偏乐观（无争抢）。tier-05 多端点路由已于同日 14:13 上线，混部表现待后续另测。</td>
+</tr>
+<tr>
+<td>采集时点 vs 路由修复</td>
+<td>本压测数据采集于 <b>2026-10-30 08:47–09:17</b>，<b>早于</b>同日 14:13 的 tier-05 路由修复。
+修复前 Gateway 指向已死的 18091，生产请求全部静默降级到 <code>【本地降级模式】</code>。</td>
+<td>压测客户端<b>直连 18093</b>，不经 Gateway <code>:8090</code>，
+因此吞吐 / TTFT / 延迟指标<b>未被降级路径污染</b>，仍代表 4090D baseline 层真实服务能力。</td>
+<td>无（对本报告结论）。受影响的是「修复前生产流量」维度，该维度已由 tier-05 修复并验收。</td>
+</tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>七、延迟分布明细</h2>
+<table class="t"><thead><tr><th>延迟维度</th><th>avg</th><th>p50</th><th>p90</th><th>p95</th><th>p99</th><th>max</th></tr></thead><tbody><tr><td>TTFT (首 token)</td><td class="num">0.047</td><td class="num">0.041</td><td class="num">0.058</td><td class="num">0.064</td><td class="num">0.082</td><td class="num">2.827</td></tr><tr><td>端到端时延</td><td class="num">0.899</td><td class="num">0.666</td><td class="num"><span class="muted">缺失</span></td><td class="num">2.175</td><td class="num">2.224</td><td class="num">6.687</td></tr></tbody></table>
+<p class="muted" style="font-size:13px">
+单请求解码速率 avg <b>245.6</b> tok/s、p95 <b>257.6</b> tok/s；
+token 统计 in <b>3004704</b> / out <b>6536447</b>；请求速率 <b>1067.2</b> req/min。
+</p>
+</section>
+
+<section>
+<h2>八、压测过程日志（PROGRESS 逐分钟）</h2>
+<div class="scroll"><table class="t"><thead><tr><th>时刻</th><th>elapsed</th><th>累计请求</th><th>成功</th><th>失败</th><th>窗口聚合吞吐</th></tr></thead><tbody><tr><td>08:48:41</td><td class="num">60s</td><td class="num">968</td><td class="num">968</td><td class="num">0</td><td class="num">3245.7 tok/s</td></tr><tr><td>08:49:41</td><td class="num">120s</td><td class="num">2034</td><td class="num">2034</td><td class="num">0</td><td class="num">3444.2 tok/s</td></tr><tr><td>08:50:41</td><td class="num">180s</td><td class="num">3099</td><td class="num">3099</td><td class="num">0</td><td class="num">3511.7 tok/s</td></tr><tr><td>08:51:41</td><td class="num">240s</td><td class="num">4174</td><td class="num">4174</td><td class="num">0</td><td class="num">3554.2 tok/s</td></tr><tr><td>08:52:41</td><td class="num">300s</td><td class="num">5184</td><td class="num">5184</td><td class="num">0</td><td class="num">3532.2 tok/s</td></tr><tr><td>08:53:41</td><td class="num">360s</td><td class="num">6263</td><td class="num">6263</td><td class="num">0</td><td class="num">3555.0 tok/s</td></tr><tr><td>08:54:41</td><td class="num">420s</td><td class="num">7345</td><td class="num">7345</td><td class="num">0</td><td class="num">3572.3 tok/s</td></tr><tr><td>08:55:41</td><td class="num">480s</td><td class="num">8436</td><td class="num">8436</td><td class="num">0</td><td class="num">3583.0 tok/s</td></tr><tr><td>08:56:41</td><td class="num">540s</td><td class="num">9515</td><td class="num">9515</td><td class="num">0</td><td class="num">3595.2 tok/s</td></tr><tr><td>08:57:41</td><td class="num">600s</td><td class="num">10601</td><td class="num">10601</td><td class="num">0</td><td class="num">3601.5 tok/s</td></tr><tr><td>08:58:41</td><td class="num">660s</td><td class="num">11690</td><td class="num">11690</td><td class="num">0</td><td class="num">3608.3 tok/s</td></tr><tr><td>08:59:41</td><td class="num">720s</td><td class="num">12768</td><td class="num">12768</td><td class="num">0</td><td class="num">3612.9 tok/s</td></tr><tr><td>09:00:41</td><td class="num">780s</td><td class="num">13843</td><td class="num">13843</td><td class="num">0</td><td class="num">3616.1 tok/s</td></tr><tr><td>09:01:41</td><td class="num">840s</td><td class="num">14884</td><td class="num">14884</td><td class="num">0</td><td class="num">3611.6 tok/s</td></tr><tr><td>09:02:41</td><td class="num">900s</td><td class="num">15923</td><td class="num">15923</td><td class="num">0</td><td class="num">3603.8 tok/s</td></tr><tr><td>09:03:41</td><td class="num">960s</td><td class="num">17000</td><td class="num">17000</td><td class="num">0</td><td class="num">3607.3 tok/s</td></tr><tr><td>09:04:41</td><td class="num">1020s</td><td class="num">18082</td><td class="num">18082</td><td class="num">0</td><td class="num">3610.6 tok/s</td></tr><tr><td>09:05:41</td><td class="num">1080s</td><td class="num">19162</td><td class="num">19162</td><td class="num">0</td><td class="num">3614.0 tok/s</td></tr><tr><td>09:06:41</td><td class="num">1140s</td><td class="num">20238</td><td class="num">20238</td><td class="num">0</td><td class="num">3616.6 tok/s</td></tr><tr><td>09:07:41</td><td class="num">1200s</td><td class="num">21325</td><td class="num">21325</td><td class="num">0</td><td class="num">3619.7 tok/s</td></tr><tr><td>09:08:42</td><td class="num">1260s</td><td class="num">22403</td><td class="num">22403</td><td class="num">0</td><td class="num">3621.3 tok/s</td></tr><tr><td>09:09:42</td><td class="num">1320s</td><td class="num">23485</td><td class="num">23485</td><td class="num">0</td><td class="num">3624.8 tok/s</td></tr><tr><td>09:10:42</td><td class="num">1380s</td><td class="num">24557</td><td class="num">24557</td><td class="num">0</td><td class="num">3627.4 tok/s</td></tr><tr><td>09:11:42</td><td class="num">1440s</td><td class="num">25633</td><td class="num">25633</td><td class="num">0</td><td class="num">3629.5 tok/s</td></tr><tr><td>09:12:42</td><td class="num">1500s</td><td class="num">26639</td><td class="num">26639</td><td class="num">0</td><td class="num">3620.7 tok/s</td></tr><tr><td>09:13:42</td><td class="num">1560s</td><td class="num">27709</td><td class="num">27709</td><td class="num">0</td><td class="num">3622.1 tok/s</td></tr><tr><td>09:14:42</td><td class="num">1620s</td><td class="num">28784</td><td class="num">28784</td><td class="num">0</td><td class="num">3624.0 tok/s</td></tr><tr><td>09:15:42</td><td class="num">1680s</td><td class="num">29874</td><td class="num">29874</td><td class="num">0</td><td class="num">3624.9 tok/s</td></tr><tr><td>09:16:42</td><td class="num">1740s</td><td class="num">30955</td><td class="num">30955</td><td class="num">0</td><td class="num">3627.3 tok/s</td></tr></tbody></table></div>
+</section>
+
+<section>
+<h2>九、GPU 采样明细（60 s 抽稀，仅满载段）</h2>
+<div class="scroll"><table class="t"><thead><tr><th>时刻</th><th>显存 MiB</th><th>利用率 %</th><th>温度 C</th><th>功耗 W</th><th>SM MHz</th></tr></thead><tbody><tr><td>08:53:01</td><td class="num">19913</td><td class="num">100</td><td class="num">57</td><td class="num">288.6</td><td class="num">2775</td></tr><tr><td>08:54:02</td><td class="num">19913</td><td class="num">97</td><td class="num">57</td><td class="num">294.1</td><td class="num">2775</td></tr><tr><td>08:55:03</td><td class="num">19913</td><td class="num">100</td><td class="num">57</td><td class="num">287.7</td><td class="num">2775</td></tr><tr><td>08:56:04</td><td class="num">19913</td><td class="num">100</td><td class="num">57</td><td class="num">293.4</td><td class="num">2775</td></tr><tr><td>08:57:05</td><td class="num">19913</td><td class="num">91</td><td class="num">56</td><td class="num">289.6</td><td class="num">2775</td></tr><tr><td>08:58:06</td><td class="num">19913</td><td class="num">98</td><td class="num">57</td><td class="num">293.9</td><td class="num">2775</td></tr><tr><td>08:59:08</td><td class="num">19913</td><td class="num">98</td><td class="num">57</td><td class="num">289.8</td><td class="num">2775</td></tr><tr><td>09:00:09</td><td class="num">19913</td><td class="num">99</td><td class="num">57</td><td class="num">281.6</td><td class="num">2775</td></tr><tr><td>09:01:10</td><td class="num">19913</td><td class="num">82</td><td class="num">57</td><td class="num">289.3</td><td class="num">2775</td></tr><tr><td>09:02:11</td><td class="num">19913</td><td class="num">98</td><td class="num">57</td><td class="num">286.3</td><td class="num">2775</td></tr><tr><td>09:03:12</td><td class="num">19913</td><td class="num">98</td><td class="num">57</td><td class="num">295.4</td><td class="num">2775</td></tr><tr><td>09:04:13</td><td class="num">19913</td><td class="num">98</td><td class="num">57</td><td class="num">286.0</td><td class="num">2775</td></tr><tr><td>09:05:14</td><td class="num">19913</td><td class="num">100</td><td class="num">57</td><td class="num">286.5</td><td class="num">2775</td></tr><tr><td>09:06:15</td><td class="num">19913</td><td class="num">100</td><td class="num">57</td><td class="num">289.3</td><td class="num">2775</td></tr><tr><td>09:07:16</td><td class="num">19913</td><td class="num">100</td><td class="num">55</td><td class="num">292.1</td><td class="num">2775</td></tr><tr><td>09:08:17</td><td class="num">19913</td><td class="num">90</td><td class="num">57</td><td class="num">291.1</td><td class="num">2775</td></tr><tr><td>09:09:18</td><td class="num">19913</td><td class="num">100</td><td class="num">57</td><td class="num">292.9</td><td class="num">2775</td></tr><tr><td>09:10:19</td><td class="num">19913</td><td class="num">95</td><td class="num">57</td><td class="num">293.3</td><td class="num">2775</td></tr><tr><td>09:11:21</td><td class="num">19913</td><td class="num">98</td><td class="num">58</td><td class="num">290.3</td><td class="num">2775</td></tr><tr><td>09:12:22</td><td class="num">19913</td><td class="num">95</td><td class="num">57</td><td class="num">287.4</td><td class="num">2775</td></tr><tr><td>09:13:23</td><td class="num">19913</td><td class="num">64</td><td class="num">57</td><td class="num">283.9</td><td class="num">2775</td></tr><tr><td>09:14:24</td><td class="num">19913</td><td class="num">98</td><td class="num">57</td><td class="num">289.6</td><td class="num">2775</td></tr><tr><td>09:15:25</td><td class="num">19913</td><td class="num">92</td><td class="num">57</td><td class="num">294.1</td><td class="num">2775</td></tr><tr><td>09:16:26</td><td class="num">19913</td><td class="num">100</td><td class="num">57</td><td class="num">293.6</td><td class="num">2775</td></tr><tr><td>09:17:27</td><td class="num">19913</td><td class="num">98</td><td class="num">57</td><td class="num">288.3</td><td class="num">2775</td></tr></tbody></table></div>
+</section>
+
+<section>
+<h2>十、测试方法学与环境</h2>
+<ul>
+<li><b>压测客户端</b>：ECS 侧 <code>D:\ubts\bench_4090d.py</code>（Python 3.12.10 + httpx 0.28.1），
+ThreadPoolExecutor 16 worker，每 worker 独占 <code>httpx.Client(max_connections=8)</code>。</li>
+<li><b>脱离进程树</b>：经 <code>schtasks</code> 一次性任务 <code>BENCH4090D</code> 拉起，
+避免云助手命令超时回收压测进程；云助手仅负责投递与轮询日志。</li>
+<li><b>真实生产路径</b>：请求打 ECS <code>localhost:18093</code>，经 autossh 反向隧道落到 AutoDL vLLM <code>:8093</code>，
+测得的是端到端指标（含隧道开销），而非裸机指标。</li>
+<li><b>Token 计数</b>：<code>stream=true</code> + <code>stream_options.include_usage=true</code>，
+取服务端返回的精确 usage，非本地估算。</li>
+<li><b>TTFT 定义</b>：请求发出到首个含 <code>delta.content</code> 的 chunk 到达时刻。</li>
+<li><b>负载模型</b>：8 条中文 UBTS 业务风格 prompt 轮转（合同断言抽取 / 投诉工单结构化 / 年份酒国标 /
+SKU 补货判断 / 详情页文案 / 逻辑矛盾判定 / 客服对话摘要 / 会员分层设计），贴近真实流量分布。</li>
+<li><b>并发取值依据</b>：16 = vLLM 启动参数 <code>--max-num-seqs 16</code>，正好打满调度批而不排队溢出。</li>
+<li><b>预热</b>：3 次 warmup 请求，之后清空记录再计时，剔除 CUDA graph capture / KV 首次分配开销。</li>
+<li><b>vLLM 启动参数</b>：<code>--gpu-memory-utilization 0.90 --max-model-len 8192 --max-num-seqs 16
+--enable-auto-tool-choice --tool-call-parser hermes</code>，并注入 <code>VLLM_USE_FLASHINFER_SAMPLER=0</code>
+（该机 <code>nvcc</code> 过旧不认 <code>--compress-mode=size</code>，flashinfer JIT 必挂）。</li>
+</ul>
+</section>
+
+<section>
+<h2>十一、三层 GPU 架构定位与后续动作</h2>
+<table class="t"><thead><tr><th>层</th><th>卡型</th><th>实例</th><th>role</th><th>端点</th><th>状态</th></tr></thead><tbody>
+<tr><td>底座</td><td>RTX 4090 D 24G</td><td>pro-7932428fc436</td><td><code>baseline</code></td>
+<td>18093</td><td><b style="color:#0f6e4f">压测通过</b></td></tr>
+<tr><td>主力</td><td>RTX PRO 6000D</td><td>pro-79299cfc3695</td><td><code>primary</code></td>
+<td>18091</td><td>按需开关机</td></tr>
+<tr><td>冷备</td><td>RTX PRO 6000 96G</td><td>pro-7931fa69b67f</td><td><code>backup</code></td>
+<td>18092</td><td>shutdown 待纳管</td></tr>
+</tbody></table>
+<ul>
+<li>4090D 已在 <code>sentinel_config.json</code> 登记为 <code>role=baseline, pin=true,
+idle_shutdown_min=0</code>，Sentinel 只探测记账、不参与关机决策 —— 常开不关机。</li>
+<li><b>已完成 tier-05</b>（2026-10-30 14:13 部署并线上验收）：Gateway 由单端点
+<code>omni.llm.base_url</code> 升级为 <code>omni.llm.endpoints[]</code> 请求级 fail-through 优先级路由；
+Sentinel 去掉 <code>get_inst(role)</code> 硬编码，改为 tier 查表（<code>route_candidates</code>）
++ <code>reconcile_endpoint</code> 作为路由单一真相（role 只管电源策略，tier 只管流量优先级）。
+验收证据：<code>/health</code> 报 <code>llm_serving=http://127.0.0.1:18093/v1</code>；ROUTE 日志
+<code>candidates=4090D(t10) 6000D(t20!) 6000(t30!)</code>；真实推理 HTTP 200 且 <code>DEGRADED-NO</code>；
+审计表 <code>llm_endpoint=18093 status=OK</code>；<b>成本红线守住</b> —— 6000D 与 6000 96G 全程
+<code>power=off</code>、<code>actions_today=0</code>，冷备未被唤醒计费。</li>
+<li>待办 <b>health_down_since 消费方</b>：字段已记录但尚无决策逻辑消费，属遗留项。</li>
+<li>待办 <b>96G 冷备纳管</b>：power_on &rarr; 复用 AutoFS 模型 &rarr; vLLM 8094 / 隧道 18094 &rarr; config 增 standby。</li>
+<li>模型成熟后将 6000D 由按需转常开，4090D 退为兜底底座。</li>
+</ul>
+</section>
+
+<footer>UBTS 三层 GPU 调度体系 &middot; baseline 层验收 &middot; 报告由 gen_bench_report.py 自动生成</footer>
+</div></body></html>

@@ -1,0 +1,170 @@
+{
+  "schema_version": "gate/2.0",
+  "scene": "ai_model",
+  "gate": "G2_full_offline",
+  "change_spec_id": "CS-AI-2026-103",
+  "change_type": "inference_kernel",
+  "status": "REJECT",
+  "exit_code": 1,
+  "reasons": [
+    "G_GUARDRAIL_BREACH"
+  ],
+  "reason_details": [
+    {
+      "code": "G_GUARDRAIL_BREACH",
+      "detail": "memory_peak 恶化 1.5 超过容差 1"
+    }
+  ],
+  "metrics": {
+    "psi": {
+      "role": "guardrail",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 5,
+      "baseline_mean": 0.03,
+      "candidate_mean": 0.031,
+      "gain": -0.001,
+      "ci95": [
+        -0.001,
+        -0.001
+      ],
+      "p_value": 1.0,
+      "sigma_native": 0.03,
+      "se": 0.013416,
+      "guardrail": {
+        "mode": "abs",
+        "tolerance": 0.05,
+        "tolerance_native": 0.05,
+        "worsen_native": 0.001,
+        "floor_native": 0.05,
+        "breached": false
+      }
+    },
+    "memory_peak": {
+      "role": "guardrail",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 5,
+      "baseline_mean": 10.0,
+      "candidate_mean": 11.5,
+      "gain": -1.5,
+      "ci95": [
+        -1.5,
+        -1.5
+      ],
+      "p_value": 1.0,
+      "sigma_native": 0.15,
+      "se": 0.067082,
+      "guardrail": {
+        "mode": "ratio",
+        "tolerance": 0.1,
+        "tolerance_native": 1.0,
+        "worsen_native": 1.5,
+        "floor_native": 1.0,
+        "breached": true
+      }
+    },
+    "error_rate": {
+      "role": "guardrail",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 5,
+      "baseline_mean": 0.02,
+      "candidate_mean": 0.019,
+      "gain": 0.001,
+      "ci95": [
+        0.001,
+        0.001
+      ],
+      "p_value": 0.0,
+      "sigma_native": 0.0008,
+      "se": 0.000358,
+      "guardrail": {
+        "mode": "ratio",
+        "tolerance": 0.1,
+        "tolerance_native": 0.002,
+        "worsen_native": -0.001,
+        "floor_native": 0.002,
+        "breached": false
+      }
+    },
+    "oob_rate": {
+      "role": "guardrail",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 5,
+      "baseline_mean": 0.005,
+      "candidate_mean": 0.004,
+      "gain": 0.001,
+      "ci95": [
+        0.001,
+        0.001
+      ],
+      "p_value": 0.0,
+      "sigma_native": 0.005,
+      "se": 0.002236,
+      "guardrail": {
+        "mode": "abs",
+        "tolerance": 0.01,
+        "tolerance_native": 0.01,
+        "worsen_native": -0.001,
+        "floor_native": 0.01,
+        "breached": false
+      }
+    }
+  },
+  "threshold_snapshot": {
+    "calibration_mode": "noise_aware",
+    "alpha": 0.05,
+    "power": 0.8,
+    "per_metric": {
+      "psi": {
+        "n": 5,
+        "se": 0.013416,
+        "noise": {
+          "sigma": 0.03,
+          "n": 3,
+          "unit": "abs"
+        }
+      },
+      "memory_peak": {
+        "n": 5,
+        "se": 0.067082,
+        "noise": {
+          "sigma": 0.15,
+          "n": 3,
+          "unit": "GB"
+        }
+      },
+      "error_rate": {
+        "n": 5,
+        "se": 0.000358,
+        "noise": {
+          "sigma": 0.0008,
+          "n": 5,
+          "unit": "ratio"
+        }
+      },
+      "oob_rate": {
+        "n": 5,
+        "se": 0.002236,
+        "noise": {
+          "sigma": 0.005,
+          "n": 5,
+          "unit": "ratio"
+        }
+      }
+    }
+  },
+  "warnings": [],
+  "audit": {
+    "config_sha256": "14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b",
+    "overlay_sha256": null,
+    "manifest_sha256": "f5fac1321985fca2c0534880a8ad1f93d243817d0ad1f7331e6d524f4123b59d",
+    "git_commit": "c0ffee3",
+    "data_snapshot_id": "snap-ai-20261124-001",
+    "eval_set_version": "ai_model_bench_v2.0",
+    "generated_at": "2026-11-24T12:35:00.549966+00:00"
+  },
+  "verdict_id": "5266068d644dbf42"
+}

@@ -8,7 +8,7 @@ import asyncio
 import sys
 
 sys.path.insert(0, "/app")
-from e2e_wake_matrix import _pcm  # noqa: E402
+from e2e_wake_matrix import _pcm
 
 
 async def burst_case(tag: str) -> None:

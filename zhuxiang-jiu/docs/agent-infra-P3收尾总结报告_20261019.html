@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 基建 P3 收尾总结报告 · 2026-10-19</title>
+<style>
+  body{font-family:"Microsoft YaHei",system-ui,sans-serif;background:#f6f7f5;color:#2b3a33;margin:0;line-height:1.75}
+  .wrap{max-width:960px;margin:0 auto;padding:36px 28px 60px}
+  h1{font-size:26px;border-bottom:3px solid #355c44;padding-bottom:10px;margin:0 0 6px}
+  .sub{color:#6b7a72;font-size:13px;margin-bottom:28px}
+  h2{font-size:19px;color:#355c44;margin:34px 0 12px;border-left:4px solid #355c44;padding-left:10px}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;margin:10px 0 6px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  th{background:#eef3ee;text-align:left;padding:8px 10px;border:1px solid #dde5dd;font-size:13px}
+  td{padding:8px 10px;border:1px solid #e5ebe4;vertical-align:top}
+  code,.mono{font-family:Consolas,monospace;background:#eef3ee;padding:1px 5px;border-radius:3px;font-size:12.5px;word-break:break-all}
+  .ok{color:#1d7a4f;font-weight:600}.bad{color:#b23b3b;font-weight:600}
+  .card{background:#fff;border:1px solid #e2e8e0;border-radius:8px;padding:14px 18px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .kpi{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+  .kpi div{flex:1;min-width:150px;background:#fff;border:1px solid #e2e8e0;border-radius:8px;padding:12px 16px;text-align:center}
+  .kpi b{display:block;font-size:24px;color:#355c44}
+  .kpi span{font-size:12px;color:#6b7a72}
+  pre{background:#22302a;color:#d7e4dc;padding:12px 14px;border-radius:6px;font-size:12.5px;overflow:auto}
+  .tag{display:inline-block;background:#355c44;color:#fff;font-size:11px;padding:1px 8px;border-radius:10px;margin-right:6px}
+  .note{font-size:12.5px;color:#6b7a72}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>Agent 基建 P3 收尾总结报告</h1>
+<div class="sub">LLM 三元组自动抽取 · 生产化收尾（真实联调 + CLI 工作流）｜2026-10-19｜竹香酒项目 agent-infra</div>
+
+<h2>一、范围与结论</h2>
+<div class="card">
+<b>P3（规划外收尾）</b>：LLM 自动抽取本体已随 P2 交付（规则+LLM 双模式），但 LLM 路径仅有 mock 验证、且缺日常可用入口。本阶段完成两件事：
+<ol>
+<li><b>真实 LLM 联调</b>——在 ECS 服务器内真跑 glm-5.3，<span class="ok">端到端验证通过</span>，并抓出修复 2 个 mock 测不出的真实缺陷；</li>
+<li><b>CLI 工作流闭环</b>——抽取 → 人工审阅 → 确认合并入库，含去重与可加载自检。</li>
+</ol>
+</div>
+<div class="kpi">
+  <div><b>78 / 78</b><span>agent-infra 全套测试通过</span></div>
+  <div><b>2 个</b><span>联调实锤并根治的真实缺陷</span></div>
+  <div><b>glm-5.3</b><span>真实模型抽取成功（首条）</span></div>
+  <div><b>42 条</b><span>进化知识库三元组（本轮 +5）</span></div>
+</div>
+
+<h2>二、真实联调（安全架构）</h2>
+<table>
+<tr><th style="width:180px">项</th><th>说明</th></tr>
+<tr><td>联调位置</td><td><b>ECS 服务器本机执行</b>：agent-infra 打包(tgz, 已剔除 __pycache__) → OSS → 云助手部署；LLM key 只在服务器进程内注入（来自 C:\backend\.env），<b>不回显、不落盘、不出服务器</b></td></tr>
+<tr><td>模型链路</td><td>OpenAI 兼容协议 → <span class="mono">XIAOZHU_LLM_BASE_URL</span>(dashscope compatible-mode) → <span class="mono">glm-5.3</span>，复用 backend 小竹既有配置约定</td></tr>
+<tr><td>真实抽取成果</td><td class="mono ok">order_settlement_page -hasDefect-&gt; totalQty undefined interrupts payment<br>（中文事故文本 → 英文 snake_case 三元组，LLM 模式核心能力实证）</td></tr>
+<tr><td>稳定性观察</td><td>glm-5.3 偶发 <b>30s 读超时</b>（第 2 条样本起）→ 暴露降级链缺口（见下表缺陷 2）</td></tr>
+</table>
+
+<h2>三、联调实锤的 2 个真实缺陷（已根治）</h2>
+<table>
+<tr><th style="width:56px">#</th><th style="width:150px">缺陷</th><th>现象与根因</th><th style="width:230px">修复 + 回归防线</th></tr>
+<tr><td>1</td><td>局部参数误用<br><span class="mono">local_kb_param_misuse</span></td><td>实体词典构建误用<b>局部参数 kb</b> 而非 <span class="mono">self.kb</span>——不传 kb（默认路径）即 <span class="mono">AttributeError</span> 崩溃。<br><span class="note">本地 13 个用例全传 kb 参数，从未暴露。</span></td><td>词典源改 <span class="mono">self.kb</span> + 知识库加载 fail-soft（空词典降级）<br>回归：<span class="mono">test_default_kb_load_no_crash</span><br><b>教训入库：核心默认路径必须有零参数构造用例</b></td></tr>
+<tr><td>2</td><td>LLM 超时未降级<br><span class="mono">llm_timeout_not_degraded</span></td><td><span class="mono">complete()</span> 网络层异常（TimeoutError）直接穿透崩溃——降级链只包了"输出校验"，没包"调用本身"。</td><td>complete 调用纳入降级（网络异常 → 规则引擎兜底，错误带异常类型）<br>回归：<span class="mono">test_llm_timeout_fallback</span></td></tr>
+<tr><td>附</td><td>打包污染</td><td>tgz 携带本地 <span class="mono">__pycache__</span> 到服务器</td><td>打包前清除（部署纪律补充）</td></tr>
+</table>
+
+<h2>四、CLI 工作流（extract_cli.py）</h2>
+<pre>python agent-infra/triple_extractor/extract_cli.py --text "修复 ... 描述"     # 单条抽取
+python agent-infra/triple_extractor/extract_cli.py --git 30 --out c.json     # 最近30条提交抽取并存档
+# —— 人工审阅删改 c.json ——
+python agent-infra/triple_extractor/extract_cli.py --merge c.json            # 确认合并入库</pre>
+<div class="card">
+<b>治理设计</b>：候选<b>不盲写库</b>——审阅后才合并；合并时与库内 (subject, predicate, object) 自动去重；合并后执行知识库可加载自检（坏数据当场暴露）；自动来源标记 <span class="tag">auto</span> 与人工条目区分。
+</div>
+
+<h2>五、agent-infra 全景（P0–P3 总账）</h2>
+<table>
+<tr><th style="width:60px">阶段</th><th style="width:210px">模块</th><th>核心成果</th><th style="width:80px">测试</th></tr>
+<tr><td>P0</td><td>知识库 + 约束组装引擎</td><td>42 条三元组（时序折叠/置信度衰减/因果链 why()）；10 个原子约束 YAML（含 DEPLOY/双端同步/SPA 补丁等<b>项目专属场景</b>），DSL 求值/依赖拉取/冲突消解/场景兜底</td><td class="ok">22</td></tr>
+<tr><td>P1</td><td>py_ast_cache 双哈希缓存</td><td>content/签名哈希分离 + L3 依赖图 + 两段式键（L1 零解析）；真实大文件基准 <b>冷 37.29ms → 热 0.267ms（约 140 倍）</b></td><td class="ok">15</td></tr>
+<tr><td>P2</td><td>批次号 Schema 守卫</td><td>Pydantic 前置 + Result 契约 + 确定性校验码；1000 组属性测试格式零违约（历史 3% 错误率回归防线）</td><td class="ok">15</td></tr>
+<tr><td>P2</td><td>SLA 性能门禁</td><td>P50/P95 三组报告；绝对门禁（L1&lt;冷×0.2 / L2≤冷×1.1）+ 基线对比劣化 30% 拦截；P95 仅观测 + 最小样本保护（统计学双教训入库）</td><td class="ok">8</td></tr>
+<tr><td>P2</td><td>LLM 自动抽取（本体）</td><td>规则引擎（实体词典+谓词触发词）+ LLM 增强（坏输出降级）；git log 真实数据源</td><td class="ok" rowspan="2">18</td></tr>
+<tr><td class="bad" style="color:#355c44">P3</td><td><b>真实联调 + CLI（本次）</b></td><td><b>glm-5.3 实证；2 缺陷根治；抽取→审阅→合并工作流闭环</b></td></tr>
+<tr><td colspan="3" style="text-align:right"><b>合计</b></td><td class="ok"><b>78</b></td></tr>
+</table>
+<p class="note">全部按「进化感知 → 按场景约束开发 → 测试 → 入库」闭环执行；关键教训均带 [进化] 注释与三元组溯源。</p>
+
+<h2>六、遗留与建议</h2>
+<table>
+<tr><th style="width:200px">事项</th><th>建议</th></tr>
+<tr><td>glm-5.3 偶发 30s 超时</td><td>批量抽取时逐条独立调用（已天然隔离）；如量增可加轻量重试（1 次）与并发=2 节流，避免长阻塞</td></tr>
+<tr><td>ts-morph 版 AST 缓存</td><td>待 taro-app 构建链恢复后按 py_ast_cache 同架构移植（双哈希 + 两段式键 + 三组基准方法论已全部沉淀在知识库与规划文档）</td></tr>
+<tr><td>知识库例行维护</td><td>每次线上事故交付后 10 分钟内入库（人工提炼或 <span class="mono">extract_cli --text</span> 辅助）；月度过期三元组权重自然衰减，无需清理</td></tr>
+</table>
+
+<div class="sub" style="margin-top:34px">报告生成：竹香酒项目 Agent ｜ 数据来源：agent-infra 测试运行记录 / ECS 云助手联调日志 / evolution_log.json</div>
+</div></body></html>

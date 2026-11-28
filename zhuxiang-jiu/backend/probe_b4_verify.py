@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批4 18 新行终验: 构成 + 5 部推荐位激活证据 + contentType"""
 import io
 import sys

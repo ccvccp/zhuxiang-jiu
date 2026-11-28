@@ -1,0 +1,156 @@
+{
+  "change_spec": {
+    "change_spec_id": "CS-WEB-20261124-f381",
+    "hypothesis_id": "H-WEB-20261124-92f1",
+    "change_type": "database_optimization",
+    "targets": [
+      "mysql_index"
+    ],
+    "diff_uri": "diff/database_optimization_H-WEB-20261124-92f1.sql",
+    "experiment_plan": {
+      "stage": "G2",
+      "pressure_test": true,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "pass_criteria": [
+      "interface_p95_pct"
+    ],
+    "rollback_target": "rollback_H-WEB-20261124-92f1",
+    "diff_content": "ALTER TABLE {table} ADD INDEX idx_{col1}_{col2} ({col1}, {col2});",
+    "rollback_content": "ALTER TABLE {table} DROP INDEX idx_{col1}_{col2};"
+  },
+  "static": {
+    "schema_valid": true,
+    "unit_tests_pass": true,
+    "numeric_consistency": true,
+    "rollback_path_exists": true,
+    "no_hidden_files": true,
+    "compile_pass": true,
+    "resource_in_quota": true,
+    "reproducibility": true,
+    "redline_clear": true,
+    "sql_syntax_valid": true
+  },
+  "redline_hits": [],
+  "metrics": {
+    "interface_p95_pct": {
+      "baseline": [
+        122.7466,
+        119.4602,
+        120.575,
+        121.4045,
+        118.4481,
+        115.6485,
+        115.6957,
+        125.1594,
+        118.8639,
+        122.8621
+      ],
+      "candidate": [
+        97.9907,
+        98.1904,
+        97.8552,
+        97.1751,
+        96.0763,
+        100.6784,
+        98.1481,
+        99.4709,
+        101.5858,
+        98.5216
+      ]
+    },
+    "db_slow_query_pct": {
+      "baseline": [
+        97.6545,
+        98.1597,
+        96.1355,
+        103.3663,
+        103.8011,
+        96.2264,
+        102.011,
+        100.4772,
+        96.2514,
+        100.4533
+      ],
+      "candidate": [
+        75.1763,
+        76.6271,
+        75.6884,
+        75.289,
+        75.5004,
+        74.0164,
+        77.1854,
+        74.2884,
+        72.4762,
+        77.7529
+      ]
+    },
+    "error_5xx_pct": {
+      "baseline": [
+        0.0204,
+        0.0201,
+        0.0199,
+        0.0201,
+        0.0195,
+        0.0194,
+        0.0209,
+        0.02,
+        0.0195,
+        0.0198
+      ],
+      "candidate": [
+        0.0193,
+        0.0195,
+        0.0195,
+        0.0194,
+        0.0187,
+        0.0185,
+        0.0192,
+        0.0196,
+        0.0195,
+        0.0194
+      ]
+    },
+    "db_cpu_usage_pct": {
+      "baseline": [
+        64.7285,
+        66.9266,
+        64.7845,
+        66.6911,
+        64.137,
+        63.4595,
+        67.2555,
+        64.9648,
+        64.5047,
+        65.4129
+      ],
+      "candidate": [
+        59.4456,
+        58.1964,
+        59.6114,
+        60.35,
+        59.8415,
+        56.903,
+        57.1687,
+        59.7415,
+        59.5574,
+        58.2324
+      ]
+    }
+  },
+  "contamination_detected": false,
+  "git_commit": "4164187",
+  "data_snapshot_id": "snap-20261124",
+  "eval_set_version": "website_bench_v1.0"
+}

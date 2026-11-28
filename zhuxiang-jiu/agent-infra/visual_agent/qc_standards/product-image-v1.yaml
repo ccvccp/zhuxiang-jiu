@@ -1,0 +1,23 @@
+standard: product-image-v1
+version: 1
+referenceStandard: 企标-QC-2026-1
+description: 商品图上架标准(DefectStandard 本站版; 改本文件即改标准, 不改代码)
+items:
+  - id: img_min_size
+    severity: reject
+    rule: {min_width: 400, min_height: 400}
+  - id: img_sharpness
+    severity: review            # 阈值经 18 张基线校准: 真图 min=533, 模糊图≈2
+    rule: {min_variance: 400}
+  - id: img_golden_match
+    severity: reject
+    rule: {max_hamming: 12, reject_unmatched: true, allow_twin_group: true}
+  - id: img_label_readable
+    severity: review
+    # 关键词表经 2026-10-20 词级 OCR 实测校准:
+    # 正面小图品牌名被读成 'ZHUYITIV'/'行奕'(竹奕误读), 可靠锚词为厂商/品类词;
+    # 含误读别名以扩大召回(本规则判"文字层可读", 非品牌正确性校验)
+    rule: {any_keyword: [竹香, 竹奕, 行奕, ZHUYI, 瑞麒, 酒业, 绿色, 健康, 度, ml, "53", "42", "45", "52"], min_words: 2}
+  - id: img_no_pii
+    severity: reject
+    rule: {pii_allowed: false}

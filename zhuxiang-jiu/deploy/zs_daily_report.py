@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 
+# DEPRECATED(2026-10-27): 跨境新加坡服务器已废弃, 迁移过渡期暂留 IP; 国内迁移完成确认无依赖后整行移除
 HOST = "root@47.236.61.117"
 
 # 凭证治理(2026-10-17): 明文默认已移除, 须 env 注入

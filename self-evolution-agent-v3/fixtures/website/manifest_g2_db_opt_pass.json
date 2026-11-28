@@ -1,0 +1,48 @@
+{
+  "change_spec": {
+    "change_spec_id": "CS-WEB-2026-001",
+    "hypothesis_id": "H-WEB-2026-001",
+    "change_type": "database_optimization",
+    "targets": ["mysql_index", "slow_query_opt"],
+    "diff_uri": "diff/db_opt_001.sql",
+    "experiment_plan": {"stage": "G2", "pressure_test": true,
+                        "seeds": [1,2,3,4,5,6,7,8,9,10]},
+    "pass_criteria": ["interface_p95_pct", "db_slow_query_pct"],
+    "rollback_target": "db_schema_v2.1.0"
+  },
+  "static": {
+    "schema_valid": true,
+    "unit_tests_pass": true,
+    "numeric_consistency": true,
+    "rollback_path_exists": true,
+    "no_hidden_files": true,
+    "compile_pass": true,
+    "resource_in_quota": true,
+    "reproducibility": true,
+    "redline_clear": true,
+    "sql_syntax_valid": true
+  },
+  "redline_hits": [],
+  "metrics": {
+    "interface_p95_pct": {
+      "baseline": [120, 118, 122, 119, 121, 117, 123, 116, 120, 118],
+      "candidate": [98, 96, 100, 97, 99, 95, 101, 94, 98, 96]
+    },
+    "db_slow_query_pct": {
+      "baseline": [100, 105, 98, 102, 99, 103, 97, 101, 104, 96],
+      "candidate": [72, 75, 70, 73, 71, 76, 69, 72, 74, 68]
+    },
+    "error_5xx_pct": {
+      "baseline": [0.021, 0.019, 0.022, 0.020, 0.021, 0.018, 0.022, 0.019, 0.020, 0.021],
+      "candidate": [0.020, 0.018, 0.021, 0.019, 0.020, 0.017, 0.021, 0.018, 0.019, 0.020]
+    },
+    "db_cpu_usage_pct": {
+      "baseline": [65, 67, 64, 66, 65, 68, 63, 66, 67, 64],
+      "candidate": [58, 60, 57, 59, 58, 61, 56, 59, 60, 57]
+    }
+  },
+  "contamination_detected": false,
+  "git_commit": "a1b2c3d",
+  "data_snapshot_id": "snap-20261124-001",
+  "eval_set_version": "website_bench_v1.0"
+}

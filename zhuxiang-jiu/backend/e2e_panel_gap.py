@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, "/app")
-from e2e_wake_matrix import _pcm, run_case  # noqa: E402 复用
+from e2e_wake_matrix import _pcm, run_case
 
 
 async def run_delayed(tag: str, delay_s: float) -> None:

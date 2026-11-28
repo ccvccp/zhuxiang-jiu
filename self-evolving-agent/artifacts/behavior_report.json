@@ -1,0 +1,43 @@
+{
+ "generated_at": "2026-11-14T07:48:49",
+ "total_traces": 23,
+ "fail_traces": 1,
+ "by_source": {
+  "channels_bot": 23
+ },
+ "capability_profile": [
+  {
+   "task_domain": "bili",
+   "difficulty": "platform",
+   "n": 8,
+   "success_rate": 1.0,
+   "wilson95": [
+    0.6756,
+    1.0
+   ],
+   "sufficient_sample": true
+  },
+  {
+   "task_domain": "other",
+   "difficulty": "platform",
+   "n": 15,
+   "success_rate": 0.9333,
+   "wilson95": [
+    0.7018,
+    0.9881
+   ],
+   "sufficient_sample": true
+  }
+ ],
+ "failure_clusters": [],
+ "criteria": {
+  "min_n": 8,
+  "k_domains": 2,
+  "min_days": 2,
+  "profile_min_n": 5
+ },
+ "sources": [
+  "bugfix:0 <- P:\\.trae\\shadow-learn.db",
+  "channels_bot:23 <- P:\\channels-bot"
+ ]
+}

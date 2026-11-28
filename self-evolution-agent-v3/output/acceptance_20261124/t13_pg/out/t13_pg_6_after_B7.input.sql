@@ -1,0 +1,1 @@
+SELECT a.audit_id, a.verdict_id, a.action, a.actor, a.payload_hash, a.created_at FROM gate.audit_log a ORDER BY a.audit_id;

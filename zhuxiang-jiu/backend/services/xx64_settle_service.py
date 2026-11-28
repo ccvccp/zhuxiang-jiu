@@ -261,7 +261,7 @@ class Xx64SettleService:
                 await self.repo \
                     .save_ledger(
                         debit_record)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 # 回滚: 标记贷方已回滚
                 await self.repo \
                     .save_ledger({

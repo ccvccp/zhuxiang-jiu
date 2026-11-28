@@ -1,0 +1,144 @@
+# ta_daemon.ps1 -- CloudGround Guardian orchestrator (V3.4)
+# Scheduled every 5 minutes on ECS (task: tra_agent_daemon). Pure ASCII. PS 5.1.
+# Steps: 1) ack canaries  2) probe  3) periodic manifest+diff  4) optional bounded evolve.
+param(
+  [string]$ConfigPath = "",
+  [switch]$Evolve,
+  [switch]$NoGuard
+)
+
+$ErrorActionPreference = 'Continue'
+if (-not $ConfigPath) { $ConfigPath = Join-Path $PSScriptRoot 'ta_config.json' }
+
+function NowUtc { return (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') }
+
+$cfg = (Get-Content -LiteralPath $ConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json)
+$opsRoot = [string]$cfg.ecs_ops_root
+$stateDir = Join-Path $opsRoot 'state'
+try { New-Item -ItemType Directory -Force -Path $stateDir | Out-Null } catch { }
+
+Write-Host ("TA-DAEMON start ts={0} host={1} evolve={2}" -f (NowUtc), $env:COMPUTERNAME, [bool]$Evolve)
+
+$guardPs = Join-Path $PSScriptRoot 'ta_guard.ps1'
+$probePs = Join-Path $PSScriptRoot 'ta_probe.ps1'
+
+# step 1: ack pending canaries (L4 channel service)
+try {
+  & powershell -NoProfile -ExecutionPolicy Bypass -File $guardPs -Mode Ack -Side ECS -ConfigPath $ConfigPath
+} catch { Write-Host 'TA-DAEMON ack_error' }
+
+# step 2: five-layer probe (cross-process so Write-Host is captured by caller, N11 L2.6)
+$probeExit = -1
+try {
+  & powershell -NoProfile -ExecutionPolicy Bypass -File $probePs -ConfigPath $ConfigPath
+  $probeExit = $LASTEXITCODE
+} catch { Write-Host 'TA-DAEMON probe_error' }
+
+# step 3: periodic consistency check (L5), every 6th cycle (~30 min)
+# Iron rule 2: never enumerate the P: volume. The ECS view is therefore built by RemoteManifest
+# (rclone remote-direct lsjson over SFTP, no mount) and published to the exchange dir, then
+# Diff classifies drift into the four buckets. Verify stays as the rotating SHA256 spot-check.
+$counterFile = Join-Path $stateDir 'guard-counter.txt'
+$n = 0
+if (Test-Path -LiteralPath $counterFile) {
+  try { $n = [int](Get-Content -LiteralPath $counterFile -Raw).Trim() } catch { $n = 0 }
+}
+$n = $n + 1
+try { Set-Content -LiteralPath $counterFile -Value $n -Encoding UTF8 } catch { }
+if ((-not $NoGuard) -and (($n % 6) -eq 1)) {
+  # 3a: build the ECS view from rclone remote-direct enumeration (never the mount).
+  $rmExit = -1
+  try {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $guardPs -Mode RemoteManifest -Side ECS -ConfigPath $ConfigPath
+    $rmExit = $LASTEXITCODE
+    if ($rmExit -ne 0) { Write-Host ("TA-DAEMON remote_manifest_exit={0} skip_diff" -f $rmExit) }
+  } catch { Write-Host 'TA-DAEMON remote_manifest_error skip_diff' }
+  # 3b: four-way drift classification, only when a fresh ECS view exists (fail-closed otherwise).
+  if ($rmExit -eq 0) {
+    try {
+      & powershell -NoProfile -ExecutionPolicy Bypass -File $guardPs -Mode Diff -Side ECS -ConfigPath $ConfigPath
+      $diffExit = $LASTEXITCODE
+      if ($diffExit -ne 0) { Write-Host ("TA-DAEMON diff_exit={0}" -f $diffExit) }
+    } catch { Write-Host 'TA-DAEMON diff_error' }
+  }
+  # 3c: rotating single-file SHA256 spot-check against manifest-pc.json.
+  try {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $guardPs -Mode Verify -Side ECS -ConfigPath $ConfigPath
+  } catch { Write-Host 'TA-DAEMON verify_error' }
+}
+
+# step 4: bounded self-healing evolution (fail-closed: any error => skipped)
+if ($Evolve) {
+  try {
+    $ledgerEcs = Join-Path $opsRoot 'ledger.jsonl'
+    $ledgerPc = Join-Path (Join-Path ([string]$cfg.ecs_p_root) ([string]$cfg.sync_dir_name)) 'ledger-pc.jsonl'
+    $samples = New-Object System.Collections.ArrayList
+    if (Test-Path -LiteralPath $ledgerPc) {
+      Get-Content -LiteralPath $ledgerPc -Encoding UTF8 | ForEach-Object {
+        try {
+          $j = $_ | ConvertFrom-Json
+          if ([string]$j.kind -eq 'canary' -and [string]$j.status -eq 'OK') { [void]$samples.Add([long]$j.roundtrip_ms) }
+        } catch { }
+      }
+    }
+    $repTotal = 0; $repEff = 0
+    if (Test-Path -LiteralPath $ledgerEcs) {
+      Get-Content -LiteralPath $ledgerEcs -Encoding UTF8 | ForEach-Object {
+        try {
+          $j = $_ | ConvertFrom-Json
+          if ([string]$j.layer -eq 'repair' -and [string]$j.action -eq 'restart') {
+            $repTotal++
+            if ([string]$j.result -eq 'effective') { $repEff++ }
+          }
+        } catch { }
+      }
+    }
+    $changes = New-Object System.Collections.ArrayList
+    $bStrike = @($cfg.evolve_bounds.strike_max)
+    $bLag = @($cfg.evolve_bounds.lag_sla_ms)
+    # R1: too many ineffective repairs -> raise strike threshold (conservative direction only)
+    if ($repTotal -ge 3 -and (($repEff / [double]$repTotal) -lt 0.5) -and ([int]$cfg.probe.strike_max -lt [int]$bStrike[1])) {
+      $cfg.probe.strike_max = [int]$cfg.probe.strike_max + 1
+      [void]$changes.Add(('R1 strike_max -> ' + [string]$cfg.probe.strike_max))
+    }
+    # R2/R3: lag SLA adaptation from canary P95
+    if ($samples.Count -ge 5) {
+      $sorted = @($samples | Sort-Object)
+      $p95 = [long]$sorted[[math]::Floor(0.95 * ($sorted.Count - 1))]
+      if ($p95 -gt [long]$cfg.sync.lag_sla_ms) {
+        $nv = [math]::Min([long]$bLag[1], [long]($p95 * 1.2))
+        if ($nv -ne [long]$cfg.sync.lag_sla_ms) {
+          $cfg.sync.lag_sla_ms = $nv
+          [void]$changes.Add(('R2 lag_sla_ms -> ' + [string]$nv))
+        }
+      } elseif ($p95 -lt ([long]$cfg.sync.lag_sla_ms / 2)) {
+        $nv = [math]::Max([long]$bLag[0], [long]([long]$cfg.sync.lag_sla_ms * 0.8))
+        if ($nv -ne [long]$cfg.sync.lag_sla_ms) {
+          $cfg.sync.lag_sla_ms = $nv
+          [void]$changes.Add(('R3 lag_sla_ms -> ' + [string]$nv))
+        }
+      }
+    }
+    if ($changes.Count -eq 0) {
+      Write-Host ('TA-EVOLVE no_change rep_total=' + [string]$repTotal + ' canary_samples=' + [string]$samples.Count)
+    } else {
+      # backup before write (hard rule), then rewrite config, then audit report
+      $bak = $ConfigPath + '.bak-' + (Get-Date -Format 'yyyyMMddHHmmss')
+      Copy-Item -LiteralPath $ConfigPath -Destination $bak
+      $cfg | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $ConfigPath -Encoding UTF8
+      $evo = Join-Path $opsRoot 'EVOLUTION.md'
+      $line = ("- {0} changes=[{1}] rep_total={2} rep_eff={3} canary_samples={4}" -f (NowUtc), ($changes -join '; '), [string]$repTotal, [string]$repEff, [string]$samples.Count)
+      Add-Content -LiteralPath $evo -Value $line -Encoding UTF8
+      try {
+        $entry = @{ ts = (NowUtc); kind = 'evolve'; changes = ($changes -join '; ') }
+        Add-Content -LiteralPath $ledgerEcs -Value ($entry | ConvertTo-Json -Compress -Depth 5) -Encoding UTF8
+      } catch { }
+      Write-Host ('TA-EVOLVE applied ' + ($changes -join '; '))
+    }
+  } catch {
+    Write-Host 'TA-EVOLVE skipped fail_closed (ledger or config error)'
+  }
+}
+
+Write-Host ("TA-DAEMON done probe_exit={0} cycle={1}" -f $probeExit, $n)
+exit 0

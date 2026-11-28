@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """无感复购预测·最小闭环单测(repurchase_predict_service + 路由冒烟)
 
 覆盖: 周期中位数 / <2 笔不可预测 / qFactor 三档+小样本跳过 /
@@ -13,18 +12,22 @@ R3 规格归一化(生效/数量缺失回退) / R4 送礼异常剔除+剔除保�
 import asyncio
 import os
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 
 # 环境自举(先于 services 导入, 对齐 test_zhike 形态; 强制内存模式)
 os.environ.setdefault("LOCK_MODE", "asyncio")
 os.environ.setdefault("STORE_MODE", "asyncio")
 
-import pytest  # noqa: E402
+import pytest
 
-from services.repurchase_predict_service import (  # noqa: E402
+from services.repurchase_predict_service import (
     RepurchasePredictService, repurchase_push_mode, SUGGESTION_TABLE,
     _drop_gift_outliers, _order_qty)
-from repositories.message_repository import (  # noqa: E402
+from repositories.message_repository import (
     CATEGORY_MEMBER, CHANNEL_INMAIL)
+
+if TYPE_CHECKING:  # 仅字符串注解用, 运行时零开销
+    from fastapi.testclient import TestClient
 
 
 # ============================================================

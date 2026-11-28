@@ -1,0 +1,16 @@
+{
+  "path": "artifacts\\research\\cycle-04\\code\\h4_fixed_ridge_heavy_hybrid_86a44a8b87.py",
+  "module_name": "h4_fixed_ridge_heavy_hybrid_86a44a8b87",
+  "template": "hybrid_predictor.py.tpl",
+  "params": {
+    "RIDGE_LAMBDA": 0.01,
+    "DEFAULT_WEIGHT": 0.1
+  },
+  "syntax_ok": true,
+  "import_ok": true,
+  "classes": [
+    "HybridPredictor"
+  ],
+  "sha256": "86a44a8b87336698cd795a94756a1a026f98b2c6a6b52f68d663139f1eecba93",
+  "error": null
+}

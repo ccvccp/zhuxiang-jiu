@@ -1,0 +1,87 @@
+{
+  "id": "vad-202610192101-cc70",
+  "scene": "after-sales",
+  "type": "COMPLIANCE_REVIEW",
+  "priority": "P0",
+  "evidence": {
+    "image_sha256": "a8086b8c07cb14a4967c869589bf38510d614ef0c2b9a130bc0952f6ca6c3877",
+    "phash": "c0c0b08880a08080",
+    "ocr_ok": true,
+    "ocr_text_excerpt": "订 单 ZX 1792408341209 收 款 方 泰 安 市 元 禾 生 物 科 技 有 限 公 司 实 付 ¥ 299 · 00 联 系 电 话 13812345678 商 品 不 存 在 ： NaN",
+    "error_keywords": [
+      {
+        "name": "nan_error",
+        "sample": "NaN"
+      }
+    ],
+    "pii_hits": [
+      {
+        "type": "phone",
+        "count": 2,
+        "masked": "179****3412"
+      }
+    ],
+    "money": [
+      "¥ 299"
+    ],
+    "order_ids": [],
+    "product_ids": [],
+    "merchant_found": true,
+    "knowledge_hits": [
+      {
+        "entity": "mock_product_notfound",
+        "score": 0.999,
+        "best_fix": "bundle_fallback_product"
+      }
+    ],
+    "kb_ok": true,
+    "scene_policy": {
+      "image_retention_days": 7,
+      "allow_original_storage": false,
+      "auto_sanitize": true,
+      "scene_note": "凭证图不留原图, 命中 PII 必须脱敏副本"
+    },
+    "sanitized_sha256": "efb62df3bc73d3a42580e01609aced8b16fae3d81ca6fdea08d9eea0b4497c03",
+    "pii_regions": [
+      {
+        "type": "phone",
+        "masked": "179****341209",
+        "box": [
+          171.5,
+          40.5,
+          268.0,
+          29.0
+        ]
+      },
+      {
+        "type": "phone",
+        "masked": "138****5678",
+        "box": [
+          198.5,
+          268.5,
+          226.0,
+          29.0
+        ]
+      }
+    ]
+  },
+  "action": {
+    "level": "SUGGEST",
+    "summary": "[after-sales/COMPLIANCE_REVIEW] 关键词 1 类(nan_error); 知识库关联 1 实体; PII 1 类",
+    "suggestions": [
+      "mock_product_notfound: 历史已修复 -> bundle_fallback_product(衰减分 0.999, 核对该修复是否仍在线上)",
+      "审查对照: D:/注册用文件/备案信息/支付截图操作指导.docx 要素清单",
+      "PII 已脱敏记录(1 类), 生成对外材料前先走脱敏副本",
+      "凭证四要素核对: 收款主体(泰安市元禾生物科技有限公司)/金额/订单号(ZX前缀)/时间",
+      "审查对照: D:/注册用文件/备案信息/支付截图操作指导.docx",
+      "含 PII: 对外提交前必须使用 *_sanitized.png 脱敏副本"
+    ],
+    "sanitized_path": "C:\\Users\\ccvcc\\AppData\\Local\\Temp\\va_pii_e2e_sanitized.png"
+  },
+  "confidence": 0.95,
+  "requires_human_review": false,
+  "created_at": "2026-10-19T21:01:40",
+  "rule_version": "visual-agent-p1",
+  "recorded_at": "2026-10-19T13:01:45+00:00",
+  "kb_candidate": true
+}

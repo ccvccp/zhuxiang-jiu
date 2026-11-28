@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """8511 重启后端点验证: 36 链采集 → 22 新剧主剧全入契约核对"""
 import io
 import json

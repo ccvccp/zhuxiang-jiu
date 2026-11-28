@@ -1,0 +1,70 @@
+{
+  "theme": "噪声感知的自进化 Agent：混合预判与分层验收门禁",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "title": "LSTM 与岭回归的混合预判优于单一 LSTM",
+      "question": "在相同轨迹数据上，将 LSTM 集成与岭回归按验证集权重混合，能否降低留出轨迹的预测 MAE？",
+      "priority": 0.92,
+      "status": "supported",
+      "experiment": "predictor_benchmark",
+      "codegen": "hybrid_predictor",
+      "success_metric": "mae",
+      "expected_direction": "lower",
+      "evidence_gap": "预判模型在小样本轨迹上弱于岭回归，缺少两者结合的验证",
+      "rationale": "LSTM 捕捉时序非线性，岭回归稳定低方差；按验证集选择权重可兼顾两者。"
+    },
+    {
+      "id": "H2",
+      "title": "分类型提高 floor 能降低门禁误接收率",
+      "question": "把推理解码 floor 从 3% 提高到 8%、pass@1 从 1pp 提高到 1.5pp，能否在可接受的真接收损失内显著降低零效应的误接收？",
+      "priority": 0.85,
+      "status": "rejected",
+      "experiment": "gate_sensitivity",
+      "codegen": "gate_policy_sim",
+      "success_metric": "false_accept_rate",
+      "expected_direction": "lower",
+      "evidence_gap": "v1.0 的统一 3%/1pp 与设计文档表 6 的 5%–10%/1.5pp 存在口径冲突",
+      "rationale": "门槛提高会减少噪声被当成收益的概率，但也会降低真改进的接收率，需要量化权衡。"
+    },
+    {
+      "id": "H3",
+      "title": "多样性验证选择优于纯效用 Top-k",
+      "question": "在候选池中优先覆盖不同激活族，能否提升最终选中方案的复合效用？",
+      "priority": 0.7,
+      "status": "rejected",
+      "experiment": "selector_benchmark",
+      "codegen": "diversity_selector",
+      "success_metric": "selected_utility",
+      "expected_direction": "higher",
+      "evidence_gap": "当前验证阶段优先覆盖不同激活族，但缺少与纯 Top-k 的对照",
+      "rationale": "多样性可以降低代理评分同质化带来的选择偏差。"
+    },
+    {
+      "id": "H4",
+      "title": "固定岭回归为主的混合权重比验证集选权更稳",
+      "question": "固定 LSTM 权重 0.1（岭回归 0.9）是否在留出集上不劣于验证集选权，并接近最佳单模型岭回归？",
+      "priority": 0.8,
+      "status": "supported",
+      "experiment": "ensemble_strategy_benchmark",
+      "codegen": "hybrid_predictor",
+      "success_metric": "mae",
+      "expected_direction": "lower",
+      "evidence_gap": "H1 的验证集选权在内层过拟合，测试 MAE 反超岭回归",
+      "rationale": "小权重固定混合可降低权重选择方差；若收益仍不敌岭回归，应直接采用岭回归。"
+    },
+    {
+      "id": "H5",
+      "title": "固定 0.1 混合的优势在多种子划分下稳健",
+      "question": "在 10 次按轨迹分组的重复划分下，固定 0.1 混合的 MAE 是否仍低于岭回归，且不劣于验证集选权？",
+      "priority": 0.78,
+      "status": "rejected",
+      "experiment": "ensemble_robustness",
+      "codegen": "hybrid_predictor",
+      "success_metric": "mae",
+      "expected_direction": "lower",
+      "evidence_gap": "H4 只在一个 60 条样本的留出集上成立，缺少多划分稳健性检验",
+      "rationale": "投稿级结论需要跨划分的均值、方差与配对检验；单次划分可能是偶然。"
+    }
+  ]
+}

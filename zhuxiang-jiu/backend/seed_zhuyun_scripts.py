@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """竹韵客服话术知识库种子(投喂修饰版)
 
 来源: 用户投喂《网上购物对话话术总览》(泛电商客服话术)
@@ -21,7 +20,7 @@ if os.environ.get("SEED_DRYRUN", "1") == "1":
     os.environ.setdefault("STORE_MODE", "asyncio")
     os.environ.setdefault("LOCK_MODE", "asyncio")
 
-from services.knowledge_service import KnowledgeService  # noqa: E402
+from services.knowledge_service import KnowledgeService
 
 # (category, question, answer, keywords)
 SCRIPTS = [

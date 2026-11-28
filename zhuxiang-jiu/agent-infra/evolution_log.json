@@ -1,0 +1,109 @@
+{
+  "version": "1.0",
+  "description": "竹香酒项目进化知识库(三元组): 由 2026-10-19 全天 24+ 轮线上事故提炼。subject/object 使用规范实体ID, 别名见 entity_aliases。predicate 枚举: hasDefect/rootCause/fixApplied/resolvedBy/introducedRule/deprecatedIn/replacedBy。",
+  "entity_aliases": {
+    "batchidgenerator": "batch_id_generator",
+    "批次号生成器": "batch_id_generator",
+    "productionbatchno": "batch_id_generator",
+    "dual_server_topology": "dual_server_topology",
+    "ecs_local_backend": "ecs_local_backend",
+    "ecs_local_redis": "ecs_local_redis",
+    "overseas_redis": "overseas_redis",
+    "spa_bundle": "spa_bundle",
+    "immutable_cache": "immutable_cache",
+    "product_image": "product_image",
+    "checkout_flow": "checkout_flow",
+    "nginx_host_header": "nginx_host_header",
+    "alipay_appeal": "alipay_appeal",
+    "tar_image_component": "tar_image_component"
+  },
+  "triples": [
+    {"subject": "dual_server_topology", "predicate": "hasDefect", "object": "single_side_fix_drift", "confidence": 1.0, "timestamp": "2026-10-19T11:00:00+08:00", "sourceRef": "金刚区PC越修越坏事故: 修复只达海外未达ECS", "tags": ["双端", "部署"]},
+    {"subject": "single_side_fix_drift", "predicate": "rootCause", "object": "independent_redis_instances", "confidence": 1.0, "timestamp": "2026-10-19T11:10:00+08:00", "sourceRef": "海外docker Redis与ECS本机Redis是两个独立库"},
+    {"subject": "single_side_fix_drift", "predicate": "fixApplied", "object": "consistency_check_ps1", "confidence": 1.0, "timestamp": "2026-10-19T13:15:00+08:00", "sourceRef": "deploy/consistency-check.ps1 七指标自动巡检固化"},
+    {"subject": "dual_server_topology", "predicate": "introducedRule", "object": "deploy_five_steps", "confidence": 1.0, "timestamp": "2026-10-19T13:20:00+08:00", "sourceRef": "编码规范vNext第5节: 三副本+双服务器+双Redis+验证五步", "tags": ["规范"]},
+
+    {"subject": "product_image", "predicate": "hasDefect", "object": "absolute_url_blocked", "confidence": 1.0, "timestamp": "2026-10-19T10:30:00+08:00", "sourceRef": "zxjiu.com未备案HTTPS证书无效, 绝对URL图片被拦"},
+    {"subject": "absolute_url_blocked", "predicate": "rootCause", "object": "unregistered_domain_tls", "confidence": 0.95, "timestamp": "2026-10-19T10:35:00+08:00", "sourceRef": "备案未下来, CN不匹配"},
+    {"subject": "absolute_url_blocked", "predicate": "fixApplied", "object": "relative_path_images", "confidence": 1.0, "timestamp": "2026-10-19T11:05:00+08:00", "sourceRef": "全部商品图改 /images/products/ 相对路径(双端Redis+seed)", "tags": ["图片"]},
+
+    {"subject": "product_image", "predicate": "hasDefect", "object": "external_placeholder_api", "confidence": 1.0, "timestamp": "2026-10-19T09:40:00+08:00", "sourceRef": "trae-api text_to_image退化为固定占位图, 10款商品外链图国内加载失败"},
+    {"subject": "external_placeholder_api", "predicate": "fixApplied", "object": "pil_self_drawn_assets", "confidence": 1.0, "timestamp": "2026-10-19T10:50:00+08:00", "sourceRef": "PIL品牌图自绘+素材库实拍抠图管线(make_zx42_master.py)", "tags": ["素材"]},
+
+    {"subject": "ecs_local_backend", "predicate": "hasDefect", "object": "stale_alliance_data", "confidence": 1.0, "timestamp": "2026-10-19T12:40:00+08:00", "sourceRef": "竹里清境商品只在海外Redis, 手机端同盟臻选看不到"},
+    {"subject": "stale_alliance_data", "predicate": "fixApplied", "object": "alliance_catalog_export_import", "confidence": 1.0, "timestamp": "2026-10-19T12:55:00+08:00", "sourceRef": "海外导出同盟目录32键→OSS→灌入ECS本地Redis(先备份)"},
+
+    {"subject": "spa_bundle", "predicate": "hasDefect", "object": "emoji_only_hot_card", "confidence": 1.0, "timestamp": "2026-10-19T12:10:00+08:00", "sourceRef": "热销卡写死🍶emoji, 从未绑定商品图"},
+    {"subject": "emoji_only_hot_card", "predicate": "fixApplied", "object": "app_html_patch_injection", "confidence": 1.0, "timestamp": "2026-10-19T12:15:00+08:00", "sourceRef": "SPA不可重建原则: app.html注入补丁(样式+MutationObserver)", "tags": ["SPA", "补丁"]},
+
+    {"subject": "tar_image_component", "predicate": "hasDefect", "object": "aspectfill_not_objectfit", "confidence": 1.0, "timestamp": "2026-10-19T12:25:00+08:00", "sourceRef": "Taro Image aspectFill=绝对定位+min-width放大+溢出裁剪, object-fit覆盖无效"},
+    {"subject": "aspectfill_not_objectfit", "predicate": "fixApplied", "object": "full_property_group_override", "confidence": 1.0, "timestamp": "2026-10-19T12:30:00+08:00", "sourceRef": "static+transform:none+min-width/height:0+100%盒+contain 整组覆盖", "tags": ["Taro"]},
+
+    {"subject": "checkout_flow", "predicate": "hasDefect", "object": "totalqty_undefined", "confidence": 1.0, "timestamp": "2026-10-19T18:00:00+08:00", "sourceRef": "结算阶段4使用未声明totalQty, ReferenceError中断支付"},
+    {"subject": "totalqty_undefined", "predicate": "fixApplied", "object": "window_global_fallback", "confidence": 1.0, "timestamp": "2026-10-19T18:20:00+08:00", "sourceRef": "bundle不可重建→app.html全局预置; 源码同步补reduce定义"},
+
+    {"subject": "checkout_flow", "predicate": "hasDefect", "object": "mock_product_notfound", "confidence": 1.0, "timestamp": "2026-10-19T18:45:00+08:00", "sourceRef": "内置mock商品表无live商品ID(ZX42-2026L07), 查无即throw商品不存在"},
+    {"subject": "mock_product_notfound", "predicate": "fixApplied", "object": "bundle_fallback_product", "confidence": 1.0, "timestamp": "2026-10-19T18:47:00+08:00", "sourceRef": "common chunk内throw替换为兜底构造{n=id,stock:9999}"},
+
+    {"subject": "immutable_cache", "predicate": "hasDefect", "object": "nocache_header_ineffective", "confidence": 1.0, "timestamp": "2026-10-19T18:55:00+08:00", "sourceRef": "已缓存immutable副本30天不回源, no-cache头对旧副本无效"},
+    {"subject": "nocache_header_ineffective", "predicate": "rootCause", "object": "immutable_semantics", "confidence": 1.0, "timestamp": "2026-10-19T18:56:00+08:00", "sourceRef": "immutable=有效期内免验证, 加响应头不能召回"},
+    {"subject": "nocache_header_ineffective", "predicate": "fixApplied", "object": "chunk_rename_new_url", "confidence": 1.0, "timestamp": "2026-10-19T19:02:00+08:00", "sourceRef": "chunk复制新文件名+bundle引用改新名+app.html v升位(co20261019)", "tags": ["缓存", "破缓存"]},
+    {"subject": "immutable_cache", "predicate": "introducedRule", "object": "js_css_version_bump_rule", "confidence": 1.0, "timestamp": "2026-10-19T19:05:00+08:00", "sourceRef": "规范B1: 改js/css必须全站v=升位, bundle热修必须换URL"},
+
+    {"subject": "nginx_host_header", "predicate": "hasDefect", "object": "default_site_404_misreport", "confidence": 1.0, "timestamp": "2026-10-19T11:30:00+08:00", "sourceRef": "本机curl不带Host头落默认站点, 误报图片404(实际公网200)"},
+    {"subject": "default_site_404_misreport", "predicate": "introducedRule", "object": "host_header_verify_rule", "confidence": 1.0, "timestamp": "2026-10-19T11:35:00+08:00", "sourceRef": "规范E5: 本机验证必带-H Host, 终以公网域名为准"},
+
+    {"subject": "batch_id_generator", "predicate": "hasDefect", "object": "format_error_rate_3pct", "confidence": 0.8, "timestamp": "2026-10-18T00:00:00+08:00", "sourceRef": "历史: 批次号格式错误率约3%(规划文档引入的历史案例)"},
+    {"subject": "batch_id_generator", "predicate": "replacedBy", "object": "schema_guarded_generator", "confidence": 1.0, "timestamp": "2026-10-19T19:40:00+08:00", "sourceRef": "已实施: agent-infra/schema_guarded_batch_id.py(Pydantic前置守卫+Result契约+确定性校验码, 15用例属性/边界测试全绿)"},
+    {"subject": "schema_guarded_generator", "predicate": "fixApplied", "object": "format_contract_regex_guard", "confidence": 1.0, "timestamp": "2026-10-19T19:41:00+08:00", "sourceRef": "输出契约 ^[A-Z][A-Z0-9-]{0,9}-\\d{14}-[A-Z0-9]{3}$ 1000组属性测试零违约; 非法输入前置拦截并返回可定位错误(字段路径:原因)"},
+    {"subject": "constraint_assembler", "predicate": "introducedRule", "object": "tool_scene_first_user", "confidence": 1.0, "timestamp": "2026-10-19T19:42:00+08:00", "sourceRef": "批次号生成器为TOOL场景约束(purity/error-handling/schema-mirror/evolution-aware)首个示范应用, 按约束开发全流程验证通过"},
+    {"subject": "ast_cache", "predicate": "introducedRule", "object": "two_stage_key_computation", "confidence": 1.0, "timestamp": "2026-10-19T20:05:00+08:00", "sourceRef": "P1落地(py_ast_cache): L1键=content哈希零解析先行, 签名哈希(需parse)延迟到L1 miss后——否则热路径比不缓存更慢(基准28ms vs 冷22ms教训)"},
+    {"subject": "ast_cache", "predicate": "fixApplied", "object": "py_dual_hash_impl", "confidence": 1.0, "timestamp": "2026-10-19T20:06:00+08:00", "sourceRef": "agent-infra/py_ast_cache(纯标准库): 双哈希+L3依赖图+两段式键; 1600行真实文件基准 冷37.29ms->热L1 0.267ms(约140x), 52用例全绿"},
+    {"subject": "sla_gate", "predicate": "introducedRule", "object": "p50_only_regression_gate", "confidence": 1.0, "timestamp": "2026-10-19T20:10:00+08:00", "sourceRef": "P2落地(bench/sla_gate.py): 回归门禁仅看P50+最小样本保护(iterations<10跳过对比)——P95小样本噪声±75%实测误杀教训; 绝对门禁 L1<冷x0.2 / L2≤冷x1.1; 基线baseline.json对比劣化30%拦截"},
+    {"subject": "triple_extractor", "predicate": "introducedRule", "object": "dual_mode_candidate_flow", "confidence": 1.0, "timestamp": "2026-10-19T20:15:00+08:00", "sourceRef": "P2收官(triple_extractor/): 规则引擎(零依赖,仅已知实体词典命中)为默认+LLM(OpenAI兼容,可注入mock)增强,坏输出自动降级; 候选不盲写库需人工确认(知识库可审计); git log为真实数据源"},
+    {"subject": "triple_extractor", "predicate": "hasDefect", "object": "local_kb_param_misuse", "confidence": 1.0, "timestamp": "2026-10-19T20:20:00+08:00", "sourceRef": "ECS真实联调实锤: 实体词典构建误用局部参数kb而非self.kb, 不传kb即崩溃; 本地测试全传kb参数未暴露——教训: 核心默认路径必须有'零参数构造'回归用例"},
+    {"subject": "local_kb_param_misuse", "predicate": "fixApplied", "object": "self_kb_dict_source", "confidence": 1.0, "timestamp": "2026-10-19T20:21:00+08:00", "sourceRef": "词典源改 self.kb + fail-soft加载 + 回归测试 test_default_kb_load_no_crash"},
+    {"subject": "triple_extractor", "predicate": "hasDefect", "object": "llm_timeout_not_degraded", "confidence": 1.0, "timestamp": "2026-10-19T20:22:00+08:00", "sourceRef": "ECS联调: glm-5.3 真实抽取首条成功(order_settlement_page -hasDefect-> totalQty...), 但第2条起 30s 读超时未捕获直接崩溃"},
+    {"subject": "llm_timeout_not_degraded", "predicate": "fixApplied", "object": "complete_call_degradation", "confidence": 1.0, "timestamp": "2026-10-19T20:23:00+08:00", "sourceRef": "complete() 调用纳入降级(网络层异常->规则引擎), TimeoutError 回归用例; 另交付 extract_cli.py(抽取→审阅→--merge确认合并, 去重+合并后可加载自检)"},
+    {"subject": "product_inventory", "predicate": "hasDefect", "object": "zx45_missing_stock_key", "confidence": 1.0, "timestamp": "2026-10-19T20:35:00+08:00", "sourceRef": "45°经典商品页'仅剩0瓶': 历史库存键 ZX42-2026L05 为笔误/兼容键, ZX45-2026L05 自身无库存键"},
+    {"subject": "zx45_missing_stock_key", "predicate": "fixApplied", "object": "dual_redis_key_addition", "confidence": 1.0, "timestamp": "2026-10-19T20:38:00+08:00", "sourceRef": "双端 hset ZX45-2026L05 stock=300(保留历史键不删) + store.py seed 补键防重建回归; 公网/双端全量零库存 NONE"},
+
+    {"subject": "alipay_appeal", "predicate": "hasDefect", "object": "merchant_identity_mismatch", "confidence": 1.0, "timestamp": "2026-10-19T17:20:00+08:00", "sourceRef": "两次驳回: 授权函主体不一致+经营人与法人不一致"},
+    {"subject": "merchant_identity_mismatch", "predicate": "fixApplied", "object": "three_party_consistency", "confidence": 1.0, "timestamp": "2026-10-19T17:30:00+08:00", "sourceRef": "授权函乙方=支付宝账户主体=页脚运营方(泰安市元禾生物科技有限公司)三处对齐+结算页收款主体展示"},
+
+    {"subject": "zx45_missing_stock_key", "predicate": "resolvedBy", "object": "daily_stock_zero_patrol", "confidence": 1.0, "timestamp": "2026-10-19T20:50:00+08:00", "sourceRef": "巡检固化: consistency-check 双端探测器新增 stock_zero 指标(绝对阈值必须为0) + Schedule每日08:30自动巡检(fa991160); 首跑双端 0=0 PASS", "tags": ["巡检", "库存"]},
+    {"subject": "product_inventory", "predicate": "introducedRule", "object": "stock_zero_hard_gate", "confidence": 1.0, "timestamp": "2026-10-19T20:51:00+08:00", "sourceRef": "库存巡检红线: 零库存商品数双端必须为0, 任一端>0即DRIFT; 处置SOP见 docs/库存巡检计划.md", "tags": ["巡检"]},
+
+    {"subject": "visual_agent", "predicate": "introducedRule", "object": "deterministic_visual_pipeline", "confidence": 1.0, "timestamp": "2026-10-19T21:00:00+08:00", "sourceRef": "图形分析Agent P0: 契约化决策(VisualAnalysisDecision)+置信度模型封顶0.95+<0.7强制人工复核+只存哈希不存原图; 原TS方案重设计为Python零VLM确定性管线, 28用例/全量106绿", "tags": ["图形分析", "P0"]},
+    {"subject": "visual_agent", "predicate": "hasDefect", "object": "ocr_spaced_cjk_mismatch", "confidence": 1.0, "timestamp": "2026-10-19T21:01:00+08:00", "sourceRef": "真图实测实锤: WinRT OCR 中文输出带字间空格('支 付 方 式'), CJK 正则直接失配, 首跑 0 实体关联"},
+    {"subject": "ocr_spaced_cjk_mismatch", "predicate": "fixApplied", "object": "flat_compact_dual_matching", "confidence": 1.0, "timestamp": "2026-10-19T21:02:00+08:00", "sourceRef": "认知层 flat(压缩空白)+compact(全去空白)双副本匹配, 复跑正确关联 checkout_flow/product_inventory; spaced-CJK 回归用例固化", "tags": ["OCR", "回归"]},
+    {"subject": "visual_agent", "predicate": "fixApplied", "object": "p1_scene_security_audit", "confidence": 1.0, "timestamp": "2026-10-19T21:15:00+08:00", "sourceRef": "P1 落地: scenes 三适配器(安全策略+SOP) + ocr-words.ps1 词级坐标 + PII 马赛克脱敏副本 + 审计 visual_decisions/ + kb_candidate 标记; 40用例/全量118绿, 合成PII凭证图真OCR端到端通过", "tags": ["图形分析", "P1"]},
+    {"subject": "visual_agent", "predicate": "hasDefect", "object": "orderid_digits_misread_phone", "confidence": 1.0, "timestamp": "2026-10-19T21:16:00+08:00", "sourceRef": "真图实测: 订单号 ZX1792408341209 内嵌数字段'17924083412'命中手机号正则, PII 误报 phone x2"},
+    {"subject": "orderid_digits_misread_phone", "predicate": "fixApplied", "object": "pii_boundary_guards", "confidence": 1.0, "timestamp": "2026-10-19T21:17:00+08:00", "sourceRef": "phone/id_card/tracking 正则加 (?<![0-9A-Za-z]) 前守卫+(?!\\d) 后守卫; 回归用例 test_order_id_not_misread_as_phone", "tags": ["PII", "回归"]},
+    {"subject": "visual_agent", "predicate": "hasDefect", "object": "template_twin_dhash_collision", "confidence": 1.0, "timestamp": "2026-10-19T21:45:00+08:00", "sourceRef": "真图实测: zz 系列同模板图 5 张 64位 dHash 完全相同(8cb2323a32323030×4), 256位与颜色直方图(族内0.002)亦不可分——同母版生成图仅小字差异, 全局指纹原理性失效"},
+    {"subject": "template_twin_dhash_collision", "predicate": "fixApplied", "object": "three_tier_fingerprint_match", "confidence": 1.0, "timestamp": "2026-10-19T21:50:00+08:00", "sourceRef": "三级判定: sha256精确层直定ID(部署/巡检场景) + dHash×颜色联合结构层(跨族可靠) + 模板孪生报 ambiguous 候选组不硬判(红线:低置信不硬判); 回归用例 test_template_twins_flagged_ambiguous", "tags": ["以图搜酒", "回归"]},
+    {"subject": "visual_agent", "predicate": "fixApplied", "object": "p2_search_and_img_patrol", "confidence": 1.0, "timestamp": "2026-10-19T21:55:00+08:00", "sourceRef": "P2 落地: fingerprint.py 三级指纹库(product_fingerprints.json v2) + imgpatrol.py 双端内容巡检(海外ssh sha256sum + ECS云助手 imgprobe-ecs.ps1, 首跑 18/18 PASS) + CLI search/patrol/build-db; 已挂每日08:30任务 fa991160; 53用例/全量132绿", "tags": ["图形分析", "P2", "巡检"]},
+    {"subject": "visual_agent", "predicate": "fixApplied", "object": "qc_p0_defect_standard_engine", "confidence": 1.0, "timestamp": "2026-10-19T22:40:00+08:00", "sourceRef": "质检P0落地: qc_standards YAML 标准即数据(五规则) + qc.py 确定性规则引擎(无模型) + CLI qc; 清晰度阈值经18张基线校准(真图min=533, 模糊≈2 -> 400); 真图15 PASS+3 REVIEW(小字OCR极限), 反例4/4精准命中; REJECT/REVIEW强制人工终审; 巡检SOP挂1.5步; 144用例全绿", "tags": ["质检", "P0"]},
+    {"subject": "qc_p0_defect_standard_engine", "predicate": "hasDefect", "object": "test_pollutes_production_db", "confidence": 1.0, "timestamp": "2026-10-19T22:41:00+08:00", "sourceRef": "M2真图验收实锤: 单测 build_db 未传 out_path 默认写生产指纹库, 18条真图指纹被覆盖成3条合成图 -> 真图 qc 全 REJECT; 单测全绿掩盖了生产工件污染(测试只断言返回值不断言副作用)"},
+    {"subject": "test_pollutes_production_db", "predicate": "fixApplied", "object": "explicit_out_path_discipline", "confidence": 1.0, "timestamp": "2026-10-19T22:42:00+08:00", "sourceRef": "所有用例显式 out_path=tmp_path + 重建真库复验 PASS; 规则: 凡有默认落盘路径的函数, 测试必须显式改道, 且涉及生产工件的流程必须真跑一次验收(本次正是 M2 真跑暴露)", "tags": ["测试纪律", "回归"]},
+    {"subject": "visual_agent", "predicate": "fixApplied", "object": "qc_p1_complaint_appearance", "confidence": 1.0, "timestamp": "2026-10-20T05:20:00+08:00", "sourceRef": "质检P1落地: complaint-appearance-v1 标准三规则(词典/区域建议/PII防护) + complaint.py(相邻词拼接词典主判/稳健统计区域建议/工单草稿) + confirm 反馈闭环(人工定性回写审计, 成立标 kb_candidate) + CLI complaint/qc-confirm; 真OCR端到端: 缺陷词2命中+区域3块定位暗斑+脱敏副本; 152用例全绿; 红线: 定性永远人工, 酒体异常P0直转人工", "tags": ["质检", "P1", "客诉"]},
+    {"subject": "visual_agent", "predicate": "hasDefect", "object": "ocr_single_char_word_split", "confidence": 1.0, "timestamp": "2026-10-20T05:15:00+08:00", "sourceRef": "真图实测: WinRT 词级 OCR 把中文切成单字词('瓶/身/破/损/漏/液'), 多字缺陷词逐词匹配全漏(首跑缺陷词0命中); 与 P0 spaced-CJK 伪影同源不同形态"},
+    {"subject": "ocr_single_char_word_split", "predicate": "fixApplied", "object": "adjacent_word_join_match", "confidence": 1.0, "timestamp": "2026-10-20T05:16:00+08:00", "sourceRef": "相邻词窗口拼接(2..6词, compact join)命中+联合框+last_covered 去重叠; 回归用例 test_defect_keywords_split_single_chars; 复跑缺陷词2命中", "tags": ["OCR", "回归"]},
+    {"subject": "visual_agent", "predicate": "hasDefect", "object": "region_box_merging_text_blob", "confidence": 1.0, "timestamp": "2026-10-20T05:17:00+08:00", "sourceRef": "真图实测: 文字块(轻度压暗)与暗斑 4 邻接连片, 区域建议框 21/64 块覆盖半图失去定位价值; 另: 均值/σ 被暗斑自身抬高致 2.5σ 阈值漏检暗斑"},
+    {"subject": "region_box_merging_text_blob", "predicate": "fixApplied", "object": "robust_stats_and_severe_layering", "confidence": 1.0, "timestamp": "2026-10-20T05:18:00+08:00", "sourceRef": "中位数+MAD 稳健统计(阈值=max(下限25, 2.5xMADσ)) + severe/mild 分层(|Δ亮度|>100 只用严重层); 复跑区域 3 块精准定位暗斑; 教训: 异常检测统计量必须对异常本身稳健", "tags": ["图像分析", "回归"]},
+    {"subject": "visual_agent", "predicate": "fixApplied", "object": "qc_p2_antifake_verification", "confidence": 1.0, "timestamp": "2026-10-20T06:30:00+08:00", "sourceRef": "质检P2落地: antifake.py 数字核验(safe_zhu_xiang_batch_id 唯一真相源) + OCR提取(分隔符归一+宽松式) + 校验码三用(确认码择优/纠错码爆破<=2位/风控码) + 纹理门槛制 + CLI antifake; 真OCR端到端: 合法喷码图符合+溯源, 篡改 SECURITY_ALERT P0; 对外话术无真假定性(法律红线, 测试断言固化); 167用例全绿", "tags": ["质检", "P2", "防伪"]},
+    {"subject": "qc_p2_antifake_verification", "predicate": "hasDefect", "object": "ocr_artifacts_on_batch_id", "confidence": 1.0, "timestamp": "2026-10-20T06:25:00+08:00", "sourceRef": "真图教训链: ①'-'被OCR读成'一'/'·' ②数字0↔9误读 ③zhu_xiang_batch_id 对非法时间抛 ValidationError(须用 safe_ 版) ④strptime 对 H=99 非法值不回溯直接抛, 候选验证裸调即崩 ⑤贪婪前缀把同行装饰词卷入('ZXJIUZX-...')"},
+    {"subject": "ocr_artifacts_on_batch_id", "predicate": "fixApplied", "object": "checksum_as_ecc_and_confirm", "confidence": 1.0, "timestamp": "2026-10-20T06:28:00+08:00", "sourceRef": "校验码三用: 分隔符归一表(一/·/—...) + 混淆字符集爆破<=2位恢复(恢复仍强制人工对照实物, >=3位不放水) + 多候选择优(校验码即确认码筛真前缀); 候选验证一律走 fail-safe verify_batch_id; 回归用例 15 条", "tags": ["防伪", "OCR", "回归"]},
+    {"subject": "qc_p0_defect_standard_engine", "predicate": "fixApplied", "object": "label_keyword_ocr_calibration", "confidence": 1.0, "timestamp": "2026-10-20T07:10:00+08:00", "sourceRef": "词级OCR诊断3张REVIEW图: 品牌名'竹奕'被读成 ZHUYITIV/'行奕', 可靠锚词为 厂商/品类词(瑞麒/酒业/绿色/健康/52); 关键词表加误读别名扩充, 三张复验全PASS -> 真图18/18; 规则: 关键词表判'文字层可读'非品牌校验, 校准须以词级OCR实读为准而非想当然", "tags": ["质检", "OCR", "校准"]},
+    {"subject": "visual_agent", "predicate": "introducedRule", "object": "dict_feedback_loop_engine", "confidence": 1.0, "timestamp": "2026-10-20T07:40:00+08:00", "sourceRef": "词典反馈闭环落地: submit(绑定真实决策审计) -> review(同类>=2聚类触发, 幂等) -> apply(人工确认改YAML, 状态机); 合入白名单三YAML词典, 代码词典不自动改; YAML 文本级插入保注释; 真实回放: '跑酒'漏报x2 -> ds-001 -> 合入生产词典(14->15词); 173用例全绿", "tags": ["词典进化", "闭环"]},
+    {"subject": "dict_feedback_loop_engine", "predicate": "hasDefect", "object": "yaml_text_edit_pitfalls", "confidence": 1.0, "timestamp": "2026-10-20T07:41:00+08:00", "sourceRef": "YAML 文本编辑两坑(单测实锤): ①键在行中段('rule: {any_keyword:[')行首锚定正则漏匹配且重建行会吞掉'rule: {'前缀 ②正则不捕获行尾换行符, 整行替换后丢\\n导致下一行并入->YAML块解析错; 另: 演示词'跑酒'真实合入后测试撞车(词典演进测试词必须与生产状态解耦+防撞断言)", "tags": ["YAML", "测试纪律"]},
+    {"subject": "yaml_text_edit_pitfalls", "predicate": "fixApplied", "object": "prefix_preserving_line_edit", "confidence": 1.0, "timestamp": "2026-10-20T07:42:00+08:00", "sourceRef": "命名捕获组 pre/head/body/tail 保留前缀 + 显式补回行尾\\n + 演示词换'少酒'并加 not-in 生产词表断言; 合入后 yaml.safe_load 可解析+注释保留均有测试固化", "tags": ["YAML", "回归"]},
+    {"subject": "visual_agent", "predicate": "fixApplied", "object": "complaint_evidence_annotation", "confidence": 1.0, "timestamp": "2026-10-20T08:10:00+08:00", "sourceRef": "P1增强'标注凭证图'落地: complaint.annotate 红框(缺陷词)+橙框(建议关注)+页脚可追溯条(决策ID), run_complaint 自动生成入工单字段; 红线: 措辞只允许'疑似/建议关注'(原方案例句'此处密封环断裂'是定性, 降格), 底图优先脱敏副本, 越界框跳过; 真图端到端红描边415处命中; 177用例全绿", "tags": ["质检", "P1增强", "凭证图"]},
+    {"subject": "visual_agent", "predicate": "introducedRule", "object": "master_plan_doc_network", "confidence": 1.0, "timestamp": "2026-10-20T08:30:00+08:00", "sourceRef": "体系总入口文档建立(docs/图形分析Agent总方案启动计划.md): 六期交付总表+红线体系+CLI运营速查+Backlog门槛表; 与重设计方案/质检总纲/客诉P1独立版/库存巡检计划互链, 单一入口可审计; 文档体系定形: 总入口->设计->分线->独立版->运维挂钩五层", "tags": ["文档体系"]},
+    {"subject": "visual_agent", "predicate": "fixApplied", "object": "photo_search_service_online", "confidence": 1.0, "timestamp": "2026-10-20T09:00:00+08:00", "sourceRef": "拍照识酒上线: 52°经典4张实拍素材 qc 入库(指纹库18->21, 原图搜索4/4, 双端部署+patrol 21/21) + visual_server.py 纯标准库识别服务(上传图即用即删) + visual.html 移动页(拍/传->canvas压960->识别->购买入口, 孪生诚实提示) ; 海外 systemd+nginx 公网全通(zyjiu.com/visual.html 200+真图命中distance=1); ECS schtasks+nginx 本机200, 公网403=未备案既定拦截; 巡检任务+识酒服务存活检查", "tags": ["拍照识酒", "上线", "以图搜酒"]},
+    {"subject": "photo_search_service_online", "predicate": "hasDefect", "object": "ecs_service_register_pitfalls", "confidence": 1.0, "timestamp": "2026-10-20T08:55:00+08:00", "sourceRef": "ECS 部署坑链: ①nssm install 静默不成活(sc delete 后服务未注册, 手动拉起正常而服务态死) ②nginx.exe -t 不带 -p 前缀报 logs/error.log 打不开 ③PS5 Stop 模式下原生命令 stderr(nginx/schtasks/nssm 非零退出)直接 NativeCommandError 炸脚本(本次三连踩) ④部署传输源误用修复前旧文件致 GET 路径 404"},
+    {"subject": "ecs_service_register_pitfalls", "predicate": "fixApplied", "object": "schtasks_and_cmd_wrap", "confidence": 1.0, "timestamp": "2026-10-20T08:58:00+08:00", "sourceRef": "服务自启换 schtasks /SC ONSTART(标准工具零依赖, server 默认参数即免 env); nginx 一律 -p C:\\nginx\\; 所有可能非零退出的原生命令统一 cmd /c 包装+2>nul; 传输后必须以最新源文件为准并做端到端路径级验证(非仅进程存活)", "tags": ["部署", "回归"]},
+
+    {"subject": "spa_bundle", "predicate": "introducedRule", "object": "selector_wildcard_rule", "confidence": 1.0, "timestamp": "2026-10-19T12:12:00+08:00", "sourceRef": "规范D1: 注入补丁DOM选择器用[class*=x]通配(hash类名逐版本变)"}
+  ]
+}

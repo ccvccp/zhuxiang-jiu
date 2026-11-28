@@ -1,0 +1,11 @@
+id: api-contract
+description: "API 接口契约(鉴权/限流/版本)"
+activates_when:
+  - 'scene == "API"'
+priority: 95
+conflicts_with: []
+requires: ["error-handling", "schema-mirror"]
+template: |
+  必须声明鉴权要求(公开接口注明 public_path_no_token 口径)
+  涉及写操作必须包含幂等/防重设计; 路径或参数显式声明版本
+  响应结构对齐项目惯例: {code, message, data} 或 Result 契约

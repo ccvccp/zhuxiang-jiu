@@ -1,0 +1,26 @@
+{
+ "n_base": 5356,
+ "n_cand": 5317,
+ "decode_avg_base": 242.06,
+ "decode_avg_cand": 245.37,
+ "decode_gain_pct": 1.37,
+ "decode_gain_ci95": [
+  1.25,
+  1.49
+ ],
+ "agg_base": 3630.86,
+ "agg_cand": 3700.21,
+ "agg_gain_pct": 1.91,
+ "ttft_p95_base_ms": 53.6,
+ "ttft_p95_cand_ms": 51.0,
+ "err_base": 0,
+ "err_cand": 0,
+ "consist_sim_mean": 1.0,
+ "vram_cand_peak_mib": 19919,
+ "vram_cand_samples": 26,
+ "evidence": "vLLM log: Using FlashInfer for top-p & top-k sampling (topk_topp_sampler.py:124); JIT sampling kernel compiled OK (nvcc 13.0)",
+ "falsified_by": [
+  "gain<5pct"
+ ],
+ "verdict": "falsified"
+}

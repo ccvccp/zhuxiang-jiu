@@ -1,0 +1,265 @@
+{
+  "schema_version": "gate/2.0",
+  "scene": "ai_model",
+  "gate": "G2_full_offline",
+  "change_spec_id": "CS-AI-2026-H07",
+  "change_type": "architecture",
+  "status": "PASS",
+  "exit_code": 0,
+  "reasons": [],
+  "reason_details": [],
+  "metrics": {
+    "psi": {
+      "role": "guardrail",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 5,
+      "baseline_mean": 0.03,
+      "candidate_mean": 0.031,
+      "gain": -0.001,
+      "ci95": [
+        -0.001,
+        -0.001
+      ],
+      "p_value": 1.0,
+      "sigma_native": 0.03,
+      "se": 0.013416,
+      "guardrail": {
+        "mode": "abs",
+        "tolerance": 0.05,
+        "tolerance_native": 0.05,
+        "worsen_native": 0.001,
+        "floor_native": 0.05,
+        "breached": false
+      }
+    },
+    "memory_peak": {
+      "role": "guardrail",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 5,
+      "baseline_mean": 10.0,
+      "candidate_mean": 10.02,
+      "gain": -0.02,
+      "ci95": [
+        -0.02,
+        -0.02
+      ],
+      "p_value": 1.0,
+      "sigma_native": 0.15,
+      "se": 0.067082,
+      "guardrail": {
+        "mode": "ratio",
+        "tolerance": 0.1,
+        "tolerance_native": 1.0,
+        "worsen_native": 0.02,
+        "floor_native": 1.0,
+        "breached": false
+      }
+    },
+    "error_rate": {
+      "role": "guardrail",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 5,
+      "baseline_mean": 0.02,
+      "candidate_mean": 0.019,
+      "gain": 0.001,
+      "ci95": [
+        0.001,
+        0.001
+      ],
+      "p_value": 0.0,
+      "sigma_native": 0.0008,
+      "se": 0.000358,
+      "guardrail": {
+        "mode": "ratio",
+        "tolerance": 0.1,
+        "tolerance_native": 0.002,
+        "worsen_native": -0.001,
+        "floor_native": 0.002,
+        "breached": false
+      }
+    },
+    "oob_rate": {
+      "role": "guardrail",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 5,
+      "baseline_mean": 0.005,
+      "candidate_mean": 0.004,
+      "gain": 0.001,
+      "ci95": [
+        0.001,
+        0.001
+      ],
+      "p_value": 0.0,
+      "sigma_native": 0.005,
+      "se": 0.002236,
+      "guardrail": {
+        "mode": "abs",
+        "tolerance": 0.01,
+        "tolerance_native": 0.01,
+        "worsen_native": -0.001,
+        "floor_native": 0.01,
+        "breached": false
+      }
+    },
+    "decode_pct": {
+      "role": "delta",
+      "direction": "higher_is_better",
+      "delta_mode": "relative",
+      "n": 5,
+      "baseline_mean": 99.8,
+      "candidate_mean": 105.8,
+      "gain": 6.012024,
+      "ci95": [
+        6.012024,
+        6.012024
+      ],
+      "p_value": 0.0,
+      "sigma_native": 0.7984,
+      "se": 0.357771,
+      "effect_floor": 5.0,
+      "threshold": 5.0,
+      "n_min": 1,
+      "passed": true,
+      "q_value": 0.0,
+      "fdr_significant": true
+    },
+    "ttft_pct": {
+      "role": "delta",
+      "direction": "lower_is_better",
+      "delta_mode": "relative",
+      "n": 5,
+      "baseline_mean": 200.0,
+      "candidate_mean": 190.0,
+      "gain": 5.0,
+      "ci95": [
+        5.0,
+        5.0
+      ],
+      "p_value": 0.0,
+      "sigma_native": 2.4,
+      "se": 0.536656,
+      "effect_floor": 3.0,
+      "threshold": 3.0,
+      "n_min": 1,
+      "passed": true,
+      "q_value": 0.0,
+      "fdr_significant": true
+    },
+    "pass_at_1": {
+      "role": "delta",
+      "direction": "higher_is_better",
+      "delta_mode": "absolute",
+      "n": 5,
+      "baseline_mean": 0.7,
+      "candidate_mean": 0.712,
+      "gain": 0.012,
+      "ci95": [
+        0.012,
+        0.012
+      ],
+      "p_value": 0.0,
+      "sigma_native": 0.008,
+      "se": 0.003578,
+      "effect_floor": 0.01,
+      "threshold": 0.01,
+      "n_min": 4,
+      "passed": true,
+      "q_value": 0.0,
+      "fdr_significant": true
+    }
+  },
+  "threshold_snapshot": {
+    "calibration_mode": "noise_aware",
+    "alpha": 0.05,
+    "power": 0.8,
+    "per_metric": {
+      "psi": {
+        "n": 5,
+        "se": 0.013416,
+        "noise": {
+          "sigma": 0.03,
+          "n": 3,
+          "unit": "abs"
+        }
+      },
+      "memory_peak": {
+        "n": 5,
+        "se": 0.067082,
+        "noise": {
+          "sigma": 0.15,
+          "n": 3,
+          "unit": "GB"
+        }
+      },
+      "error_rate": {
+        "n": 5,
+        "se": 0.000358,
+        "noise": {
+          "sigma": 0.0008,
+          "n": 5,
+          "unit": "ratio"
+        }
+      },
+      "oob_rate": {
+        "n": 5,
+        "se": 0.002236,
+        "noise": {
+          "sigma": 0.005,
+          "n": 5,
+          "unit": "ratio"
+        }
+      },
+      "decode_pct": {
+        "n": 5,
+        "se": 0.357771,
+        "noise": {
+          "sigma": 0.8,
+          "n": 5,
+          "unit": "pct"
+        },
+        "effect_floor": 5.0,
+        "threshold": 5.0,
+        "n_min": 1
+      },
+      "ttft_pct": {
+        "n": 5,
+        "se": 0.536656,
+        "noise": {
+          "sigma": 1.2,
+          "n": 5,
+          "unit": "pct"
+        },
+        "effect_floor": 3.0,
+        "threshold": 3.0,
+        "n_min": 1
+      },
+      "pass_at_1": {
+        "n": 5,
+        "se": 0.003578,
+        "noise": {
+          "sigma": 0.008,
+          "n": 5,
+          "unit": "abs"
+        },
+        "effect_floor": 0.01,
+        "threshold": 0.01,
+        "n_min": 4
+      }
+    }
+  },
+  "warnings": [],
+  "audit": {
+    "config_sha256": "14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b",
+    "overlay_sha256": null,
+    "manifest_sha256": "e0b1785bf7e4fa7e5d9fd14ad8b8a4855686cec373beea90e9fa526efd2e81a0",
+    "git_commit": "c0ffee2",
+    "data_snapshot_id": "snap-ai-20261124-001",
+    "eval_set_version": "ai_model_bench_v2.0",
+    "generated_at": "2026-11-24T12:35:06.424598+00:00"
+  },
+  "verdict_id": "ecf2547d5da6877a"
+}

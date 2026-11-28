@@ -1,0 +1,13 @@
+{
+  "hypothesis_id": "H4",
+  "variant_name": "fixed_ridge_heavy_hybrid",
+  "description": "固定 LSTM 权重 0.1 的岭回归为主混合，与验证集选权、岭回归对比",
+  "template": "hybrid_predictor.py.tpl",
+  "params": {
+    "RIDGE_LAMBDA": 0.01,
+    "DEFAULT_WEIGHT": 0.1
+  },
+  "experiment": "ensemble_strategy_benchmark",
+  "baseline": "validation_selected_hybrid / ridge",
+  "success_criterion": "固定 0.1 的 MAE 不劣于验证选权，且不超过岭回归的 1%"
+}

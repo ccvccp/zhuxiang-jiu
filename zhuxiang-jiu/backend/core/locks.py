@@ -41,7 +41,12 @@ async def _get_redis_client():
     global _redis_client
     if _redis_client is None:
         import redis.asyncio as redis
-        _redis_client = redis.from_url(REDIS_URL, decode_responses=True)
+        _redis_client = redis.from_url(
+            REDIS_URL, decode_responses=True,
+            # P6-4: 显式 RESP2(Redis 5.0 不支持 RESP3 HELLO); 读/连接
+            # 超时让依赖故障快速失败, 不再无上限等待(实测 15s 尖刺)
+            protocol=2, socket_timeout=5.0,
+            socket_connect_timeout=2.0)
     return _redis_client
 
 

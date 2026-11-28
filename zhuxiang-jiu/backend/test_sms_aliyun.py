@@ -46,7 +46,7 @@ def record(name, ok, detail=""):
 
 
 ENV_FULL = {
-    "SMS_ALIYUN_ACCESS_KEY_ID": "LTAI5tTestTestTest",
+    "SMS_ALIYUN_ACCESS_KEY_ID": "TESTAKID0000000000",
     "SMS_ALIYUN_ACCESS_KEY_SECRET": "testsecret0123456789",
     "SMS_ALIYUN_SIGN_NAME": "竹香酒",
     "SMS_ALIYUN_TEMPLATE_CODE": "SMS_123456789",
@@ -80,7 +80,7 @@ def test_signature():
         "Action": "SendSms", "Format": "JSON",
         "PhoneNumbers": "13800000001",
         "SignName": "竹香酒", "TemplateCode": "SMS_123456789",
-        "Version": "2017-05-25", "AccessKeyId": "LTAI5tTestTestTest",
+        "Version": "2017-05-25", "AccessKeyId": "TESTAKID0000000000",
     }
     secret = "testsecret"
     sig = _sign(params, secret)
@@ -231,6 +231,10 @@ async def test_auth_service_channel():
     phone = "13900001234"  # 全新号(无频控记录)
 
     saved = {k: os.environ.pop(k, None) for k in sms_aliyun.ENV_KEYS}
+    orig_resolve = sms_aliyun._resolve_ips
+    # 同 test_send_code_mock: 强制走 ip=None 的 urlopen 分支, 否则 5b/5c 的
+    # mock 网关被 _IPHTTPSConnection 裸 socket 绕过
+    sms_aliyun._resolve_ips = lambda: []
     try:
         # 5a. 未配置 → 模拟通道零外呼(mock urlopen 若被调用即失败)
         def no_call(req, timeout=None):
@@ -281,6 +285,7 @@ async def test_auth_service_channel():
             sms_aliyun.urllib.request.urlopen = orig
             sms_aliyun._resolve_ips = orig_resolve
     finally:
+        sms_aliyun._resolve_ips = orig_resolve
         for k, v in saved.items():
             if v is None:
                 os.environ.pop(k, None)

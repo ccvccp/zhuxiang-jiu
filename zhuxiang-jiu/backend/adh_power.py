@@ -327,5 +327,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    import urllib.error  # noqa: F401
+    import urllib.error
     sys.exit(main())

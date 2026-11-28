@@ -1,0 +1,31 @@
+{
+ "totals": {
+  "sft": 3,
+  "dpo": 2,
+  "all": 5
+ },
+ "by_source": {
+  "kb_tp": 3,
+  "kb_fp_dpo": 2
+ },
+ "excluded": [],
+ "skipped_labels_without_kb": 0,
+ "inputs": {
+  "kb_rows": 5,
+  "defect_events": 9,
+  "labels": 3,
+  "pool": 8
+ },
+ "quality_gates": [
+  "NO_FALSIFICATION_SOURCE",
+  "NONPOSITIVE_GAIN"
+ ],
+ "discipline": "realized_gain 只记改善幅度正数; 否证条件不齐全不入正例; fp 家族只进 DPO 负例对",
+ "generated_at": "2026-11-14T14:05:48",
+ "kb_merge": {
+  "mirror_rows": 2,
+  "db_rows": 4,
+  "added_from_db": 3,
+  "overridden_by_db": 1
+ }
+}

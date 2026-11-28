@@ -1,0 +1,513 @@
+信值·臻选大模型 · 整体性升级方案
+自建模型体系整合 · 开源语音识别与语音合成接入
+—— 从单点补丁到一体化工程口径：一个对象、三条闭环、语音双轨可换可退
+【文档编号】XZP-V12-2026-11-23
+【版　本】V12.0（整体性整合升级版）
+【编制日期】2026 年 11 月 23 日
+【承接基线】《Agent群Token资源优化模型》V10.0、《信值·臻选大模型》设计稿、小竹语音全链路审计（2026-11-16）、语音智能修复 Agent 模块设计文档
+【适用环境】阿里云 ECS（Windows Server 2025）32C64G + WSL2 24C40G；AutoDL 4090D 24GB；容器实例 Pro（西北 B 区）；零新增硬件
+【适用入口】入口 A：TRAE 对话窗口　入口 B：站点后端（hive.zxjiu.com / 小竹语音 H5）
+【文档性质】可开发、可部署、可验收的升级实施总案；替代 V1.1 语音单册，与 V10.0 合并为一套口径
+第零章　本次升级的定位：把三份文档收成一套
+一、为什么需要一次整体性整合
+项目现有的三份主干材料各自成立，但拼在一起会互相打脸：V10.0《Agent群Token资源优化模型》定义了对象、契约、验收与成本口径，全篇没有一行语音；V1.1《语音能力升级方案》讲清了小竹语音怎么换成开源模型，却没有回答“语音与 Token 预算、与四档位、与整体性审查是什么关系”；《语音智能修复 Agent 模块设计文档》早已裁决 Paraformer 为 ASR 引擎，但该裁决从未进入任何可执行方案。结果是：语音改造像一条挂在主工程外面的旁支，谁都不负责它的验收。
+V12.0 只做一件事：把语音能力当作“自建模型体系的一个模态分支”，接进 V10.0 已经立好的三条主线——成本线（Token 与算力预算）、能力线（自建模型从借脑到自脑）、治理线（契约、门禁、审查）。整合后，语音不再有独立的一套指标与灰度，而是复用同一套门禁编号、同一套台账、同一套回退演练。
+二、承接关系一览
+表 0-1　V10.0 章节与本版的承接关系
+三、三条闭环如何把语音包进来
+成本闭环：语音不进 LLM Token 账，但占显存与 CPU；它的成本必须计入“算力预算三元组”，否则 7B 在线推理会替语音背锅。能力闭环：语音识别与合成属于“自建模型的感知与表达两端”，与视觉编码、向量检索同属一个模态层，共用模型台账与版本策略。治理闭环：语音的每次换模型都要过门禁、留证据、可回退，与文本链路的规矩一致。
+一句话口径：语音不是新项目，是既有项目缺的一个模态；它必须服从 V10.0 的契约与验收，只允许在“引擎实现”这一层自主。
+第一章　项目全景：自建模型资产盘点
+一、盘点的范围与方法
+盘点只认三类证据：能在 D:\网站架构设计 与 P:\zhuxiang-jiu 里找到的代码与配置、能在设计文档里找到的裁决、能在验收报告里找到的实测数字。凡只有口号没有落点的，不计入资产，只计入缺口。这样做的原因很直接——升级方案要能回答“改哪个文件、加哪个服务、留什么证据”，而不是再写一份愿景。
+二、现有自建模型资产
+表 1-1　自建模型与推理资产清单
+三、资产之间的关系
+把上表按数据流串起来，就能看出语音的位置：语音识别产出的文本，进入小竹的意图轨（命令→规格→属性→品名→否定拦截→加购→共创/LLM），意图轨再去调本地 LLM 与信值评分；语音合成则把 LLM 的回复变成声音。也就是说，语音是这条链的两端，中间仍然是文本语义与信任评分。这个结构决定了升级的边界：语音只替换两端引擎，绝不改动中间的意图轨与信值算法。
+四、盘点暴露的三个缺口
+表 1-2　缺口与后果
+第二章　小竹语音现状：链路、缺陷与靶点
+一、全链路事实
+现有链路可拆成五段，每段都有明确的输入输出与失败形态。升级只替换第三段与第四段的引擎，并给它们加一层路由；两端的接口语义保持不动，这是“可回退”的前提。
+表 2-1　小竹语音链路现状
+二、缺陷统计与升级靶点
+2026-11-16 的审计共登记 50 项缺陷：P0 8 项、P1 24 项、P2 18 项。其中八项 P0 里有六项与“引擎写死”直接相关，这正是本次升级要一次性拆掉的靶点；剩下两项属于治理缺口（计量与鉴权），必须在同一次改造里解决，否则本地化之后仍然算不清账。
+表 2-2　与本次升级直接相关的缺陷
+第三章　开源语音模型选型与一致性决议
+一、选型原则：先能在现有资源上跑稳
+选型不按模型排行，按五条硬条件：许可允许商用且可审计；中文（含酒名、度数、方言口音）不显著劣于云端；能在 CPU 或 24GB 卡上跑到实时；有明确流式或低延迟路径；结构可离线复现，社区仍在维护。任何一条不满足，直接出局——因为语音是高频调用，一次选错就要用整个季度的稳定性来还。
+二、语音识别候选
+表 3-1　ASR 候选对比
+这里必须承接既有设计裁决，而不是另起一套：《语音智能修复 Agent 模块设计文档》早已把 Paraformer 定为 FunASR 的 ASR 引擎（L1 层），并明确 Whisper 只用于离线蒸馏产线（medium→base，CTC-KD，提速约 4 倍），理由是非流式、延迟不达标；VITS/CosyVoice 只向 VNA/VEA 输出情绪到韵律的参数，不直接接管在线链路。V12.0 不改这些裁决，只把它们落成可部署的服务与门禁。
+三、语音合成候选
+表 3-2　TTS 候选对比
+四、V12.0 新增一致性决议（D7—D12）
+D1—D6 已在 V10.0 与 V1.1 中确立（四档位、验收口径、外部模型边界、识别运行时、合成主备、格式契约），本节只补语音专属的六条，编号顺延，避免与既有决议冲突。
+表 3-3　语音一致性决议
+第四章　目标架构：语音网关与算力锁
+一、分层：只加一层，不加一套
+架构只新增一个进程组：voice-gateway。它由三部分组成——router（选引擎）、asr-service、tts-service；业务代码仍然调原来的 WS 与 HTTP 接口，网关负责把“用哪个引擎”从业务里拿出来。这样文本链路的契约一个字都不用改，语音却获得了可切换能力。
+表 4-1　语音网关分层职责
+二、选路规则：确定性优先
+选路不追求“每次用最好”，追求“可复现”。规则优先于模型，配置优先于硬编码：同一场景同一灰度桶必须落在同一引擎，否则 A/B 结论不可信。
+表 4-2　选路规则
+三、契约主线：语音也挂 contract_id
+V10.0 把 contract_id 定为唯一被承认的接口对象。语音请求同样必须携带 contract_id 与 trace_id：识别结果、意图动作、合成输出共享同一个契约号，这样一次会话的 Token 消耗、音频秒数、失败重试才能归到同一笔账上。没有契约号的语音请求一律拒绝，这是把语音纳入成本闭环的最小动作。
+表 4-3　对外接口保持清单
+四、算力锁：hw-lock 的语音扩展
+V10.0 的 hw-lock 管引脚、DMA、IRQ、内存区域；语音场景没有这些，但有等价的三类稀缺资源：显存、CPU 核、端口。把三者写成机器可读的 vram-lock 与 port-lock，任何新服务上线前必须比对，重复占用直接失败。4 秒的冲突，可能就是线上 7B 推理掉一个并发档。
+表 4-4　语音算力锁
+第五章　安装部署：从零到可调用
+一、目录与版本策略
+代码进 Git，权重进模型仓按版本目录留存，配置用 YAML。回退只需切目录与改配置，不需要重建镜像——这一点决定了故障时能不能五分钟切走。
+表 5-1　目录规划
+二、镜像与依赖（CPU 识别 + GPU 合成）
+依赖以“能离线复现”为标准：版本固定、来源可查、构建脚本入库。禁止在生产机上直接 pip install 最新版；升级必须走一次评测。识别镜像用 CPU 版 torch 与 onnxruntime，合成镜像用 CUDA 版，两者分开构建，避免 CPU 容器被 2GB 的 CUDA 依赖拖死。
+# deploy/voice/Dockerfile.asr
+FROM python:3.11-slim
+ENV PYTHONUNBUFFERED=1 TZ=Asia/Shanghai
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements-asr.txt /tmp/
+# requirements-asr.txt（版本锁定，勿追新）
+#   torch==2.4.1+cpu  --index-url https://download.pytorch.org/whl/cpu
+#   torchaudio==2.4.1+cpu
+#   funasr==1.2.3
+#   onnxruntime==1.19.2
+#   modelscope==1.20.0
+#   fastapi==0.115.0  uvicorn[standard]==0.30.6  soundfile==0.12.1  numpy==1.26.4
+RUN pip install --no-cache-dir -r /tmp/requirements-asr.txt
+COPY app /app
+WORKDIR /app
+EXPOSE 18101
+CMD ["uvicorn", "asr_app:app", "--host", "0.0.0.0", "--port", "18101", "--workers", "1"]
+# deploy/voice/Dockerfile.tts
+FROM nvidia/cuda:12.1.1-cudnn8-runtime-ubuntu22.04
+ENV PYTHONUNBUFFERED=1 TZ=Asia/Shanghai
+RUN apt-get update && apt-get install -y --no-install-recommends python3.11 python3-pip ffmpeg libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+# requirements-tts.txt
+#   torch==2.4.1+cu121  torchaudio==2.4.1+cu121  --index-url https://download.pytorch.org/whl/cu121
+#   cosyvoice==0.2.0  funasr==1.2.3  fastapi==0.115.0  uvicorn[standard]==0.30.6  lameenc==1.8.1
+COPY requirements-tts.txt /tmp/
+RUN pip3 install --no-cache-dir -r /tmp/requirements-tts.txt
+COPY app /app
+WORKDIR /app
+EXPOSE 18102
+CMD ["python3", "-m", "uvicorn", "tts_app:app", "--host", "0.0.0.0", "--port", "18102"]
+三、模型下载（ModelScope，国内直连）
+权重不走 GitHub Release，走 ModelScope，避免跨境带宽把首装拖成事故。下载完必须校验目录结构与文件数，并记录版本号进模型台账；校验不通过不得继续。
+# 识别（流式 + 整段），约 1.2GB
+modelscope download --model iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch \
+    --local_dir E:/models/asr/paraformer-streaming/v1
+modelscope download --model iic/SenseVoiceSmall --local_dir E:/models/asr/sensevoice-small/v1
+# 合成（GPU），约 1.8GB
+modelscope download --model iic/CosyVoice2-0.5B --local_dir E:/models/tts/cosyvoice2/v1
+# 兜底合成（CPU ONNX），约 300MB
+modelscope download --model iic/kokoro-82m-onnx --local_dir E:/models/tts/kokoro/v1
+# 离线评测与兜底（可选，int8 约 1.6GB）
+huggingface-cli download Systran/faster-whisper-large-v3-turbo --local-dir E:/models/asr/whisper-turbo
+# 目录校验（文件数与关键权重存在性）
+python deploy/voice/check_models.py --root E:/models
+四、编排：compose 与 Windows 侧托管
+GPU 合成与 CPU 识别分开 compose 文件，理由有两个：识别服务跑在 WSL2 内、可随控制面一起重启；合成服务挂在 4090D，需要独立的重启策略与显存回收。voice-router 跑在 Windows 宿主，用 nssm 托管，与站点后端 8147 同一套运维纪律。
+# deploy/voice/docker-compose.asr.yml（WSL2 内执行）
+services:
+  asr:
+    build: { context: ., dockerfile: Dockerfile.asr }
+    container_name: voice-asr
+    restart: unless-stopped
+    ports: ["18101:18101"]
+    cpus: 4.0
+    mem_limit: 8g
+    volumes:
+      - /mnt/e/models:/models:ro
+      - ./config:/app/config:ro
+    environment:
+      - ASR_MODEL_DIR=/models/asr/paraformer-streaming/v1
+      - ASR_MODE=streaming            # streaming | offline
+      - HOTWORDS=/models/asr/hotwords.yaml
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:18101/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+# 启动：docker compose -f docker-compose.asr.yml up -d --build
+# 日志：docker logs -f voice-asr      # 关注 load_ms / first_char_ms / rtf
+# Windows 宿主：voice-router 用 nssm 托管（与 ZxjBackend8147 同纪律）
+nssm install ZxjVoiceRouter "E:\swarm\voice\python.exe" "-m uvicorn router_app:app --host 127.0.0.1 --port 18100"
+nssm set ZxjVoiceRouter AppDirectory "E:\swarm\voice"
+nssm set ZxjVoiceRouter AppStdout "E:\swarm\logs\voice-router.out.log"
+nssm set ZxjVoiceRouter AppStderr "E:\swarm\logs\voice-router.err.log"
+nssm set ZxjVoiceRouter AppExit Default Restart
+nssm set ZxjVoiceRouter AppRestartDelay 5000
+nssm start ZxjVoiceRouter
+五、配置：一份 YAML，按环境覆盖
+配置只有一份，环境差异用覆盖文件解决。所有开关必须能热加载，否则“回退”就变成一次发布——发布就有窗口期，窗口期就可能出事。
+# config/voice.yaml
+voice:
+  router:
+    mode: shadow                 # shadow | gray | full
+    gray_percent: 5              # 按 session_id 哈希分桶
+    fallback_order: [local_gpu, local_cpu, cloud]
+  asr:
+    engine: paraformer_streaming
+    model_dir: E:/models/asr/paraformer-streaming/v1
+    frame_ms: 200
+    max_rate: 2.0                # 相对实时，超出返回 429 / E_RATE
+    vad_silence_ms: 500
+    hotwords: E:/models/asr/hotwords.yaml
+  tts:
+    engine: cosyvoice2
+    model_dir: E:/models/tts/cosyvoice2/v1
+    voice: xiaozhu_default
+    max_chars_per_seg: 60        # 替代 200 字硬截断
+    out_format: pcm              # pcm | mp3
+    stream_chunk_ms: 500
+    cache_key: "tts:{engine}:{ver}:{voice}:{speed}:{hash(text)}"
+  cloud:
+    asr_model: qwen-audio-3.0-asr-flash-streaming
+    tts_model: cogtts
+    timeout_ms: 8000
+六、部署自检（四项全过才接流量）
+自检不是“进程起来了”，而是“四项指标达标”。任何一项不过，服务停在影子态，Router 不把流量交给它。这是把“看起来能跑”变成“可验收”的分界线。
+表 5-2　自检项与阈值
+第六章　工程集成改造：八个必改点
+一、改造清单
+改造的原则是“接口不动、内部换血”。八个改点全部落在后端，前端只改一处节流。每一项都要有对应的验收方式，否则改完无法证明改对了。
+表 6-1　八个必改点
+二、计量口径与 Token 账的关系
+语音本身不消耗 LLM Token，但它会放大 Token 消耗：识别错一个字，意图轨可能多走一轮澄清，多一轮就是一次完整上下文的重发。所以语音计量必须与 Token 台账对齐，才能算出“语音质量带来的隐性成本”。
+表 6-2　计量口径
+三、降级矩阵
+降级的目标不是“永不出错”，而是“出错时用户仍有可用路径”。因此每一级都必须有明确的触发条件与用户可见的反馈，禁止静默失败。
+表 6-3　语音降级矩阵
+四、数据与合规边界
+语音原始音频含个人信息，默认不出域。规则写成三条：本地引擎可用时音频不出 ECS；云端兜底只上传必要的片段（单次 ≤30 秒）并记录出域日志；克隆音色必须留存授权书，禁止克隆用户与第三方声音。这三条要能被审计抽查，而不是写在文档里就算完成。
+第七章　自建模型训练升级：把语音纳入选型 Agent
+一、承接 V10.0 的训练路线
+V10.0 已把训练固定为一条闭环：7B 教师产出、对手构造、判别器打分、学生微调，并引入“训练与教师模型的智能选型 Agent”，候选池正式包含 doubao-seed-evolving 与 glm-5.3-flash。V12.0 不改这条路线，只增加一类样本与一类决策：语音样本如何进闭环，语音模型选谁训谁判。
+二、语音样本如何进入训练闭环
+表 7-1　语音样本的三类来源与用途
+三、选型 Agent 在语音上的四项决策
+选型 Agent 的职责边界与 V10.0 完全一致：只决定“怎么训、用谁训、用谁评”，不决定“验收算不算通过”。它在语音场景上要做四件事，且每件都必须可复算、可留痕。
+表 7-2　语音选型决策项
+两个训练模型的定位必须说清，而不是并列罗列。doubao-seed-evolving 是进化式训练模型：价值在多轮自我修正与样本进化，适合做对抗样本生成、难题标准答案产出、以及“越训越难”的课程式数据构造，代价是单次成本更高且依赖配额与网络。glm-5.3-flash 是轻量快速模型：适合高吞吐的批量判别、回归评测与 rubric 初筛，能把一轮 8K—10K 样本的评测从小时级压到分钟级，但复杂推理上限低于 evolving，不能做终裁教师。二者都属外部补充，只作用于训练与离线评测，不进入四档位物理落位，也不参与在线验收判定。
+四、五步决策与硬约束
+决策不靠“感觉哪个强”，按五步走：需求画像、硬约束过滤、打分排序、决策输出、留痕复核。硬约束是一票否决的：样本含敏感数据不得外发；训练窗口只有四小时且必须整轮跑完；要求逐位复现的实验，外部模型只能做离线评测、不参与判定。这三条保证智能决策不会用错地方。
+表 7-3　语音场景的硬约束
+五、失败与回退
+失败按“降范围不降标准”处理：外部候选全部不可用时，回落本地 14B 教师 + 7B 学生，样本规模减半、周期拉长，但质量门槛不动；判别器永远用本地模型，避免外部判定污染验收；决策连续两轮被实测证伪，暂停自动决策改人工，并复盘权重。选型出错只应让训练变慢，不应让验收标准变松。
+第八章　评测、灰度与验收
+一、评测集：先有尺子再改模型
+没有评测集的改造只能靠耳朵。评测集从线上真实话术采样、脱敏后标注，至少 300 条，覆盖酒名、度数规格、方言口音、嘈杂环境四类，每类不少于 50 条；其中 50 条为黄金集，任何改动都必须先在它上面跑一遍，结果必须可复现。
+二、指标并入 V10.0 的 18 项体系
+语音不另立指标，而是把四个新指标挂进 V10.0 已有的 18 项验收指标里，编号连续，避免出现“语音说达标、总体验收不认”的裂缝。
+表 8-1　语音指标与判定
+三、灰度四段与门禁
+灰度按 session 哈希分桶，同一会话始终同一桶，避免中途换引擎导致结论漂移。影子阶段只旁路记录，先用真实流量验证稳定性，再决定放量。
+表 8-2　灰度节奏
+表 8-3　门禁 G1—G4（与 V10.0 同一编号体系）
+四、回退三步与假故障演练
+回退不是重启，而是三步：把 router.mode 改回 cloud；清理本地引擎缓存并保留现场快照；确认 5 分钟内流量全部落回云端且错误率回到基线。演练必须在低峰做，且至少做一次假故障——手动停掉本地服务，看系统是不是真的切走了。没演练过的回退，等于没有回退。
+第九章　成本口径与算力预算联动
+一、语音成本要算进哪本账
+本地化把边际成本换成了固定算力成本，因此判断标准不是“账单降了没有”，而是“语音调用量到多少时，本地化开始划算”。同时必须承认一件事：语音占的是显存与核数，这些资源与在线 7B 推理竞争，挤掉的并发会以文本链路延迟的形式还回来。
+表 9-1　成本项对照
+二、与 Token 预算三元组的关系
+V10.0 的预算三元组是“上下文预算、并发预算、Token 预算”。语音不占 Token 预算，但占并发预算与显存：合成并发 2—3 路，会把 7B 的显存利用率从 0.92 压到 0.86，等效于少了一个推理并发档。这个交换必须写进预算表，而不是藏在“语音组自己调一下”的口头约定里。
+表 9-2　预算交换
+三、结论口径
+按现有量级（日均识别约 2000 分钟、合成约 30 万字）估算，本地化的算力占用折算后已低于云端计费；量更小时，本地化买的不是便宜，而是“可替换、可举证、断网可用”。这句话要写进验收报告首页，防止后续有人拿它当降本政绩。
+第十章　实施计划、风险与整体性审查
+一、四周实施计划
+表 10-1　四周计划
+二、风险登记
+表 10-2　风险与应对（R1—R9）
+三、整体性审查：语音要过同一套检查
+V10.0 的整体性审查分三层：确定性引擎判红线、受限语义 Agent 判意图、规则守护层固化判断。语音改造必须过同样的三层，而不是“语音特殊所以免检”。
+表 10-3　语音的审查落点
+四条硬结论必须写在验收报告首页：本地语音上线不等于云端下线，云端长期保留为兜底；显存是共享资源，合成并发上限由 7B 的水位决定，不由语音自己决定；准确率不达标先修热词与音频规整，不要急着换更大模型；任何“听起来差不多”都不算验收，必须有 CER 与 MOS 数字。
+附录 A　模型与资源清单
+表 A-1　模型清单
+附录 B　依赖与自检命令
+表 B-1　依赖清单
+# 一键自检（部署后必须执行）
+python deploy/voice/voice_selfcheck.py \
+  --asr http://127.0.0.1:18101 --tts http://127.0.0.1:18102 \
+  --audio tests/voice/zhuxiang_52.wav --text "这款竹香酒 52 度，两瓶装" \
+  --out reports/voice_selfcheck.json
+# 返回码约定：0 全过；1 首字不达标；2 RTF 不达标；3 首包不达标；4 完整率不达标
+附录 C　验收用例（节选）
+表 C-1　验收用例
+附录 D　一致性决议总表（D1—D12）
+表 D-1　决议总表
+附录 E　术语
+表 E-1　术语表
+[[TABLE 0]]
+V10.0 章节 | 原有内容 | V12.0 的处理 | 变化性质
+第三章 一致性决议 | D1—D5：四档位、验收、外部模型边界 | 新增 D7—D12 语音决议，编号连续不冲突 | 扩展
+第八章 Token 降本 | 前缀缓存、压缩、预算三元组、双闸门 | 新增“语音链路对 Token 的隐性消耗”一节 | 补充
+第九章 模型服务与路由 | 四个逻辑档位与三级路由 | 语音作为第五个逻辑档位 voice，物理落位独立 | 扩展
+第十一章 自建模型 | 开源权重底座、蒸馏闭环、训练选型 Agent | 把 ASR/TTS 纳入自建模型资产台账与选型 Agent 候选池 | 扩展
+第十二章 整体性审查 | hw-lock、并发契约、证据包 | 把 hw-lock 扩展为“算力锁”：显存、核数、端口 | 扩展
+第十五章 验收与证据 | 三层验收、18 项指标、缺陷分级 | 语音指标并入同一 18 项体系，不另立一套 | 并入
+第十七章 部署拓扑 | 三段式、零新增硬件、参数矩阵 | 语音服务作为第四段进程组接入同一拓扑 | 扩展
+[[TABLE 1]]
+资产 | 模态/职责 | 落位与实现 | 状态 | 本次是否改动
+小竹语音识别 | 语音→文本 | 百炼 qwen-audio-3.0-asr-flash-streaming，经 AsrStreamSession | 在产，单轨云端 | 替换为主本地
+小竹语音合成 | 文本→语音 | 百炼 cogtts，封在 joyvoice_service + llm_client.synthesize* | 在产，单轨云端 | 替换为主本地
+视觉编码服务 | 图像→向量 | vision_encoder_service，torch/transformers 依赖在本机缺失 | 诚实失败态 | 不改，仅共用依赖镜像
+向量检索 | 语义召回 | int8 embedding 18097 + rerank 18098（ECS） | 在产 | 不改，语音评测集复用
+本地 LLM 推理 | 意图与话术 | 4090D 24GB，7B AWQ，四档位中的在线档 | 在产 | 不改，让出显存
+信值·臻选大模型 | 商品价值与信任评分 | 信值五维雷达（30/25/20/15/10）、S—D 五级认证、积分抵扣 α、动态定价 β/γ/δ | 设计完备，部分落地 | 不改算法，只加语音入口
+训练与蒸馏产线 | 能力补齐 | 7B 教师 → 对手 → 判别 → 学生微调；选型 Agent 候选池 doubao-seed-evolving / glm-5.3-flash | V10.0 已定义 | 扩展语音样本
+[[TABLE 2]]
+缺口 | 证据 | 后果
+语音无本地引擎 | 全站 md 中无 funasr/sensevoice/cosyvoice/kokoro/whisper 的部署记录，仅设计文档提及 | 断网、限速、涨价时语音直接不可用
+无语音评测集与指标 | 问题清单指出无 CER、意图准确率、槽位 F1 | 任何改动都无法判断变好还是变坏
+推理依赖未预装 | 更新日志记录 torch/transformers/safetensors/whisper 全部缺失 | 新增模型必须自带镜像与降级，不能假设环境就绪
+[[TABLE 3]]
+段 | 实现位置 | 关键参数 | 已知缺陷
+采集 | xiaozhu-voice.html：getUserMedia → ScriptProcessor(4096@48k) → 降采样 16k → Int16 | 200ms 帧，3200 样本，6.4KB；echoCancellation 关（X5 硬约束） | 发送循环无背压（XZ-V-02）
+传输 | WS /api/xiaozhu/ws/asr；HTTP POST /api/xiaozhu/sessions/{id}/voice | 前端三层回声门控；WS 需真 JWT | WS 门控忽略 ttsPlaying（XZ-V-03）；HTTP 鉴权弱（XZ-B-01）
+识别 | AsrStreamSession → 百炼 qwen-audio-3.0-asr-flash-streaming | 热词 vocabulary 固定权重 {w:5}；限速 2 倍实时 | 超速判静音、final 为空；finish 超时丢 partial
+合成 | GET /api/xiaozhu/tts(/stream) → llm_client.synthesize* → cogtts / joyvoice_service | 缓存键 text|voice|speed；单段 200 字截断；response_format=wav + _wav_intact + audio/mpeg | 丢字（XZ-T-01）；键不含模型（XZ-T-05）；失败仅重试一次即 503（XZ-T-07）；wav 冒充 mp3（XZ-T-09）
+播放 | 前端 speak() + estMs 看门狗，ttsPlaying 状态机 | 预合成 voice78_tts_preheat → Redis 缓存 | 上一轮回调延迟误杀新一轮
+[[TABLE 4]]
+编号 | 缺陷 | 根因 | 本次处置
+XZ-T-01 | 200 字静默截断 | 合成入口按字符数硬切 | 改按标点与 60 字上限分句合成后拼接（M3）
+XZ-T-05 | 缓存键不含 TTS_MODEL，切模型串音色 | 键结构 text|voice|speed | 键扩展为 text|voice|speed|engine|ver（M2）
+XZ-T-07 | 合成失败仅退避重试一次即 503 | 无兜底链 | 三级降级：换音色→换引擎→纯文本回执（M4）
+XZ-T-09 | lameenc 缺失时返回 wav 却写 mp3 键 | 格式与键未绑定 | 内部统一 PCM，出口转码结果决定键（M5）
+XZ-A-02 | response_format 与编解码写死 | 模型与编码耦合 | provider 抽象 + 格式协商（M1）
+XZ-B-01 | HTTP 语音轨鉴权弱 | 仅校验成员头 | 统一票据 + 双维度计量（M6）
+XZ-V-02 | 发送循环无背压 | 前端无节拍控制 | 按 2 倍实时限速，超出回 429（M7）
+XZ-V-03 | WS 门控忽略 ttsPlaying | 状态机不完整 | 门控纳入播放态（M8）
+[[TABLE 5]]
+候选 | 结构/规模 | 强项 | 短板 | 结论
+FunASR Paraformer-zh-streaming | 非自回归流式，约 220M | 中文流式首字快、支持热词定制、CPU 可跑 | 多语种弱；长音频需 VAD 切分 | 在线主用（L1 层）
+FunASR SenseVoiceSmall | 非自回归，约 234M | 多语种、带情感与事件标签、RTF 低 | 非流式，不适合在线首字 | 整段轨与离线批量
+faster-whisper large-v3-turbo | 编码器-解码器，约 809M，int8 | 鲁棒性强、多语种好 | 延迟高、CPU 并发差 | 仅离线评测与兜底
+Whisper medium→base 蒸馏学生 | CTC-KD 蒸馏 | 约为教师 1/4 体积，提速约 4 倍 | 仍需 GPU 才流畅 | 离线产线专用，不上在线
+Vosk 中文小模型 | Kaldi 系，几十 MB | 极轻、可嵌入式 | 准确率与热词能力弱 | 仅应急占位
+[[TABLE 6]]
+候选 | 结构/规模 | 强项 | 短板 | 结论
+CosyVoice2-0.5B | LLM + 流式声码器，约 0.5B | 流式合成、3 秒零样本克隆、instruct 控情感与语速 | 需 GPU 才流畅；长文本要分句 | 在线主用（4090D）
+Kokoro-82M | 轻量 ONNX TTS，82M | CPU 可跑、体积小、启动快 | 音色固定、中文自然度一般 | CPU 兜底
+GPT-SoVITS v2 | VITS 系 | 克隆相似度高、中文韵律好 | 依赖多、推理重、稳定性一般 | P2 备选（音色资产）
+Piper 中文小模型 | 轻量 VITS | CPU 实时、许可宽松 | 情感与韵律弱 | 仅离线播报
+[[TABLE 7]]
+编号 | 议题 | 决议 | 生效范围
+D7 | 语音的逻辑档位 | 语音作为第五个逻辑档位 voice，与四档位并列但物理落位独立；不参与文本档位的路由排序 | 全部语音调用
+D8 | 识别运行时 | 统一 FunASR：流式 Paraformer-zh-streaming，整段 SenseVoiceSmall；同一镜像两种模式 | 识别入口
+D9 | 合成主备 | CosyVoice2-0.5B（4090D，并发 2→3）为主；Kokoro-82M（ECS CPU）为兜底；GPT-SoVITS 仅 P2 评估 | 合成出口
+D10 | 格式契约 | 内部统一 16bit PCM 单声道，出口按客户端能力转 MP3；编解码与模型解耦，禁止 wav 冒充 mp3 | 全部音频出口
+D11 | 缓存键 | text|voice|speed|engine|ver 五段；引擎或版本变更必须换键，切换时清理旧前缀 | 合成缓存
+D12 | 许可与音色授权 | 每个模型上线前须有 LICENSE 快照与商用结论；克隆音色只允许自有或书面授权来源 | 模型台账
+[[TABLE 8]]
+层 | 组件 | 职责 | 边界
+接入层 | 既有 WS /asr、HTTP /tts、/voice | 鉴权、限流、帧校验、文本规整 | 不改业务语义，不改帧格式
+路由层 | voice-router（FastAPI） | 选引擎、灰度分桶、失败切换、熔断、计量 | 不做音频处理
+引擎层 | asr-service、tts-service、kokoro-service、cloud-adapter | 识别与合成 | 不写业务库，不碰 Redis 业务键
+资源层 | ECS CPU / 4090D / 云端 | 算力与显存 | 不持久化业务数据
+观测层 | metrics + trace（复用 V10 的指标口径） | 首字、RTF、CER、失败率、秒数与字数 | 不承担告警决策
+[[TABLE 9]]
+条件 | 选择 | 理由
+灰度桶 = cloud（对照） | 云端 ASR/TTS | 保留基线，用于 A/B 与回退
+灰度桶 = local 且 4090D 健康 | Paraformer-streaming + CosyVoice2 | 低延迟、零外发
+4090D 不可达或显存告警 | SenseVoice（整段）+ Kokoro（CPU） | 先保可用，再保音质
+音频 >30s 或批量任务 | SenseVoiceSmall 整段 + CosyVoice 分句 | 吞吐优先，避免流式抖动
+本地置信低（含大量未登录词） | 同段重识别一次（云端）并回写评测集 | 用云端做困难样本教师
+合成连续失败 2 次 | Kokoro → 云端 → 纯文本回执 | 三级降级，不让用户听到沉默
+上行帧速 >2 倍实时 | 返回 429 + 错误码 E_RATE | 拒绝而不静默丢音
+[[TABLE 10]]
+接口 | 保持的契约 | 内部变化
+WS /api/xiaozhu/ws/asr | 16k/16bit 单声道、200ms 帧、partial + final 回调 | 后端换 voice-router，帧格式不变
+POST /sessions/{id}/voice | 整段音频 → 文本 → 意图 | 增加时长与格式校验、归属校验
+GET /api/xiaozhu/tts(/stream) | text + voice + speed → 音频流 | 缓存键加 engine+ver；支持 PCM/MP3 协商
+回调与埋点 | task/session 维度不变 | 新增 engine、rtf、first_token_ms、contract_id
+[[TABLE 11]]
+资源 | 键 | 当前占用 | 规则
+4090D 显存 | gpu:0/vram | 7B AWQ 14GB + CosyVoice 5GB + 余量 2GB（总 24GB） | 利用率上限 0.90；新增占用 >1GB 须报批
+ECS CPU 核 | cpu/cores | asr 4 + kokoro 2 + router 1，共 7/24 | 单服务不得越界；突发不得抢占网关与 PG
+ECS 内存 | mem/gib | asr 8 + kokoro 2 + router 1，共 11/40 | 保留 ≥8GiB 给数据库与审查
+端口 | net/port | 18100 router（对 18101/18102/18103 内部调用） | 只允许通过 nginx 暴露 18100
+Redis | redis/prefix | xiaozhu:tts: 前缀 | 语音只写自己前缀，禁止写业务键
+[[TABLE 12]]
+路径 | 内容 | 保留策略
+E:\models\asr\paraformer-streaming\<ver> | 流式识别权重 + 热词表 | 最近 2 版
+E:\models\asr\sensevoice-small\<ver> | 整段识别权重 | 最近 2 版
+E:\models\tts\cosyvoice2\<ver> | 合成权重 + 声码器 | 最近 2 版
+E:\models\tts\kokoro\<ver> | ONNX 轻量合成 | 最近 2 版
+E:\models\tts\voices\<name> | 音色 prompt + 授权书 | 长期留存
+D:\网站架构设计\zhuxiang-jiu\backend\services\voice\ | voice-router、provider 适配器、自检脚本 | Git 管理
+D:\网站架构设计\deploy\voice\ | Dockerfile、compose、nssm 脚本、自检 | Git 管理
+[[TABLE 13]]
+项 | 方法 | 阈值 | 不达标处置
+加载 | 启动日志 load_ms | ≤60s（CPU）/ ≤40s（GPU） | 检查权重完整性与 int8 转换
+识别首字 | 10 段真实话术取 P95 | ≤300ms | 降并发或改 ONNX int8
+识别 RTF | 60s 音频 / 4 核 | ≤0.30 | 减少线程争用，必要时扩核
+合成首包 | 20 句取 P95 | ≤500ms | 调 chunk 或降并发
+合成完整率 | 300 字长文比对字数 | 100% | 检查分句拼接逻辑
+音频格式 | ffprobe 采样率/声道/位深 | 24k 与 16k 两种均正确 | 修转码链
+[[TABLE 14]]
+编号 | 改造点 | 位置 | 验收方式
+M1 | provider 抽象：ASR/TTS 各两个 provider（local / cloud），业务只调 router | backend/services/voice/ | 改配置即可切换，业务代码零改动
+M2 | 缓存键加 engine+ver：text|voice|speed|engine|ver | joyvoice_service 缓存键处 | 切模型后旧键不命中，音色不串
+M3 | 取消 200 字截断，按标点与 60 字上限分句合成后拼接 | routes/tts、llm_client 合成入口 | 300 字长文完整播报，无丢字
+M4 | 三级降级：换音色 → 换引擎 → 纯文本回执 | tts 服务与路由 | 停掉本地合成，用户仍有声音
+M5 | 编解码解耦：内部 PCM，出口转 MP3，content-type 与实际一致 | tts 出口 | ffprobe 校验格式与头一致
+M6 | 统一票据 + 双维度计量（音频秒数 / 合成字数），WS 轨计入日限额 | asr_stream_service、routes | 伪造成员头刷 100 次被拦截
+M7 | 前端按 2 倍实时节流，超速回 429 并提示重试 | xiaozhu-voice.html 发送循环 | 抖动后不突发推流
+M8 | 门控纳入 ttsPlaying，播放中不抢麦 | 前端状态机 | 播放时说话不被误判为指令
+M9 | 热词双轨去重：云端 vocabulary 与本地热词表只走一条 | routes 热词段、xiaozhu_service | 同一错词不被纠两次
+[[TABLE 15]]
+维度 | 计量单位 | 来源 | 限额建议
+识别 | 音频秒数（按帧累加） | WS 帧计数 / 整段时长 | 免费 60 分钟/日，会员 300 分钟/日
+合成 | 合成字数（分句后合计） | tts 请求 | 免费 3 万字/日，会员 15 万字/日
+并发 | 同时在线路数 | router | 单成员 2 路，单租户 200 路
+重试 | 计入原请求，不另计 | router | 重试不产生新配额
+隐性 Token | 因识别失败导致的额外意图轮次 | trace 关联 contract_id | 周报单列，纳入质量成本
+[[TABLE 16]]
+故障 | 检测 | 动作 | 用户感知
+4090D 合成不可达 | 健康检查连续 3 次失败 | 切 Kokoro（CPU） | 音色变化，播报正常
+Kokoro 也失败 | 启动或推理失败 | 切云端 cogtts | 音色变化，延迟上升
+云端也失败 | 两次重试失败 | 纯文本回执 + 前端提示 | 无声音但有文字
+本地识别置信低 | 置信分低或未登录词密集 | 同段云端重识别一次 | 延迟略增，结果更准
+WS 不可用 | 握手超时或连续错误 | 退化整段上传轨 | 实时性下降，功能可用
+上行超速 | 帧速率 >2 倍实时 | 429 + E_RATE | 提示重试，不丢音
+[[TABLE 17]]
+来源 | 内容 | 用途 | 合规要求
+线上真实话术 | 脱敏后的音频 + 人工标注文本 | CER 评测集、热词挖掘、困难样本池 | 去标识、仅留声学特征与文本
+云端兜底回灌 | 本地置信低而上云后纠正的片段 | 教师样本（云端为教师） | 单段 ≤30s，出域日志留痕
+合成对齐样本 | 同文本多音色、多语速合成 | TTS 自然度评测与韵律对齐 | 只用自有或授权音色
+[[TABLE 18]]
+决策项 | 输入画像 | 候选 | 输出
+识别引擎选型 | 场景（流式/整段）、语言、噪声水平、时延预算 | Paraformer-streaming / SenseVoiceSmall / 云端 | 引擎 + 参数 + 预期 CER 区间
+合成引擎选型 | 音色需求、并发预算、显存水位、是否需克隆 | CosyVoice2 / Kokoro / GPT-SoVITS | 引擎 + 并发上限 + 是否需微调
+是否定向微调 | 当前 CER 与基线的差、错词分布、可用样本量 | 热词调整 / LoRA 微调 / 暂不微调 | 动作 + 样本量 + 预期收益
+教师与判别选择 | 样本敏感度、吞吐需求、可复现要求 | doubao-seed-evolving / glm-5.3-flash / 本地 14B | 教师 + 判别器 + 探索位比例
+[[TABLE 19]]
+约束 | 判定 | 后果
+敏感数据不出域 | 音频含个人身份信息且未脱敏 | 外部候选直接出局，只用本地模型
+窗口内跑完 | 批量评测超出 4 小时窗口 | 降样本量或改 glm-5.3-flash 分批
+可复现 | 同一输入两次结果不一致 | 暂停自动决策，转人工并复盘权重
+显存不越界 | 微调占用 >1GB 且与在线 7B 冲突 | 改到容器实例 Pro 窗口内训练
+音色合规 | 克隆来源无授权 | 禁止使用，记录入台账
+[[TABLE 20]]
+指标 | 定义 | 目标 | 采集方式
+CER | （替换+删除+插入）/ 总字数 | ≤ 云端基线 +1pp | 离线评测 + 线上抽检
+意图准确率 | 识别文本进入意图轨后动作正确比例 | ≥ 云端基线 | 端到端用例
+槽位 F1 | 品名、度数、数量三槽 F1 | ≥0.90 | 标注集
+首字延迟 | 说话结束到首个 partial | P95 ≤300ms | 服务埋点
+RTF | 处理时长 / 音频时长 | ≤0.30（4 核） | 压测
+合成首包 | 请求到首段可播放 | P95 ≤500ms | 服务埋点
+MOS | 5 分制，10 人盲测 | ≥4.0 | 主观测评
+完整率 | 长文本无截断比例 | 100% | 自动化用例
+隐性 Token | 识别失败导致的额外意图轮次 | 较基线下降 ≥30% | trace 统计
+[[TABLE 21]]
+阶段 | 流量 | 目标 | 退出条件
+影子 | 0%（旁路） | 加载、延迟、崩溃率 | 崩溃 0 次，首字 P95 达标
+小流量 | 5% | 对比 CER 与意图准确率 | 不劣于云端 +1pp
+扩量 | 25% → 50% | 验证并发与显存水位 | P95 不退、显存 <90%
+全量 | 100%（云端兜底） | 成本与体验双达标 | 连续 7 天无 P1 故障
+[[TABLE 22]]
+门 | 时点 | 判定 | 不通过处置
+G1 | W1 末 | 识别与合成各自跑通，四项自检全过 | 留影子态，不接流量
+G2 | W2 末 | 影子延迟达标、崩溃 0、缓存键改造完成 | 回退云端，修完再验
+G3 | W3 末 | 5% 流量 CER 与意图不劣化，MOS ≥4.0 | 维持 5%，不加量
+G4 | W4 末 | 50% 稳定、成本台账可用、回退 ≤5 分钟 | 整体回退，冻结扩量
+[[TABLE 23]]
+成本项 | 云端单轨 | 本地优先双轨 | 备注
+识别 | 按音频时长计费 | ECS CPU 固定占用 + 少量兜底 | 兜底比例目标 <10%
+合成 | 按字符计费 | GPU 固定占用 + CPU 兜底 | 与 7B 共卡，不新增费用
+流量 | 音频外发 | 本地闭环，仅兜底外发 | 100Mbps 上限下更稳
+运维 | 低 | 中（模型版本、显存、进程） | 以脚本与自愈抵掉
+隐性 Token | 识别错误引发多轮澄清 | 识别变准后同步下降 | 周报单列
+合规 | 音频全量外发需说明 | 默认本地，出域可举证 | 长期收益
+[[TABLE 24]]
+资源 | 升级前 | 升级后 | 净效果
+7B 显存利用率 | 0.92 | 0.86 | 少 1 个并发档，换语音零外发
+ECS CPU | 审查+网关用 17/24 | 加 7 核，余 0 | 需限核，禁止抢占 PG
+ECS 内存 | 29/40 | 40/40 | 余量为零，需监控 OOM
+云端语音费用 | 基线 100% | 兜底 <10% | 边际成本转为固定
+[[TABLE 25]]
+周 | 任务 | 产出 | 人力
+W1 | 镜像构建、权重下载与许可复核、四项自检跑通 | 两个可调用的本地服务 + 台账首版 | 算法 1 + 运维 1
+W2 | provider 抽象、缓存键与编解码改造、影子接入 | 影子流量数据与延迟报告 | 后端 2
+W3 | 评测集建设、热词分层、5% 灰度与调参 | CER / MOS 报告 | 算法 1 + 质量 1
+W4 | 扩量、计量与限额上线、成本台账、回退演练 | 验收报告与运行手册 | 后端 1 + 运维 1
+[[TABLE 26]]
+编号 | 风险 | 等级 | 应对 | 触发信号
+R1 | 合成与 7B 抢显存，在线推理降级 | 高 | 利用率上限 0.90、并发限 2、分时降级 | 显存 >90% 持续 5 分钟
+R2 | 开源模型中文准确率不及云端，酒名错多 | 高 | 热词分层 + 困难样本回灌 + 定向 LoRA | CER 高于基线 1pp
+R3 | CPU 识别并发不足，高峰排队 | 中 | 整段轨扩容、峰值切云端 | 队列深度 >3
+R4 | 许可与商用条款不清 | 中 | 上线前许可快照与法务结论 | 台账缺许可
+R5 | 音色克隆授权链断裂 | 中 | 只允许自有/授权音色，留存授权书 | 出现来源不明音色
+R6 | 缓存串音色或串模型 | 中 | 键含 engine+ver，切换时清前缀 | 切模型后音色异常
+R7 | 长文本仍被截断 | 中 | 分句合成 + 完整率用例 | 完整率 <100%
+R8 | 回退演练缺失，真故障切不走 | 中 | W4 强制演练两次，含假故障 | 演练未通过
+R9 | 语音挤占内存导致 OOM | 中 | 内存上限 11GiB、监控余量 ≥4GiB | 宿主机可用内存 <4GiB
+[[TABLE 27]]
+审查维度 | 检查项 | 判定方式 | 不通过后果
+架构一致性 | 业务代码是否绕过 router 直连引擎 | 导入检查 + 静态扫描 | CI 失败，禁止合并
+隐性约束 | 缓存键是否漏 engine/ver、是否 wav 冒充 mp3 | 确定性检查器 | CI 失败
+资源契约 | 显存/核数/端口是否越界 | vram-lock 与 port-lock 比对 | 上线门禁拦截
+证据完备 | 许可快照、音色授权、自检报告是否齐备 | 封闭证据包校验 | 不得进生产
+回退可用 | 回退脚本是否可执行、演练是否留痕 | 演练报告核验 | 门禁 G4 不通过
+[[TABLE 28]]
+用途 | 模型 | 规模 | 运行位置 | 许可复核
+流式识别 | Paraformer-zh-streaming（FunASR） | 约 220M | ECS CPU（ONNX int8） | 上线前核对
+整段识别 | SenseVoiceSmall（FunASR） | 约 234M | ECS CPU / 离线批量 | 上线前核对
+离线识别 | faster-whisper large-v3-turbo | 约 809M int8 | 离线评测机 | 权重条款核对
+蒸馏学生 | Whisper medium→base（CTC-KD） | 约 150M | 离线产线 | 继承教师许可
+在线合成 | CosyVoice2-0.5B | 约 0.5B | 4090D（fp16） | 上线前核对
+兜底合成 | Kokoro-82M（ONNX） | 82M | ECS CPU | 上线前核对
+备选合成 | GPT-SoVITS v2 | 100M+ | P2 评估 | 上线前核对
+训练补充 | doubao-seed-evolving / glm-5.3-flash | 外部 API | 训练窗口 | 按 D5 边界使用
+[[TABLE 29]]
+项 | 内容 | 自检方式
+Python 运行时 | 3.10—3.12，独立虚拟环境 | python -V 与 pip freeze 入库
+识别依赖 | funasr、onnxruntime、torch(cpu)、soundfile、modelscope | 加载模型并识别 10s 样例
+合成依赖 | cosyvoice、torch(cu121)、lameenc、soundfile | 合成 20 字并校验时长与采样率
+服务框架 | FastAPI + uvicorn | /healthz 返回模型版本与延迟
+自检脚本 | voice_selfcheck.py：加载、首字、RTF、首包、完整率 | 五项全过才算就绪
+ffprobe | 格式与采样率校验 | 输出 24k/16k 与声道数
+[[TABLE 30]]
+编号 | 用例 | 期望
+VC-01 | 说“来两瓶 52 度竹香酒” | 识别出品牌与度数，意图为加购，数量 2
+VC-02 | 方言口音说品名（3 条） | CER 不高于基线 +1pp
+VC-03 | 信噪比 10dB 环境说指令 | 意图正确率不低于基线
+VC-04 | 长回复 300 字播报 | 完整播报，分段衔接无卡顿
+VC-05 | 合成中切引擎配置 | 新请求用新引擎，旧请求不受影响，音色不串
+VC-06 | 停掉本地合成服务 | 5 分钟内切兜底，用户仍有声音
+VC-07 | 伪造成员头重复调用 100 次 | 被限额拦截，计入日配额
+VC-08 | 持续 1 小时流式识别 | 无内存增长，首字延迟不退化
+VC-09 | 同一 contract_id 贯穿识别与合成 | Token、秒数、字数可归到同一笔账
+VC-10 | 回退演练（含假故障） | 5 分钟内全量回落云端，错误率回基线
+[[TABLE 31]]
+编号 | 议题 | 决议 | 来源
+D1 | 逻辑档位 | 四档位（快/准/深/离线）与物理落位解耦 | V10.0
+D2 | 验收判定 | 外部模型不参与在线验收判定 | V10.0
+D3 | 契约对象 | contract_id 为唯一被承认的接口对象 | V10.0
+D4 | 资源边界 | 零新增硬件，24GB 单卡为硬约束 | V10.0
+D5 | 外部训练模型 | doubao-seed-evolving / glm-5.3-flash 只用于训练与离线评测 | V10.0
+D6 | 识别运行时 | 统一 FunASR（流式 Paraformer / 整段 SenseVoice） | V1.1
+D7 | 语音档位 | 语音为第五个逻辑档位 voice，物理落位独立 | V12.0
+D8 | 识别兜底 | 本地连续失败 2 次切云端，成功 5 分钟后试探回切 | V1.1
+D9 | 合成主备 | CosyVoice2 主、Kokoro 兜底、GPT-SoVITS 备选 | V1.1
+D10 | 格式契约 | 内部 16bit PCM，出口按需转 MP3，编解码解耦 | V1.1
+D11 | 缓存键 | text|voice|speed|engine|ver | V12.0
+D12 | 许可与音色 | 许可快照入台账，音色须有授权链 | V12.0
+[[TABLE 32]]
+术语 | 含义
+ASR / TTS | 自动语音识别 / 语音合成
+CER | 字错误率，识别准确率的核心指标
+RTF | 实时因子，处理耗时与音频时长之比
+MOS | 主观音质评分，5 分制
+VAD | 语音活动检测，用于断句
+双轨 | 本地引擎与云端引擎并行、可切换的形态
+影子流量 | 只旁路调用、不影响用户的验证流量
+算力锁 | 把显存、核数、端口写成可静态比对的资源契约
+contract_id | 贯穿一次会话的唯一契约号，用于成本与验收归因

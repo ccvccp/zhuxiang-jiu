@@ -1,0 +1,1 @@
+SELECT verdict_id, change_spec_id, gate, status, exit_code, config_hash, reasons->0 AS r0, jsonb_typeof(metrics) AS mt, jsonb_typeof(threshold_snapshot) AS tt, scene FROM gate.gate_verdict ORDER BY verdict_id;

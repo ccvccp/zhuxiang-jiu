@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """DPO 偏好对数据面·最小闭环单测(dpo_pair_service+调度+路由冒烟)
 
 覆盖(P4-10 第一批+第三批, 方案文档第二节+第四节):
@@ -29,20 +28,24 @@ import json
 import os
 import re
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 
 # 环境自举(先于 services 导入, 对齐 test_repurchase 形态; 强制内存模式)
 os.environ.setdefault("LOCK_MODE", "asyncio")
 os.environ.setdefault("STORE_MODE", "asyncio")
 
-import pytest  # noqa: E402
+import pytest
 
-from services.dpo_pair_service import (  # noqa: E402
+from services.dpo_pair_service import (
     DpoPairService, DPO_PAIR_TABLE, SOURCE_S1, SOURCE_S2, SOURCE_S3,
     SOURCE_S4, SOURCE_S5,
     quality_gate, bigram_similarity, ANSWER_SIM_LINE, TEXT_MAX_LEN)
-from services.live_qa_service import LIVE_QA_UNSOLVED_ANSWER  # noqa: E402
+from services.live_qa_service import LIVE_QA_UNSOLVED_ANSWER
 
-from repositories.store import reset_store, _mock_store  # noqa: E402
+from repositories.store import reset_store, _mock_store
+
+if TYPE_CHECKING:  # 仅字符串注解用, 运行时零开销
+    from fastapi.testclient import TestClient
 
 
 # ============================================================

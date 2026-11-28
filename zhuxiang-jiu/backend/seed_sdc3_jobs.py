@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """sdc 三扩展榜 crawl_job 登记(每日)"""
 import io
 import sys

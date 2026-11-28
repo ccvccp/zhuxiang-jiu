@@ -1,0 +1,42 @@
+# 本地部署 Docker Compose（Windows Docker Desktop / Linux Docker 通用）
+# 初始化 DDL(10-) 与增量升级 DDL(20-) 按序挂载；store 健康后 engine 才启动。
+# 适配修正：DDL 相对路径以本文件所在 deploy/ 为基准 → ../db_init/
+services:
+  store:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: gate
+      POSTGRES_USER: gate
+      POSTGRES_PASSWORD: gate_local_only
+    volumes:
+      - ../db_init/gate_store.sql:/docker-entrypoint-initdb.d/10-gate_store.sql:ro
+      - ../db_init/upgrade_v2_to_v3.sql:/docker-entrypoint-initdb.d/20-upgrade_v3.sql:ro
+      - gate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gate -d gate"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  engine:
+    image: python:3.10-slim
+    depends_on:
+      store:
+        condition: service_healthy
+    working_dir: /app
+    environment:
+      GATE_CONFIG: /app/config/acceptance_gate_config_v2.yaml
+      GATE_OVERLAY: /app/config/website_overlay_v3.yaml
+      PGHOST: store
+      PGDATABASE: gate
+      PGUSER: gate
+      PGPASSWORD: gate_local_only
+    command: ["bash", "-c", "pip install pyyaml && tail -f /dev/null"]
+    volumes:
+      - ../:/app:ro
+    tty: true
+
+volumes:
+  gate_pgdata:

@@ -1,0 +1,14 @@
+schema_version: "2.0"
+app:
+  name: ops-guard
+  display_name: 运营守护
+entities:
+  alert_event:
+    display_name: 告警事件
+    schema:
+      alert_id:
+        type: string
+        is_entity_id: true
+      title:
+        type: string
+    tool_card_binding: alert_card

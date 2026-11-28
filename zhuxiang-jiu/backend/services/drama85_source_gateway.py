@@ -209,7 +209,7 @@ def apply_field_map(resp: dict, field_map: dict) -> dict:
         if not isinstance(raw, dict):
             continue
 
-        def f(key, default=None):
+        def f(key, default=None, raw=raw):
             v = _dig(raw, field_map.get(key, ""))
             return default if v is None else v
         # 评论兼容形态归一

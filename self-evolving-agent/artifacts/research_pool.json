@@ -1,0 +1,416 @@
+{
+ "generated_at": "2026-11-14T08:37:14",
+ "size": 25,
+ "by_source": {
+  "defect_driven": 7,
+  "profile_driven": 10,
+  "external_intel": 8
+ },
+ "total_gpu_hours": 3.5,
+ "human_gated": [
+  "R-018"
+ ],
+ "rejected": [],
+ "tasks": [
+  {
+   "id": "R-001",
+   "title": "kernel_warmup 无守卫 import 补丁的幂等重打自动化",
+   "source": "defect_driven",
+   "origin": "D-ENV-4090D-KERNELWARMUP",
+   "motivation": "pip 升级 vllm 会覆盖 site-packages 直改补丁, 重打靠人工必遗漏",
+   "acceptance": [
+    "重打脚本入库(幂等: 二次执行无 diff)",
+    "补丁漂移检测纳入 RunManifest 环境快照检查项",
+    "单测覆盖 try/except 降级路径"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": "派生自 D-ENV-4090D-KERNELWARMUP 补丁脆弱性证据"
+  },
+  {
+   "id": "R-002",
+   "title": "flashinfer sampler 恢复的 nvcc 兼容矩阵与回退方案",
+   "source": "defect_driven",
+   "origin": "D-ENV-4090D-FLASHINFER",
+   "motivation": "H-04 前置研究: 升级 nvcc 恢复 sampler 的风险面需先摸清",
+   "acceptance": [
+    "nvcc×flashinfer×vllm 版本兼容矩阵文档",
+    "失败回退步骤演练记录(回到注入开关)",
+    "恢复后 decode 对比实验设计(≥8% 门禁口径)"
+   ],
+   "gpu_hours": 2.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": "实验段 blocked_auth(需开机授权); 文档段 0 成本可先行"
+  },
+  {
+   "id": "R-003",
+   "title": "wake_chain 前置断言清单与误拒测试设计(H-07 就绪包)",
+   "source": "defect_driven",
+   "origin": "D-ENV-BJ6000-ED25519-FALSEOK",
+   "motivation": "SSH 派发假成功要等 600s 端口轮询才暴露, 前置断言可秒级暴露",
+   "acceptance": [
+    "断言清单(模型路径/密钥/autossh/vllm 版本四项)",
+    "正常路径误拒回归测试设计",
+    "暴露时延度量方案(600s 基线对照)"
+   ],
+   "gpu_hours": 1.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": "执行需开机授权; 设计与测试可先落"
+  },
+  {
+   "id": "R-004",
+   "title": "BJ6000 开机后九段体检执行计划与判据预登记",
+   "source": "defect_driven",
+   "origin": "D-ENV-BJ6000-UNKNOWNSTATE",
+   "motivation": "四项关键状态未知只能开机确认, 判据须先登记防事后解释",
+   "acceptance": [
+    "A~I 九段检查项与通过判据表(预注册)",
+    "体检输出与 DefectEvent 更新的映射规则",
+    " powered_by_us 所有权闸门语义复核"
+   ],
+   "gpu_hours": 0.5,
+   "human_gate": false,
+   "status": "open",
+   "notes": "r8p2_healthcheck.py 载体已在; 执行需授权"
+  },
+  {
+   "id": "R-005",
+   "title": "role/tier 解耦语义的只读回归探针固化",
+   "source": "defect_driven",
+   "origin": "D-ENV-SEMANTIC-ROLE-TIER",
+   "motivation": "tier-05 改造语义目前只活在注释里, 需钉死防回退",
+   "acceptance": [
+    "route_candidates/baseline 参与决策的只读断言脚本",
+    "default_tier 告警路径复测",
+    "语义文档与代码一致性核对记录"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": "覆盖 role_baseline 同族语义"
+  },
+  {
+   "id": "R-006",
+   "title": "前缀缓存实验就绪包(ChangeSpec 草案+容差声明)",
+   "source": "defect_driven",
+   "origin": "H-01",
+   "motivation": "Omni 开 prefix_caching 的 TTFT≥10% 假设需就绪包, 实例在线即可跑",
+   "acceptance": [
+    "ChangeSpec 六槽位草案(含通过判据引用门禁指标编号)",
+    "数值一致性容差声明模板(量化模型)",
+    "双回放窗口实验计划"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": "执行段 2.0 GPU·h(blocked_gpu)"
+  },
+  {
+   "id": "R-007",
+   "title": "CUDA graph(enforce_eager=false)实验就绪包",
+   "source": "defect_driven",
+   "origin": "H-02",
+   "motivation": "解码≥8% 假设的数值一致性与显存红线判据需先声明",
+   "acceptance": [
+    "ChangeSpec 六槽位草案",
+    "显存增幅≤3% 红线监控接入方案",
+    "双窗口实验计划"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": "执行段 2.0 GPU·h(blocked_gpu)"
+  },
+  {
+   "id": "R-008",
+   "title": "训练吞吐口径与采集器设计文档",
+   "source": "profile_driven",
+   "origin": "metrics_caliber.training_metrics_pending",
+   "motivation": "训练吞吐按有效 token 计的口径只在压测侧, 训练侧无定义无采集",
+   "acceptance": [
+    "口径定义入 metrics_caliber v1.1 草案",
+    "采集器接口设计(step 级滑窗)",
+    "伪代码评审记录"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-009",
+   "title": "气泡率/通信重叠率探针原型(模拟器级)",
+   "source": "profile_driven",
+   "origin": "metrics_caliber.bubble_ratio/comm_overlap_ratio",
+   "motivation": "训练侧两指标完全空白, 先以模拟负载验证探针形态",
+   "acceptance": [
+    "探针原型+合成负载回归测试",
+    "指标定义对齐口径文件",
+    "真机接入前置条件清单"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-010",
+   "title": "PSI/KL 分布漂移探针实现与合成回归",
+   "source": "profile_driven",
+   "origin": "metrics_caliber.psi/kl_divergence",
+   "motivation": "PSI≥0.1 预警/≥0.25 告警口径已定, 实现缺位",
+   "acceptance": [
+    "PSI/KL 实现+分桶单测(10-20桶)",
+    "漂移注入合成数据全绿",
+    "接 data 版本清单触发"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-011",
+   "title": "域占比/去重率统计器(data manifest 之上)",
+   "source": "profile_driven",
+   "origin": "metrics_caliber.domain_ratio/duplication_rate",
+   "motivation": "数据侧两指标前置的数据版本化已就位(dv001), 统计器可建",
+   "acceptance": [
+    "按清单版本的统计器",
+    "空目录/单文件边界测试",
+    "与 manifest verify 的联动命令"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-012",
+   "title": "评测集扩充方案(1499→≥5000)与 MDE 重算",
+   "source": "profile_driven",
+   "origin": "metrics_caliber.statistics.noise_floor",
+   "motivation": "1499 条上 <1pp 差异≈噪声, 扩评测集是数据类改进硬前置",
+   "acceptance": [
+    "扩充来源与采样策略文档",
+    "MDE/σ/n 重算表(目标可分辨 ≤0.5pp)",
+    "新旧集合分布对照(PSI)"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-013",
+   "title": "pass@1/pass@k 分离统计改造",
+   "source": "profile_driven",
+   "origin": "metrics_caliber.task_success_rate",
+   "motivation": "两口径混记会互相污染结论, 需分离落盘",
+   "acceptance": [
+    "research workload 跑批输出分列",
+    "口径文件状态 ready 更新",
+    "历史结果重算对照"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-014",
+   "title": "失败模式簇稳定性评估(HDBSCAN 参数敏感性)",
+   "source": "profile_driven",
+   "origin": "metrics_caliber.failure_cluster_ratio",
+   "motivation": "行为层聚类的簇稳定性未评估, 换参即变簇会误导系统性判据",
+   "acceptance": [
+    "min_cluster_size/维度扫描实验记录",
+    "簇标签稳定性度量(ARI)",
+    "参数默认值建议+理由"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-015",
+   "title": "成本口径统一: BILLABLE_SECONDS→cost 指标接入导出器",
+   "source": "profile_driven",
+   "origin": "metrics_caliber.cost",
+   "motivation": "哨兵已有计费秒数据, 未接进指标链路, 成本红线无消费方",
+   "acceptance": [
+    "导出器 cost 序列+标签规范",
+    "哨兵数据拉取适配器",
+    "成本红线阈值建议表"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-016",
+   "title": "裸机对照口径采集方案(H-05 就绪包)",
+   "source": "profile_driven",
+   "origin": "metrics_caliber.path_scope.bare_metal",
+   "motivation": "端到端含隧道噪声, TTFT 方差归因需裸机对照",
+   "acceptance": [
+    "机内直连采集脚本方案",
+    "与 e2e 同负载配对方案",
+    "方差 F 检验判据"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-017",
+   "title": "bugfix 捕获管线启用与种子数据计划",
+   "source": "profile_driven",
+   "origin": "behavior_report.json: bugfix:0",
+   "motivation": "捕获库 0 行=行为探针半盲, 需启用钩子并规划种子期",
+   "acceptance": [
+    "三路捕获(gate_fail/manual_edit/explicit_reject)启用步骤",
+    "种子期(2周)数据量预期表",
+    "隐私与白名单边界复核"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-018",
+   "title": "AI Scientist 闭环与本仓 research loop 差距分析",
+   "source": "external_intel",
+   "origin": "corpus:arXiv:2408.06292",
+   "motivation": "对标最成熟的自动科研闭环, 找本仓研究引擎的可移植差距",
+   "acceptance": [
+    "逐模块差距表(想法生成/实验/写作/评审)",
+    "可移植项优先级排序",
+    "复现实验设计与否证条件"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": true,
+   "status": "open",
+   "notes": "产出若成文, 保留人工复核位"
+  },
+  {
+   "id": "R-019",
+   "title": "群体智能决策综述→多探针投票/集成裁决机制设计",
+   "source": "external_intel",
+   "origin": "corpus:自动化学报2022综述",
+   "motivation": "单探针易误报, 群体决策方法可迁移到缺陷裁决",
+   "acceptance": [
+    "投票/加权机制设计文档",
+    "与 cross_validate(单源×0.7)的整合方案",
+    "仿真验证记录"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-020",
+   "title": "视觉行为分析范式→Agent 轨迹标注规范迁移",
+   "source": "external_intel",
+   "origin": "corpus:高电压技术2024行为分析",
+   "motivation": "行为识别的标注-评测范式可迁移到轨迹切分标注质量评估",
+   "acceptance": [
+    "标注规范 v1(计划-工具-观测-反思-产出)",
+    "标注一致性(IAA)度量方案",
+    "抽样复核流程"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-021",
+   "title": "AWQ 量化模型数值一致性容差框架",
+   "source": "external_intel",
+   "origin": "方案§10.2 量化红线",
+   "motivation": "量化模型逐 token 一致几乎不可达, 容差框架是内核类改动的前提",
+   "acceptance": [
+    "容差分级定义(逐token/分布级/任务级)",
+    "参照实现声明模板",
+    "与门禁 G0 数值检查的对接"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-022",
+   "title": "代理实验失真校准(Spearman 秩相关)流程",
+   "source": "external_intel",
+   "origin": "方案§4.1 异常检测选型表",
+   "motivation": "小规模→全量增益外推失真会白烧算力, 校准流程缺位",
+   "acceptance": [
+    "历史对(小规模,全量)数据结构定义",
+    "秩相关计算与降权规则",
+    "冷启动(样本<5对)处理策略"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-023",
+   "title": "Apex-35B 累计改进路径拆解→3B/7B 可迁移项清单",
+   "source": "external_intel",
+   "origin": "方案§5.2 对标事实",
+   "motivation": "业界累计 45-60% 增益路径中哪些在 3B/7B 单机栈可迁移, 需逐项裁",
+   "acceptance": [
+    "改进项清单(带文献/出处)",
+    "可迁移性三档判定+理由",
+    "迁移项→假设池转化规则"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-024",
+   "title": "配对 bootstrap vs McNemar 适用边界研究",
+   "source": "external_intel",
+   "origin": "方案§4.1 显著性选型",
+   "motivation": "两法混用会误判显著性, 边界需明确成文",
+   "acceptance": [
+    "适用条件对照表(指标类型/样本结构)",
+    "仿真验证(已知效应量下的检验功效)",
+    "口径文件引用更新"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  },
+  {
+   "id": "R-025",
+   "title": "自进化元缺陷监控指标设计(假设重复率/结论不一致率)",
+   "source": "external_intel",
+   "origin": "方案§4.1 行为层自进化专属探针",
+   "motivation": "元缺陷=系统自身的病, 无监控则自进化退化为只修已知",
+   "acceptance": [
+    "元缺陷指标定义与阈值草案",
+    "从 KB/假设池的计算口径",
+    "与告警预算的联动设计"
+   ],
+   "gpu_hours": 0.0,
+   "human_gate": false,
+   "status": "open",
+   "notes": ""
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": "gate/3.0",
+  "scene": "website",
+  "gate": "G2_full_offline",
+  "change_spec_id": "CS-WEB-2026-002",
+  "change_type": "service_capacity",
+  "status": "REJECT",
+  "exit_code": 1,
+  "reasons": [
+    "G_GUARDRAIL_BREACH"
+  ],
+  "reason_details": [
+    {
+      "code": "G_GUARDRAIL_BREACH",
+      "detail": "error_5xx_pct 恶化 0.0601 超过容差 0.05"
+    }
+  ],
+  "metrics": {
+    "error_5xx_pct": {
+      "role": "delta",
+      "direction": "lower_is_better",
+      "delta_mode": "absolute",
+      "n": 10,
+      "baseline_mean": 0.019899999999999994,
+      "candidate_mean": 0.07999999999999999,
+      "gain": -0.0601,
+      "ci95": [
+        -0.0617,
+        -0.0585
+      ],
+      "p_value": 1.0,
+      "sigma_native": 0.05,
+      "se": 0.015811,
+      "guardrail": {
+        "mode": "abs",
+        "tolerance": 0.05,
+        "tolerance_native": 0.05,
+        "worsen_native": 0.0601,
+        "floor_native": 0.05,
+        "breached": true
+      }
+    }
+  },
+  "threshold_snapshot": {
+    "calibration_mode": "noise_aware",
+    "alpha": 0.05,
+    "power": 0.8,
+    "per_metric": {
+      "error_5xx_pct": {
+        "n": 10,
+        "se": 0.015811,
+        "noise": {
+          "sigma": 0.05,
+          "n": 10,
+          "unit": "abs"
+        }
+      }
+    }
+  },
+  "warnings": [],
+  "audit": {
+    "config_sha256": "14797c07efc7663d39ad47039cf730de663748077ae8ab2f9eb2e4bb1129f91b",
+    "overlay_sha256": "1b5285b8879bd9e22a56978fe527e284a6005404683f29efe8760b2b7345f265",
+    "manifest_sha256": "3dc2e1b49a5d3499d3490e3835a9ae65fe032e47744d86f6940562d3c50746d1",
+    "git_commit": null,
+    "data_snapshot_id": null,
+    "eval_set_version": null,
+    "generated_at": "2026-11-24T09:54:45.394644+00:00"
+  },
+  "verdict_id": "0100b423c8aa0259"
+}

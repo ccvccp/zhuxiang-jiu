@@ -1,0 +1,14 @@
+{
+  "path": "artifacts\\research\\cycle-02\\code\\h2_layered_gate_sim_eb2e37b9fe.py",
+  "module_name": "h2_layered_gate_sim_eb2e37b9fe",
+  "template": "gate_policy_sim.py.tpl",
+  "params": {
+    "DEFAULT_SEED": 7,
+    "N_CHANGES": 800
+  },
+  "syntax_ok": true,
+  "import_ok": true,
+  "classes": [],
+  "sha256": "eb2e37b9fe562f7a25d2b0f13cda7ca2dd24ba25c243c3e379c60745e52eafbd",
+  "error": null
+}

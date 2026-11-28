@@ -16,8 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from services.sv73_script_service import Sv73ScriptService  # noqa: E402
-from services.sv73_render_service import Sv73RenderService  # noqa: E402
+from services.sv73_script_service import Sv73ScriptService
+from services.sv73_render_service import Sv73RenderService
 
 
 def slug(s: str) -> str:

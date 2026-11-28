@@ -1,0 +1,1 @@
+SELECT h.change_type::text AS change_type, v.gate, v.status, count(*) AS n FROM gate.gate_verdict v JOIN gate.change_spec c ON c.change_spec_id = v.change_spec_id JOIN gate.hypothesis h ON h.hypothesis_id = c.hypothesis_id GROUP BY 1,2,3 ORDER BY 1,2,3;

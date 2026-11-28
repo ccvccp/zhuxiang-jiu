@@ -5,7 +5,7 @@ import time
 logging.basicConfig(level=logging.INFO,
                     format="%(name)s %(message)s")
 
-from services.llm_client import (  # noqa: E402
+from services.llm_client import (
     llm_enabled, provider_client,
 )
 
@@ -19,7 +19,7 @@ for m in ("glm-5.3", "glm-4-flash"):
     print(f"model={m} -> {repr(r)[:90]} "
           f"({time.time() - t0:.1f}s)")
 
-from repositories.promo_repository import (  # noqa: E402
+from repositories.promo_repository import (
     PROMO_LLM_MODEL, PROMO_LLM_FALLBACK_MODEL,
 )
 print("PROMO 主档:", PROMO_LLM_MODEL,

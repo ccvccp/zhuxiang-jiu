@@ -120,10 +120,10 @@ RESEARCH_BAN_WORDS = (
     "华南理工",
 )
 # 复用 attract 合规口径: 极限词/警示语/年龄提示/通过线
-from repositories.attract_repository import (  # noqa: E402
+from repositories.attract_repository import (
     BANNED_WORDS, REQUIRED_DISCLAIMER, REQUIRED_AGE_TIP,
 )
-import os  # noqa: E402
+import os
 # AI 审(二审)通过线(对齐 ad 模块 AI 审核口径;
 # env 可调——P2 灰度期设 101 即全量强制人工 review)
 PROMO_COMPLIANCE_PASS_SCORE = int(
@@ -135,7 +135,7 @@ PROMO_HITL_FLOOR = 60
 # 发布调度(设计文档 §3.6)
 # ============================================================
 
-import os  # noqa: E402
+import os
 
 # 单日全平台发布上限(防刷屏触发平台风控)
 PROMO_DAILY_CAP = int(os.environ.get("PROMO_DAILY_CAP", "20"))

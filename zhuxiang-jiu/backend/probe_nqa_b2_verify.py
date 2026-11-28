@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """8511 批2验证: 53 链采集 → 17 新剧入契约 + 近身保镖不双入"""
 import io
 import sys

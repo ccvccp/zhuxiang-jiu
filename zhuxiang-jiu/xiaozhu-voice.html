@@ -1944,6 +1944,11 @@ function handleVoiceResp(j) {
 /* ===== P1 流式识别轨(PCM→WS→百炼实时识别→partial 实时显示) ===== */
 var stWS = null, stOn = true, stAccum = new Float32Array(0),
     stBytes = 0, stPhase = 0, stFinalCb = null, stSent = 0;
+/* XZ-V-01: stOn=false 改为"冷却中"语义(stOffUntil 到期时间 +
+   stOffRuns 退避次数 + stOffTo 自拉起定时器)
+   XZ-V-02: stSentAt=本段首帧墙钟, stDrop=背压丢弃已上报标记 */
+var stSentAt = 0, stDrop = 0, stOffUntil = 0, stOffRuns = 0,
+    stOffTo = null;
 /* ===== v126 v2 预热协议对齐(连接常开 + 按需 arm) =====
    历史: v116 起客户端 streamFinish 就写了 keep=!!S.handfree("免提
    收 final 不关连接")、v120 写了 armed 分支自动 arm、v121 写了
@@ -1979,7 +1984,7 @@ function streamArm() {
      → streamFinish 守卫直接 bail → 丢转写。
      stAccum/stPhase 不清: 清 stAccum 会丢最多 200ms 真实语音残量,
      stPhase 是重采样小数相位进位, 跨段保持连续 */
-  stSent = 0; stBytes = 0;
+  stSent = 0; stBytes = 0; stSentAt = 0; stDrop = 0;
   /* arm 看门狗: 3s 无 ready(服务端建流失败但 error 帧丢失/连接
      半死)→ stSess 卡死 true 会让后续所有 arm 被守卫拦住(整页
      流式轨死亡)。不能只清 stSess: 服务端 _seg_pump 段内静默
@@ -1991,7 +1996,7 @@ function streamArm() {
     if (!stSess) return;
     voice83Event("turn_drop", { reason: "arm_timeout" });
     stErrRun++;
-    if (stErrRun >= 3) stOn = false;
+    if (stErrRun >= 3) streamOff("arm_timeout");
     streamTeardown();
   }, 3000);
 }
@@ -2117,14 +2122,46 @@ function gateMuting() {
     var _pw2 = Date.now() - S.ttsProbeAt;
     if (_pw2 >= BARGE_GAP_LEAD && _pw2 < BARGE_GAP_MS) return false;
   }
-  if (stWS && stWS.readyState === 1) return gateMute;
-  return !!(S.ttsPlaying || gateInTail());
+  /* XZ-V-03: WS 活着时原实现只信 gateMute——gateMute 是 streamFeed
+     上一帧算出的滞后值(200ms 帧粒度), 且首帧前/丢帧后恒为旧值;
+     S.ttsPlaying 已置 true 而 gateMute 尚未翻转的窗口里真实 PCM
+     会直送百炼 → 回声入转写。播报中/尾音窗内一律屏蔽, 只有本地
+     rms 门控显式开门(gateMute=false)才放行真人插话 */
+  return !!(gateMute || S.ttsPlaying || gateInTail());
+}
+/* XZ-V-01: 流轨降级必须是"可恢复的冷却", 而不是单向 stOn=false。
+   原实现在连败 3 次后永久关掉流式轨, 页面不刷新就再也不会重连——
+   弱网/服务端抖动一次, 整场会话退化为整段落盘上传。现改为指数
+   退避冷却(60s→120s→240s→480s→600s 封顶), 到期自动拉起;
+   只有 ready 应答(服务端真建流成功)才清零退避计数。 */
+var ST_OFF_BASE_MS = 60000, ST_OFF_MAX_MS = 600000;
+function streamOff(reason) {
+  stOffRuns++;
+  var w = Math.min(ST_OFF_MAX_MS,
+    ST_OFF_BASE_MS * Math.pow(2, Math.min(stOffRuns - 1, 4)));
+  stOffUntil = Date.now() + w;
+  stOn = false;
+  try {
+    voice83Event("stream_off", { reason: reason, ms: w, runs: stOffRuns });
+  } catch (e) {}
+  clearTimeout(stOffTo);
+  stOffTo = setTimeout(function () {
+    stOffTo = null;
+    if (stOn || S.hidden) return;
+    if (stWS && stWS.readyState === 1) return;
+    if (S.handfree || S.ttsPlaying || cloudActive) streamConnect();
+  }, w + 50);
+}
+function streamEnabled() {
+  if (stOn) return true;
+  return Date.now() >= stOffUntil;
 }
 function streamConnect() {
   /* 每轮新建(简单可靠); 失败一次本轮+后续自动回退整段上传轨
      v126: 新连接必须重新等 armed 应答, 故两个协议态先复位 */
   stArmed = false; stSess = false;
   stAccum = new Float32Array(0); stBytes = 0; stPhase = 0; stSent = 0;
+  stSentAt = 0; stDrop = 0;
   stFinalCb = null;
   /* v124 播报期/尾音窗内重连不清门控: arm_rebuild 续听重建走这里,
      原无条件 gateReset 会把播报中途的 gateMute/gateEma/gateSince 清零
@@ -2142,7 +2179,9 @@ function streamConnect() {
   } catch (e) { stWS = null; return; }
   stWS = ws;
   var failTimer = setTimeout(function () {
-    if (stWS === ws && ws.readyState !== 1) { stOn = false; streamTeardown(); }
+    if (stWS === ws && ws.readyState !== 1) {
+      streamOff("connect_timeout"); streamTeardown();
+    }
   }, 5000);
   /* 实例绑定守卫: 事件处理器只信事件所属实例(不读全局 stWS)——
      teardown 置 null/新轮覆盖后, 迟到事件按孤儿处理:
@@ -2297,6 +2336,10 @@ function streamConnect() {
       stErrRun = 0;
       clearTimeout(stArmTo); stArmTo = null;
       clearTimeout(S._armRetry); S._armRetry = null;
+      /* XZ-V-01: 服务端真建流成功 = 链路健康, 彻底解除冷却态
+         (只清 stOn 不清退避计数会让下次抖动直接跳到最长冷却) */
+      stOn = true; stOffRuns = 0; stOffUntil = 0;
+      clearTimeout(stOffTo); stOffTo = null;
     } else if (m.type === "armed") {
       /* v126 预热就绪记态: 服务端回 armed = 连接进入"等 arm"态,
          此后可在同一连接上反复起会话。
@@ -2313,11 +2356,12 @@ function streamConnect() {
       /* v126: v2 下 error 只表示"本次 arm 建流失败", 连接仍保活
          并回等下一 arm(服务端 continue)——原 v1 语义的
          stOn=false 永久降级会让一次抖动打死整页流式轨。
-         改为: 本轮回落整段上传轨 + 连败 3 次才永久降级 */
+         改为: 本轮回落整段上传轨 + 连败 3 次进入冷却降级
+         (streamOff 指数退避, 到期自恢复——非永久) */
       stSess = false;
       clearTimeout(stArmTo); stArmTo = null;
       stErrRun++;
-      if (stErrRun >= 3) { stOn = false; streamTeardown(); }
+      if (stErrRun >= 3) { streamOff("arm_error"); streamTeardown(); }
       if (m.fallback === "upload" && stFinalCb) {
         var cb2 = stFinalCb; stFinalCb = null; cb2("");
       }
@@ -2336,9 +2380,10 @@ function streamConnect() {
          不了断/本段音频无处可去), 300ms 后重建。cloudActive 项
          覆盖手动模式: arm 看门狗 teardown 后若不重建, 本段剩余
          音频全丢且无人再建连 */
-      if (stOn && (S.handfree || S.ttsPlaying || cloudActive) && !S.hidden) {
+      if (streamEnabled() &&
+          (S.handfree || S.ttsPlaying || cloudActive) && !S.hidden) {
         setTimeout(function () {
-          if (stWS || !stOn) return;
+          if (stWS || !streamEnabled()) return;
           streamConnect();
         }, 300);
       }
@@ -2639,6 +2684,23 @@ function streamFeed(f32) {
   stBytes += out.length * 2;
   /* 3200 样本 = 200ms@16k(6.4KB/帧——百炼 ≤16KB 约束内) */
   while (stAccum.length >= 3200) {
+    /* XZ-V-02: 上行背压。send() 只是入队, 弱网/X5 后台限速时队列
+       越积越长 → 用户说完数秒才出 final, 且迟到音频已失去实时性
+       (百炼按到达速率判 VAD)。双水位: 发送队列积压 >96KB(≈15s)
+       或"已推帧时长领先墙钟 >400ms"即丢帧——stSent 不增, 债务
+       随墙钟自然还清; 丢弃只上报一次, 避免逐帧刷屏 */
+    if (stWS.bufferedAmount > 98304 ||
+        (stSent && stSent * 200 - (Date.now() - stSentAt) > 400)) {
+      stAccum = stAccum.slice(3200);
+      if (!stDrop) {
+        stDrop = 1;
+        try {
+          voice83Event("turn_drop", { reason: "upload_backpressure" });
+        } catch (e) {}
+      }
+      continue;
+    }
+    if (!stSentAt) stSentAt = Date.now();
     var seg = stAccum.subarray(0, 3200);
     stAccum = stAccum.slice(3200);
     if (gateMute) {
@@ -3645,7 +3707,8 @@ function speakCloud(text, bubbleEl, mood) {
         onclose 重连兜底(条件含 S.ttsPlaying)。
      手动模式不建连: cloudStop 已拆 procNode, 播报期无采集帧,
      建连只占资源 */
-  if (S.handfree && stOn && (!stWS || stWS.readyState !== 1)) {
+  if (S.handfree && streamEnabled() &&
+      (!stWS || stWS.readyState !== 1)) {
     streamConnect();
   }
   var all = String(text);
@@ -4183,7 +4246,7 @@ function cloudStart() {
      端建流, 消灭播报后聋窗主成分), 仅在连接不可用时新建。
      arm 由 wireCloudCapture 的 cloudActive=true 处与 armed 应答
      分支双向覆盖(任意先后都成立), 此处不重复发 */
-  if (stOn && (!stWS || stWS.readyState !== 1)) streamConnect();
+  if (streamEnabled() && (!stWS || stWS.readyState !== 1)) streamConnect();
   /* 免提续听流复用: 已授权流与上下文存活时直接重挂采集节点
      ——X5/微信重取 getUserMedia 耗时数秒, 每轮重取致句首
      丢字("小竹看新品"→"长期刚见"/唤醒词被裁) */

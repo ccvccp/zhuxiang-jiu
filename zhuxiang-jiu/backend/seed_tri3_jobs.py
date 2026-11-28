@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """三站接入 crawl_job 登记: djgc 风向标 / sdc 出海榜 / djtj7 混合榜(每日)"""
 import io
 import sys

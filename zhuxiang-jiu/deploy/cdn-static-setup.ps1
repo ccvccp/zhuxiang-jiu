@@ -1,4 +1,4 @@
-﻿# CDN static domain: s.zyjiu.com (origin=old ECS 8.147.66.237:80, web, cn-mainland)
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿# CDN static domain: s.zyjiu.com (origin=old ECS 8.147.66.237:80, web, cn-mainland)
 # Modes: rebuild(delete+add) | status | cache | dns
 param(
     [ValidateSet('rebuild','status','cache','dns')]

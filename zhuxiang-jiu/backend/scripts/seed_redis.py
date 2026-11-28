@@ -268,6 +268,7 @@ async def seed_products(client) -> int:
     """写入产品主信息(Hash, 12 款产品)
 
     Key: zhuxiang:product:{product_id}
+         zhuxiang:product:ids         Set(产品 ID 索引, list_all 免 KEYS 全库扫描)
     嵌套字段(tags/scenes/attributes/images)以 JSON 字符串存储,
     由 ProductRepository._deserialize_product 读取时还原。
     """
@@ -275,6 +276,7 @@ async def seed_products(client) -> int:
     for product in _initial_products():
         mapping = _serialize_product(product)
         await client.hset(_k("product", product["product_id"]), mapping=mapping)
+        await client.sadd(_k("product", "ids"), product["product_id"])
         count += 1
     return count
 

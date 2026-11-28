@@ -1,0 +1,78 @@
+{
+  "change_spec": {
+    "change_spec_id": "CS-WEB-20261124-9bfa",
+    "hypothesis_id": "H-WEB-20261124-c84e",
+    "change_type": "frontend_performance",
+    "targets": [
+      "frontend_asset"
+    ],
+    "diff_uri": "diff/frontend_performance_H-WEB-20261124-c84e.sql",
+    "experiment_plan": {
+      "stage": "G2",
+      "pressure_test": true,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "pass_criteria": [
+      "white_screen_rate"
+    ],
+    "rollback_target": "rollback_H-WEB-20261124-c84e",
+    "diff_content": "启用路由懒加载，拆分主包体积",
+    "rollback_content": "回退到前端版本v{prev_version}"
+  },
+  "static": {
+    "schema_valid": true,
+    "unit_tests_pass": true,
+    "numeric_consistency": true,
+    "rollback_path_exists": true,
+    "no_hidden_files": true,
+    "compile_pass": true,
+    "resource_in_quota": true,
+    "reproducibility": true,
+    "redline_clear": true,
+    "sql_syntax_valid": true
+  },
+  "redline_hits": [],
+  "metrics": {
+    "white_screen_rate": {
+      "baseline": [
+        0.1009,
+        0.1019,
+        0.103,
+        0.1022,
+        0.1005,
+        0.0984,
+        0.0985,
+        0.0989,
+        0.096,
+        0.0964
+      ],
+      "candidate": [
+        0.0423,
+        0.0411,
+        0.0398,
+        0.0406,
+        0.0403,
+        0.0428,
+        0.0413,
+        0.0406,
+        0.0405,
+        0.0382
+      ]
+    }
+  },
+  "contamination_detected": false,
+  "git_commit": "d8cd09b",
+  "data_snapshot_id": "snap-20261124",
+  "eval_set_version": "website_bench_v1.0"
+}

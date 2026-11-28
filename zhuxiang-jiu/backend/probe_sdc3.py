@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """sdc 三扩展榜结构探针: global/ai 短剧榜 + 演员榜(演员维度形态确认)"""
 import io
 import re

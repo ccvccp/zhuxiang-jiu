@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """五链形态判定: robots -> 页面形态 -> 数据价值(纯文本分析, 不执行 JS)"""
 import io
 import re

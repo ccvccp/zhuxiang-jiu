@@ -129,7 +129,7 @@ async def set_assist_rollout(pct) -> int:
             client = await get_redis_client()
             await client.set(ROLLOUT_REDIS_KEY, str(p))
             return p
-    except Exception as exc:              # noqa: BLE001
+    except Exception as exc:
         raise ValueError(f"Redis 写入失败({exc}), 请改用 env "
                          "VOICE82_ASSIST_ROLLOUT") from exc
     raise ValueError("运行时键不可用(STORE_MODE!=redis), "

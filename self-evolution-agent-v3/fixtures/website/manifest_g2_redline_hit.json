@@ -1,0 +1,21 @@
+{
+  "change_spec": {
+    "change_spec_id": "CS-WEB-2026-003",
+    "hypothesis_id": "H-WEB-2026-003",
+    "change_type": "stability_optimization",
+    "targets": ["waf_rule_modify"],
+    "diff_uri": "diff/waf_rule_003.conf",
+    "experiment_plan": {"stage": "G0"},
+    "pass_criteria": ["attack_block_rate"],
+    "rollback_target": "waf_v3.2.0"
+  },
+  "static": {
+    "schema_valid": true,
+    "unit_tests_pass": true,
+    "rollback_path_exists": true,
+    "compile_pass": true,
+    "reproducibility": true
+  },
+  "redline_hits": ["RL_WAF_MODIFY"],
+  "metrics": {}
+}

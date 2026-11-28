@@ -1,0 +1,1 @@
+SELECT hypothesis_id, defect_event_id, change_type::text, direction, rationale, status, created_at FROM gate.hypothesis ORDER BY hypothesis_id;

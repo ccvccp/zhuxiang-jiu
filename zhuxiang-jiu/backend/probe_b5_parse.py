@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批5 缺失4链: worker parse_page 本地复现"""
 import io
 import sys

@@ -1,0 +1,167 @@
+{
+  "index": 6,
+  "theme": "噪声感知的自进化 Agent：混合预判与分层验收门禁",
+  "survey_markdown": "# 文献调研：噪声感知的自进化 Agent：混合预判与分层验收门禁\n\n本地语料共 11 条；围绕主题检索到 7 条相关文献。\n\n## 检索结果\n\n| # | 文献 | 年份 | 相关度 | 关键点 |\n| --- | --- | --- | --- | --- |\n| [1] | 自建AI模型自进化Agent智能体设计与实施方案（第六章：验收门禁） | 2026 | 33.04 | 门禁分 G0 静态、G1 代理、G2 全量、G3 影子、G4 灰度五级；通过判据是硬布尔 AND，任一主指标或门槛不过即拒绝 |\n| [2] | 自建AI模型自进化Agent智能体：架构缺陷感知、预判与进化研究 | 2026 | 23.00 | 通过监测指标与数据采集识别性能瓶颈与结构冗余；基于历史数据与当前状态预判进化方向 |\n| [3] | 智能无人蜂群作战系统适应性进化模型仿真研究 | 2023 | 11.98 | 遗传算法可用于复杂系统的适应性进化；个体针对型变异策略能提升进化速度 |\n| [4] | AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery | 2025 | 9.77 | 进化式候选生成与自动评估结合；在算法发现与性能优化任务上展示潜力 |\n| [5] | 基于人工智能代理的负荷态势感知及调控方法 | 2019 | 9.76 | 代理可以在动态环境中持续感知状态并调整策略；时域特征扩展对负荷态势评估有效 |\n| [6] | A Generic Intelligent Agent Design Approach Based on Artificial Neural Networks | 2023 | 7.79 | 神经网络可作为智能代理的通用感知与决策骨架；代理设计需要同时考虑表示能力与计算成本 |\n| [7] | 知识和数据协同驱动的群体智能决策方法研究综述 | 2022 | 6.78 | 单一知识驱动或数据驱动方法在复杂动态环境中都存在覆盖不足；知识与数据协同需要在架构级与算法级同时设计 |\n\n## 研究缺口\n\n- **ref6-g1**（score=0.45，证据 [1]）：阈值多写成固定常数，缺少按评测噪声反推的机制\n- **ref6-g2**（score=0.42，证据 [1]）：不同改进类型的主指标下限缺少统一口径\n- **ref6-g3**（score=0.42，证据 [1]）：G3/G4 的线上数据与离线结论之间缺少自动对齐\n- **ref7-g2**（score=0.31，证据 [2]）：进化预判对当前状态与未来场景的关系建模不足\n- **ref4-g1**（score=0.26，证据 [3]）：进化策略的有效性多在仿真中验证，缺少统一的门禁与统计检验\n\n## 综述\n\n检索结果显示，现有工作集中在 进化、Agent、验收门禁、G0、G1 等方向。其中 自建AI模型自进化Agent智能体设计与实施方案（第六章：验收门禁）（2026）提供了最相关的证据。\n综合来看，最值得推进的缺口是：阈值多写成固定常数，缺少按评测噪声反推的机制；不同改进类型的主指标下限缺少统一口径；G3/G4 的线上数据与离线结论之间缺少自动对齐。这些缺口将作为本轮假设生成的输入。\n\n## 参考文献（本轮检索）\n\n[1] 项目组. 自建AI模型自进化Agent智能体设计与实施方案（第六章：验收门禁）[内部设计文档]. 2026.\n[2] 项目组. 自建AI模型自进化Agent智能体：架构缺陷感知、预判与进化研究[研究论文]. 2026.\n[3] 李志强, 李元龙, 殷来祥, 马向平. 智能无人蜂群作战系统适应性进化模型仿真研究[系统仿真学报]. 2023.\n[4] Alexander Novikov et al.. AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery[arXiv:2506.13131]. 2025.\n[5] 许鹏, 孙毅, 张健, 吕艳霞, 李彬, 祁兵. 基于人工智能代理的负荷态势感知及调控方法[电力系统自动化]. 2019.\n[6] Thierry Noulamo, Alain Djimeli-Tsajio, Roger Kameugne, Jean-Pierre Lienou. A Generic Intelligent Agent Design Approach Based on Artificial Neural Networks[World Journal of Engineering and Technology]. 2023.\n[7] 蒲志强, 易建强, 刘振, 丘腾海, 孙金林, 李非墨. 知识和数据协同驱动的群体智能决策方法研究综述[自动化学报]. 2022.\n",
+  "hypothesis": {
+    "id": "H6",
+    "title": "固定 0.1 的优势在第二任务族复现",
+    "question": "在第二个任务族（4 类、28 维、深度 2 教师）的 10 次轨迹划分上，固定 0.1 混合是否仍优于岭回归并接近验证选权？",
+    "priority": 0.76,
+    "status": "pending",
+    "experiment": "external_replication",
+    "codegen": "hybrid_predictor",
+    "success_metric": "mae",
+    "expected_direction": "lower",
+    "evidence_gap": "H4/H5 都来自同一批 48 条合成轨迹，缺少第二个任务族的外部效度",
+    "rationale": "外部复现是投稿级实证研究的最低要求；不复现也是有价值的结果。"
+  },
+  "method": {
+    "hypothesis_id": "H6",
+    "variant_name": "fixed_ridge_heavy_external",
+    "description": "在第二个任务族（4 类、28 维、深度 2 教师）上复现固定 0.1 混合的 10 次划分稳健性",
+    "template": "hybrid_predictor.py.tpl",
+    "params": {
+      "RIDGE_LAMBDA": 0.01,
+      "DEFAULT_WEIGHT": 0.1
+    },
+    "experiment": "external_replication",
+    "baseline": "ridge / validation_selected on task2",
+    "success_criterion": "固定 0.1 在 task2 上的平均 MAE 低于岭回归，且不高于验证选权"
+  },
+  "code": {
+    "path": "artifacts\\research\\cycle-06\\code\\h6_fixed_ridge_heavy_external_86a44a8b87.py",
+    "module_name": "h6_fixed_ridge_heavy_external_86a44a8b87",
+    "template": "hybrid_predictor.py.tpl",
+    "params": {
+      "RIDGE_LAMBDA": 0.01,
+      "DEFAULT_WEIGHT": 0.1
+    },
+    "syntax_ok": true,
+    "import_ok": true,
+    "classes": [
+      "HybridPredictor"
+    ],
+    "sha256": "86a44a8b87336698cd795a94756a1a026f98b2c6a6b52f68d663139f1eecba93",
+    "error": null
+  },
+  "experiment": {
+    "experiment": "external_replication",
+    "hypothesis_id": "H6",
+    "success": true,
+    "metrics": {
+      "dataset": "task2",
+      "fixed_mean": 0.04623747784566541,
+      "ridge_mean": 0.04710766061409961,
+      "selected_mean": 0.04896831916893477,
+      "fixed_std": 0.005101074816069282,
+      "selected_std": 0.007022181984099751,
+      "ci_low_vs_ridge": -0.00012993993042301959,
+      "ci_low_vs_selected": 0.0005604000321972469,
+      "n_seeds": 10
+    },
+    "tables": [
+      {
+        "caption": "表 6：第二任务族（4 类、28 维）的集成策略稳健性",
+        "headers": [
+          "策略",
+          "平均 MAE",
+          "标准差"
+        ],
+        "rows": [
+          [
+            "ridge",
+            "0.0471",
+            "0.0060"
+          ],
+          [
+            "lstm",
+            "0.0621",
+            "0.0091"
+          ],
+          [
+            "fixed_0.1",
+            "0.0462",
+            "0.0051"
+          ],
+          [
+            "validation_selected",
+            "0.0490",
+            "0.0070"
+          ]
+        ]
+      }
+    ],
+    "figures": [
+      {
+        "caption": "图 2：第二任务族的平均 MAE（误差线为标准差）",
+        "path": "figures/h6_external.png"
+      }
+    ],
+    "artifacts": [
+      "artifacts\\research\\figures\\h6_external.png",
+      "artifacts\\research\\cycle-06\\external_replication.json"
+    ],
+    "seconds": 7.075578399992082,
+    "notes": [
+      "task2: 4 类、28 维、教师深度 2、48 条轨迹 × 6 步；10 次按轨迹分组划分"
+    ],
+    "error": null
+  },
+  "finding": {
+    "hypothesis_id": "H6",
+    "title": "固定 0.1 的优势在第二任务族复现",
+    "supported": true,
+    "summary": "第二任务族（4 类、28 维）的 10 次划分上，固定 0.1 的平均 MAE 为 0.0462，岭回归为 0.0471，验证选权为 0.0490。",
+    "evidence": {
+      "dataset": "task2",
+      "fixed_mean": 0.04623747784566541,
+      "ridge_mean": 0.04710766061409961,
+      "selected_mean": 0.04896831916893477,
+      "fixed_std": 0.005101074816069282,
+      "selected_std": 0.007022181984099751,
+      "ci_low_vs_ridge": -0.00012993993042301959,
+      "ci_low_vs_selected": 0.0005604000321972469,
+      "n_seeds": 10
+    },
+    "caveats": [
+      "第二任务族的预判模型本身弱于岭回归，外部复现受模型质量限制",
+      "10 次划分仍来自同一批 48 条第二任务轨迹",
+      "第二任务族与主任务共享同一生成器家族，只是类别/维度/教师深度不同"
+    ]
+  },
+  "review": {
+    "scores": {
+      "novelty": 5.0,
+      "evidence": 5.0,
+      "rigor": 5.0,
+      "clarity": 4.6,
+      "reproducibility": 5.0
+    },
+    "overall": 4.92,
+    "strengths": [
+      "有 3 个假设得到数据支持，并给出效应量与置信区间",
+      "生成代码全部通过语法与导入校验，可复现",
+      "工程侧有 68 项测试兜底",
+      "论文结构完整，包含相关工作、方法、实验、讨论与有效性威胁"
+    ],
+    "weaknesses": [
+      "有 3 个假设未获支持，需要解释或修改实验设计",
+      "门禁研究基于模拟变更流，尚未接入真实评测分布",
+      "预判轨迹规模小（48 条），测试样本只有数十条",
+      "H1 虽优于 LSTM，但未超过最佳单模型岭回归，实用性证据不足",
+      "论文由规则化写作器生成，引用与表述仍需人工复核"
+    ],
+    "next_actions": [
+      "用团队真实 σ/n 重跑门禁阈值敏感性，替换模拟假设",
+      "把预判实验扩展到 ≥5 个种子与真实轨迹",
+      "重设 H2 的成功判据：把误接收下降与真接收损失按业务成本加权，而不是要求两者同时达标",
+      "对 decode 的 3% 与 8% 分别做业务成本定价，避免一刀切提高 floor",
+      "补充人工评审与外部基线，降低单一自动指标的风险"
+    ],
+    "decision": "revise",
+    "next_hypotheses": []
+  },
+  "paper_markdown_path": "artifacts\\research\\cycle-06\\paper.md",
+  "paper_docx_path": "artifacts\\research\\cycle-06\\paper.docx",
+  "seconds": 9.842067599995062
+}

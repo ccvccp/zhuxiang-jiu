@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """sdc AI 榜详情页元数据闭环(2026-10-15 方案落点三):
 榜单页 article→slug 映射 → 逐剧详情页(1 QPS) TVSeason JSON-LD 解析
 → sdc_ai 快照 raw_json 补 {season, episodes, genre, detail}

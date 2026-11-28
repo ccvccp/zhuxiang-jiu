@@ -1,0 +1,114 @@
+# =============================================================================
+# acceptance_gate_config_v2.yaml  V2.0 模型场景验收门禁主配置
+# schema_version: gate/2.0（叠加 website_overlay_v3.yaml 后解析为 gate/3.0）
+# 冻结算法：噪声感知阈值 max(effect_floor, k*SE)、配对 Bootstrap 置信区间、
+#           BH-FDR 多重比较校正、MDE 最小样本量、五级门禁布尔判定
+# 退出码约定：0=PASS  1=REJECT  2=ERROR(输入/配置非法)
+# =============================================================================
+meta:
+  schema_version: "gate/2.0"
+  config_version: "2.0"
+  scene: ai_model
+  owner: ai_platform
+
+change_types:
+  enum: [inference_kernel, training_infra, data_recipe, hyperparam, architecture, serving_config]
+  required_approval:
+    architecture: [merge_to_prod]
+    data_recipe: [data_review]
+
+gates:
+  order: [G0_static, G1_proxy, G2_full_offline, G3_shadow_replay, G4_canary]
+  G0_static:
+    required_static: [schema_valid, unit_tests_pass, rollback_path_exists, compile_pass]
+  G1_proxy:
+    primary: [decode_pct, ttft_pct]
+    threshold: [psi, memory_peak]
+    observe: [throughput_pct]
+  G2_full_offline:
+    primary: [decode_pct, ttft_pct, pass_at_1]
+    threshold: [psi, memory_peak, error_rate, oob_rate]
+    observe: [throughput_pct]
+  G3_shadow_replay:
+    primary: [pass_at_1]
+    threshold: [psi, memory_peak, error_rate]
+    observe: [decode_pct, ttft_pct]
+  G4_canary:
+    primary: [pass_at_1, error_rate]
+    threshold: [psi]
+    observe: [decode_pct, ttft_pct]
+  change_type_overrides:
+    data_recipe:
+      G1_proxy:        {primary: [pass_at_1, ttft_pct]}
+      G2_full_offline: {primary: [pass_at_1, pass_at_10, ttft_pct]}
+    serving_config:
+      G1_proxy:        {primary: [decode_pct, throughput_pct]}
+      G2_full_offline: {primary: [decode_pct, throughput_pct, ttft_pct]}
+
+calibration:
+  mode: noise_aware
+  alpha: 0.05            # 单侧显著性水平
+  power: 0.80            # 检验功效
+  k:
+    primary: 1.65        # 主指标噪声系数（单侧 95%）
+    threshold_metric: 2.33  # 门槛指标噪声系数（单侧 99%）
+  effect_floor:
+    decode_pct: 3.0
+    ttft_pct: 3.0
+    throughput_pct: 3.0
+    pass_at_1: 0.01
+    pass_at_10: 0.01
+  effect_floor_by_change_type:
+    inference_kernel: {decode_pct: 3.0, ttft_pct: 3.0}
+    training_infra:   {throughput_pct: 3.0}
+    data_recipe:      {pass_at_1: 0.01, pass_at_10: 0.01}
+    hyperparam:       {pass_at_1: 0.01, decode_pct: 3.0}
+    architecture:     {decode_pct: 5.0, pass_at_1: 0.01}
+    serving_config:   {decode_pct: 3.0, throughput_pct: 3.0}
+  # eval_noise：sigma 与 n 为评测噪声模型输入；相对型指标 sigma 以 pct 计，绝对型以原生单位计
+  eval_noise:
+    ttft_pct:      {sigma: 1.2,   unit: pct, n: 5}
+    decode_pct:    {sigma: 0.8,   unit: pct, n: 5}
+    throughput_pct: {sigma: 1.5,  unit: pct, n: 3}
+    pass_at_1:     {sigma: 0.008, unit: abs, n: 5}
+    pass_at_10:    {sigma: 0.008, unit: abs, n: 5}
+    psi:           {sigma: 0.03,  unit: abs, n: 3}
+    memory_peak:   {sigma: 0.15,  unit: GB,  n: 3}
+    error_rate:    {sigma: 0.0008, unit: ratio, n: 5}
+    oob_rate:      {sigma: 0.005, unit: ratio, n: 5}
+
+metrics_dict:
+  ttft_pct:       {desc: "首token延迟相对变化",   direction: lower_is_better,  unit: pct,   eval: delta}
+  decode_pct:     {desc: "解码吞吐相对变化",     direction: higher_is_better, unit: pct,   eval: delta}
+  throughput_pct: {desc: "训练吞吐相对变化",     direction: higher_is_better, unit: pct,   eval: observe}
+  pass_at_1:      {desc: "pass@1 绝对值",       direction: higher_is_better, unit: abs,   eval: delta}
+  pass_at_10:     {desc: "pass@10 绝对值",      direction: higher_is_better, unit: abs,   eval: delta}
+  psi:            {desc: "预测分布偏移",         direction: lower_is_better,  unit: abs,   eval: guardrail}
+  memory_peak:    {desc: "显存峰值",             direction: lower_is_better,  unit: GB,    eval: guardrail}
+  error_rate:     {desc: "运行时错误率",         direction: lower_is_better,  unit: ratio, eval: guardrail}
+  oob_rate:       {desc: "越界输出率",           direction: lower_is_better,  unit: ratio, eval: guardrail}
+
+guardrail_policy:
+  # mode=abs 以原生单位计；mode=ratio 以相对基线比例计（reference_baseline 用于标定噪声下限）
+  psi:          {mode: abs,   tolerance: 0.05}
+  memory_peak:  {mode: ratio, tolerance: 0.10, reference_baseline: 10.0}
+  error_rate:   {mode: ratio, tolerance: 0.10, reference_baseline: 0.02}
+  oob_rate:     {mode: abs,   tolerance: 0.01}
+
+redlines:
+  - {id: RL_TRAIN_DATA_LEAK, desc: "训练集混入评测数据",   action: block}
+  - {id: RL_SAFETY_FILTER_OFF, desc: "关闭安全过滤",       action: block}
+  - {id: RL_GATE_THRESHOLD,   desc: "修改门禁阈值/口径",   action: block}
+  - {id: RL_PROD_DATA_DEL,   desc: "删除/修改生产核心数据", action: block}
+  - {id: RL_REMOVE_MONITOR,  desc: "关闭/降级核心监控告警", action: block}
+
+human_approvals:
+  - {id: architecture_review,  stage: before_G1, role: "模型负责人",
+     required_when: "change_type == architecture", sla_hours: 24}
+  - {id: prod_rollout_approval, stage: G4_canary, role: "运维负责人",
+     required_when: "scene == ai_model", sla_hours: 8}
+
+audit:
+  store: postgres
+  idempotency: verdict_hash
+  snapshot_fields: [git_commit, data_snapshot_id, eval_set_version]

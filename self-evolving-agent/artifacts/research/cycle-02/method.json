@@ -1,0 +1,13 @@
+{
+  "hypothesis_id": "H2",
+  "variant_name": "layered_gate_sim",
+  "description": "在合成零效应/真效应混合流上比较 3%/1pp 与 8%/1.5pp 的误接收与真接收",
+  "template": "gate_policy_sim.py.tpl",
+  "params": {
+    "DEFAULT_SEED": 7,
+    "N_CHANGES": 800
+  },
+  "experiment": "gate_sensitivity",
+  "baseline": "uniform_3pct_1pp",
+  "success_criterion": "误接收率相对下降 ≥30%，真接收损失 ≤15pp"
+}

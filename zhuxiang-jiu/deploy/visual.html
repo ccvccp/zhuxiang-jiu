@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>拍照识酒 · 竹香酒</title>
+<style>
+  :root { --green:#1f5c3d; --gold:#b8860b; --bg:#f6f4ef; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+         background:var(--bg); min-height:100vh; color:#2b2b2b; padding-bottom:40px; }
+  .wrap { max-width:520px; margin:0 auto; padding:18px 16px; }
+  header { text-align:center; padding:18px 0 8px; }
+  header h1 { font-size:22px; color:var(--green); letter-spacing:2px; }
+  header p { font-size:13px; color:#8a8a8a; margin-top:6px; }
+  .card { background:#fff; border-radius:14px; padding:20px; margin-top:14px;
+          box-shadow:0 2px 10px rgba(0,0,0,.05); }
+  .shoot { display:block; width:100%; border:none; border-radius:12px;
+           background:var(--green); color:#fff; font-size:17px; padding:15px;
+           cursor:pointer; letter-spacing:1px; }
+  .shoot:active { opacity:.85; }
+  .shoot[disabled] { background:#9aa; }
+  .tip { font-size:12px; color:#999; text-align:center; margin-top:10px; line-height:1.6; }
+  #preview { max-width:100%; max-height:46vh; border-radius:10px; display:block; margin:14px auto 0; }
+  .status { text-align:center; font-size:14px; color:#666; margin-top:14px; }
+  .res { text-align:center; }
+  .res img { width:150px; height:150px; object-fit:contain; border-radius:10px;
+             border:1px solid #eee; background:#fff; }
+  .res .family { font-size:20px; font-weight:600; color:var(--green); margin-top:10px; }
+  .res .meta { font-size:12px; color:#999; margin-top:6px; line-height:1.7; }
+  .res .twin { font-size:12px; color:var(--gold); background:#fdf6e3;
+               border-radius:8px; padding:8px 10px; margin-top:10px; line-height:1.6; }
+  .btns { display:flex; gap:10px; margin-top:16px; }
+  .btns a { flex:1; text-decoration:none; border-radius:10px; padding:12px;
+            font-size:15px; text-align:center; }
+  .btns .buy { background:var(--gold); color:#fff; }
+  .btns .again { background:#eee; color:#555; }
+  .miss { font-size:14px; color:#777; line-height:1.8; text-align:center; }
+  footer { text-align:center; font-size:11px; color:#bbb; margin-top:26px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>拍照识酒</h1>
+    <p>拍一张酒瓶或包装盒，识别是哪款竹香酒</p>
+  </header>
+
+  <div class="card" id="panel">
+    <button class="shoot" id="btn">📷 拍照 / 上传图片识别</button>
+    <input type="file" id="file" accept="image/*" capture="environment" hidden>
+    <div class="tip">建议正对瓶身标签、光线充足<br>图片仅用于本次识别，不会被保存</div>
+    <img id="preview" hidden>
+    <div class="status" id="status" hidden></div>
+  </div>
+
+  <div class="card res" id="result" hidden>
+    <div id="resBody"></div>
+    <div class="btns">
+      <a class="buy" href="/app.html">去购买</a>
+      <a class="again" href="javascript:void(0)" id="again">再拍一张</a>
+    </div>
+  </div>
+
+  <footer>竹香酒 · 智能识别<br>识别结果仅供参考，以实物为准</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let busy = false;
+$('btn').onclick = () => $('file').click();
+$('again').onclick = () => { $('result').hidden = true; $('panel').hidden = false; };
+
+$('file').onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f || busy) return;
+  busy = true;
+  $('btn').disabled = true; $('btn').textContent = '识别中…';
+  $('result').hidden = true; $('panel').hidden = false;
+  const img = new Image();
+  img.onload = () => {
+    const M = 960, r = Math.min(1, M / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    $('preview').src = c.toDataURL('image/jpeg', 0.85);
+    $('preview').hidden = false;
+    fetch('/api/visual/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image_b64: c.toDataURL('image/jpeg', 0.85).split(',')[1] })
+    }).then(r => r.json()).then(show).catch(() => show(null)).finally(() => {
+      busy = false; $('btn').disabled = false; $('btn').textContent = '📷 拍照 / 上传图片识别';
+      $('file').value = '';
+    });
+  };
+  img.onerror = () => { busy = false; $('btn').disabled = false;
+    $('btn').textContent = '📷 拍照 / 上传图片识别'; alert('图片读取失败，请重试'); };
+  img.src = URL.createObjectURL(f);
+};
+
+function show(d) {
+  const st = $('status');
+  if (!d || !d.ok) {
+    st.hidden = false;
+    st.textContent = (d && d.error) ? ('识别失败：' + d.error) : '网络异常，请稍后再试';
+    return;
+  }
+  st.hidden = true; $('panel').hidden = true;
+  const top = (d.matches || [])[0];
+  const body = $('resBody');
+  if (!top || !top.matched) {
+    body.innerHTML = '<div class="miss">未识别到库内商品<br>请尝试拍摄<b>瓶身正面标签</b>或<b>包装盒正面</b><br>也可联系客服 400-9025-669 帮您确认</div>';
+  } else {
+    const twin = top.ambiguous && top.twins && top.twins.length
+      ? `<div class="twin">该款式存在 ${top.twins.length} 张同模板图（度数/年份不同）<br>请以瓶身标注度数为准确认具体款式</div>` : '';
+    const conf = top.exact ? '完全匹配' : '高度相似';
+    body.innerHTML = `
+      <img src="/images/products/${top.file}" alt="匹配商品图">
+      <div class="family">${top.family} 系列</div>
+      <div class="meta">匹配方式：${conf}<br>相似度评分：汉明距离 ${top.distance}（越小越像）</div>
+      ${twin}`;
+  }
+  $('result').hidden = false;
+  $('result').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """定位: de_parse 对《东北话事人》两条目的实际输出与 best 去重选择"""
 import io
 import sys

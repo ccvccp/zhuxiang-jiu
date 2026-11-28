@@ -1,0 +1,14 @@
+schema_version: "2.0"
+app:
+  name: product-catalog
+  display_name: 商品与素材
+entities:
+  product_media:
+    display_name: 商品素材
+    schema:
+      sku_id:
+        type: string
+        is_entity_id: true
+      title:
+        type: string
+    tool_card_binding: product_media_card

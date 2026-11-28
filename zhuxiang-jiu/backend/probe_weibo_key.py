@@ -8,7 +8,7 @@ print("weibo key: len=", len(k),
       bool(k) and not k.startswith(("mock", "test", "demo",
                                     "placeholder")))
 
-from services.promo_channel_service import (  # noqa: E402
+from services.promo_channel_service import (
     PromoChannelService,
 )
 for row in PromoChannelService().channel_status():

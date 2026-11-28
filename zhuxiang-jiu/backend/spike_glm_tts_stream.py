@@ -97,7 +97,7 @@ def stream_probe(model: str, text: str, voice: str) -> dict:
                         s["first_bytes"] = len(raw)
                         s["first_audio_ms"] = piece["t_ms"]
                     s["audio_bytes"] += len(raw)
-            except Exception:  # noqa: S110
+            except Exception:
                 pass
         s["done_ms"] = round((time.monotonic() - t_hdr) * 1000)
         s["ok"] = s["audio_bytes"] > 0

@@ -1,0 +1,13 @@
+{
+  "hypothesis_id": "H6",
+  "variant_name": "fixed_ridge_heavy_external",
+  "description": "在第二个任务族（4 类、28 维、深度 2 教师）上复现固定 0.1 混合的 10 次划分稳健性",
+  "template": "hybrid_predictor.py.tpl",
+  "params": {
+    "RIDGE_LAMBDA": 0.01,
+    "DEFAULT_WEIGHT": 0.1
+  },
+  "experiment": "external_replication",
+  "baseline": "ridge / validation_selected on task2",
+  "success_criterion": "固定 0.1 在 task2 上的平均 MAE 低于岭回归，且不高于验证选权"
+}

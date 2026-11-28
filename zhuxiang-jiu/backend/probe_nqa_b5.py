@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """批5投喂 30 链探针: 漫剧剧名对照 + 形态 + 池内/聚合榜联动预判"""
 import html as _h
 import io

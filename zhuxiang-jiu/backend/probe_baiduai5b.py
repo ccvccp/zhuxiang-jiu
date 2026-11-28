@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """5 新链深挖: ①《》剧名提取→池内 297 部对照 ②djtj7 双域结构对照"""
 import io
 import re
