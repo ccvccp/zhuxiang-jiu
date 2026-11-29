@@ -28,6 +28,9 @@ def _annotation_text(text: str) -> str:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     xml_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("test-results.xml")
     try:
         failures = read_failures(xml_path)

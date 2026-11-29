@@ -148,7 +148,16 @@ jobs:
 
       - name: Install ffmpeg for real render tests
         shell: pwsh
-        run: choco install ffmpeg --no-progress -y
+        run: |
+          python -m pip install imageio-ffmpeg
+          if ($LASTEXITCODE -ne 0) { throw "imageio-ffmpeg 安装失败" }
+          $ffmpegPath = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+          if ($LASTEXITCODE -ne 0 -or -not $ffmpegPath -or -not (Test-Path $ffmpegPath -PathType Leaf)) {
+            throw "未找到 imageio-ffmpeg 可执行文件"
+          }
+          & $ffmpegPath -version
+          if ($LASTEXITCODE -ne 0) { throw "ffmpeg 版本检查失败" }
+          "FFMPEG_PATH=$ffmpegPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Run pytest
         shell: pwsh
