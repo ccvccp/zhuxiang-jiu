@@ -78,6 +78,11 @@ jobs:
           # 必须装 requirements-dev.txt: pytest/pytest-asyncio/pytest-cov/httpx/ruff 都在此
           pip install -r requirements-dev.txt
 
+      - name: Install ffmpeg for real render tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Run ruff lint check (changed Python files)
         shell: bash
         env:
@@ -140,6 +145,10 @@ jobs:
           python -m pip install --upgrade pip
           # 必须装 requirements-dev.txt: pytest/pytest-asyncio/pytest-cov/httpx 都在此
           pip install -r requirements-dev.txt
+
+      - name: Install ffmpeg for real render tests
+        shell: pwsh
+        run: choco install ffmpeg --no-progress -y
 
       - name: Run pytest
         shell: pwsh

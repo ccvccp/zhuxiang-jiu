@@ -194,7 +194,7 @@ class PromotionService:
                                     logger.warning(
                                         "device_gate_alert_skip: %s",
                                         alert_err)
-                except Exception as gate_err:  # noqa: BLE001
+                except Exception as gate_err:
                     logger.warning("promo_device_gate_skip: %s", gate_err)
 
             counted = is_new and not device_dup
@@ -276,6 +276,18 @@ class PromotionService:
 
     REFERRAL_POINTS_SOURCE = "traffic79"
 
+    @staticmethod
+    def _referral_month_key(created_at: str, tz=None) -> str:
+        """把 UTC 存储时间转换到业务本地时区后返回月份键。"""
+        try:
+            created = datetime.fromisoformat(
+                str(created_at).replace("Z", "+00:00"))
+        except ValueError:
+            return ""
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=UTC)
+        return created.astimezone(tz).strftime("%Y-%m")
+
     async def _award_referral_points(self, inviter_id: int,
                                      invitee_member_id: int) -> dict | None:
         """每引进 1 注册会员发积分 + 站内信(79号 P1 / v2-E3 延迟轨)
@@ -297,15 +309,16 @@ class PromotionService:
                 return None
 
             # v2-E4 阶梯: 当月引进数达档 → 档位分值覆盖
-            # (referralTierElite=0 关阶梯回基础分; 月口径=绑定 createdAt
-            #  本地月份前缀, 跨月自然清零)
+            # (referralTierElite=0 关阶梯回基础分; 绑定 createdAt 先转
+            #  业务本地时区再取月份, 与当前月份使用同一时间口径)
             tier_elite = int(settings.get("referralTierElite", 50) or 0)
             if tier_elite > 0:
-                month_prefix = datetime.now().strftime("%Y-%m")
+                month_prefix = datetime.now().astimezone().strftime("%Y-%m")
                 team = await self.promo_repo.list_team(inviter_id)
                 month_count = len([
                     r for r in team
-                    if str(r.get("createdAt", "")).startswith(month_prefix)])
+                    if self._referral_month_key(r.get("createdAt", ""))
+                    == month_prefix])
                 tier_king = int(settings.get("referralTierKing", 200) or 0)
                 if tier_king > 0 and month_count >= tier_king:
                     points = int(
@@ -407,7 +420,7 @@ class PromotionService:
             return {"points": points,
                     "logId": result.get("logId"),
                     "balance": result.get("balance")}
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("promo_referral_points_failed inviter=%s "
                            "invitee=%s: %s",
                            inviter_id, invitee_member_id, exc)

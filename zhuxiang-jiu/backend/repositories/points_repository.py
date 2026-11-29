@@ -308,7 +308,10 @@ class PointsRepository:
             logs = [l for l in logs if l.get("source") == source]
         if log_type:
             logs = [l for l in logs if l.get("type") == log_type]
-        logs.sort(key=lambda l: l.get("createdAt", ""), reverse=True)
+        # Windows 计时精度可能让连续流水共享 createdAt；以自增 ID
+        # 决胜，保持与 Redis LPUSH 相同的“最新写入在前”语义。
+        logs.sort(key=lambda l: (l.get("createdAt", ""),
+                                 int(l.get("id", 0) or 0)), reverse=True)
         return logs[:limit]
 
     def _mem_sum_earned_logs(self, user_id: int, source: str,

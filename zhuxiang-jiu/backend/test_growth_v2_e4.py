@@ -168,3 +168,36 @@ def test_t6_patrol_registry():
     assert len(rules) == 8
     assert "growth_anomalies" in rules
     assert "host_health" in rules   # 既有项零破坏
+
+
+def test_t7_referral_month_uses_business_timezone():
+    """UTC 存储时间必须先转业务时区，再判断所属月份。"""
+    from datetime import timedelta, timezone
+
+    shanghai = timezone(timedelta(hours=8))
+    assert PromotionService._referral_month_key(
+        "2026-11-30T15:59:59+00:00", shanghai) == "2026-11"
+    assert PromotionService._referral_month_key(
+        "2026-11-30T16:00:00+00:00", shanghai) == "2026-12"
+    assert PromotionService._referral_month_key("not-a-date", shanghai) == ""
+
+
+def test_t8_points_logs_same_timestamp_latest_id_first():
+    """Windows 同时间戳流水仍须与 Redis 一样按写入次序倒序返回。"""
+
+    async def run():
+        from repositories.points_repository import PointsRepository
+
+        repo = PointsRepository()
+        for points in (300, 400):
+            await repo.add_log({
+                "userId": 1,
+                "type": "earn",
+                "source": "traffic79",
+                "points": points,
+                "createdAt": "2026-11-30T12:00:00.000000",
+            })
+        logs = await repo.list_logs(1, source="traffic79")
+        assert [log["points"] for log in logs] == [400, 300]
+
+    asyncio.run(run())
