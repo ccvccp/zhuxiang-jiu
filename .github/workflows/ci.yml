@@ -211,22 +211,20 @@ jobs:
 
       - name: Run tests in container
         # Dockerfile 只装生产依赖(requirements.txt), 容器内无 pytest。
-        # 挂载 requirements-dev.txt 与测试文件进容器临时安装后跑 pytest。
-        # (镜像只 COPY 源码不含 test_*.py, 测试文件经挂载注入)
+        # 挂载 requirements-dev.txt 与完整仓库进容器临时安装后跑 pytest。
+        # 保留真实目录层级, 让沙箱 fixture 与跨目录静态守卫使用仓库相对路径。
         # 失败时把日志尾部写入 GITHUB_STEP_SUMMARY(run 摘要页可直接查看)
         run: |
           set -o pipefail
-          # 挂载整个 backend 源目录(含 test_*.py/conftest.py/pytest.ini, 镜像只 COPY 源码不含测试),
-          # PYTHONPATH=/app 使 pytest 导入镜像内已安装的源码, 兼顾镜像验证与测试执行
+          # 完整仓库只读挂载; 媒体文件单独写入 /tmp, 不写源码目录。
           docker run --rm \
             -e PYTHONPATH=/app \
             -e HUB_MEDIA_DIR=/tmp/zhuxiang-hub-media \
-            -v $PWD:/src:ro \
-            -v $PWD/../sandbox:/sandbox:ro \
+            -v $PWD/../..:/repo:ro \
             -v $PWD/requirements.txt:/tmp/requirements.txt:ro \
             -v $PWD/requirements-dev.txt:/tmp/requirements-dev.txt:ro \
             zhuxiang-decision-api:ci-test \
-            sh -c "pip install --no-cache-dir -r /tmp/requirements-dev.txt && cd /src && pytest test_*.py -v --junitxml=/tmp/test-results-docker.xml" \
+            sh -c "pip install --no-cache-dir -r /tmp/requirements-dev.txt && cd /repo/zhuxiang-jiu/backend && pytest test_*.py -v --junitxml=/tmp/test-results-docker.xml" \
             2>&1 | tee docker-test-output.log
 
       - name: Emit failure digest (annotations + summary)
