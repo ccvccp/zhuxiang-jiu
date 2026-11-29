@@ -222,6 +222,7 @@ jobs:
             -e PYTHONPATH=/app \
             -e HUB_MEDIA_DIR=/tmp/zhuxiang-hub-media \
             -v $PWD:/src:ro \
+            -v $PWD/../sandbox:/sandbox:ro \
             -v $PWD/requirements.txt:/tmp/requirements.txt:ro \
             -v $PWD/requirements-dev.txt:/tmp/requirements-dev.txt:ro \
             zhuxiang-decision-api:ci-test \
