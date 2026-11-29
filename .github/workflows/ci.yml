@@ -220,6 +220,7 @@ jobs:
           docker run --rm \
             -e PYTHONPATH=/app \
             -e HUB_MEDIA_DIR=/tmp/zhuxiang-hub-media \
+            -e AGENT_TASK_DIR=/tmp/zhuxiang-agent-tasks \
             -v $PWD/../..:/repo:ro \
             -v $PWD/requirements.txt:/tmp/requirements.txt:ro \
             -v $PWD/requirements-dev.txt:/tmp/requirements-dev.txt:ro \
