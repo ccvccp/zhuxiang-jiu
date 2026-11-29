@@ -220,6 +220,7 @@ jobs:
           # PYTHONPATH=/app 使 pytest 导入镜像内已安装的源码, 兼顾镜像验证与测试执行
           docker run --rm \
             -e PYTHONPATH=/app \
+            -e HUB_MEDIA_DIR=/tmp/zhuxiang-hub-media \
             -v $PWD:/src:ro \
             -v $PWD/requirements.txt:/tmp/requirements.txt:ro \
             -v $PWD/requirements-dev.txt:/tmp/requirements-dev.txt:ro \
