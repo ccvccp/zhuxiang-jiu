@@ -97,6 +97,12 @@ async def seeded_redis(redis_client):
     await seed_warehouse_slots(redis_client)
     await seed_members(redis_client)
     await seed_member_addresses(redis_client)
+    # P1-19 起订单积分使用独立账本，不再读写 member.points 遗留字段。
+    from repositories.points_repository import SOURCE_REGISTER
+    from services.points_service import PointsService
+    await PointsService().earn_points(
+        user_id=1, points=100, source=SOURCE_REGISTER,
+        ref_id="seed_member_1", ref_desc="测试会员初始积分")
 
     yield redis_client
 
@@ -456,7 +462,7 @@ class TestOrderServiceRedis:
         assert result["statusName"] == "待发货"
         assert result["payment"]["method"] == "wechat"
         assert result["payment"]["tradeNo"] != ""
-        assert result["consumedPoints"] == 536  # int(actualAmount)
+        assert result["consumedPoints"] == 804  # int(¥536 × 1.5)，一级会员倍数 1.0
 
         # 状态异常: 重复支付 ValueError
         with pytest.raises(ValueError, match="订单状态异常"):
@@ -735,61 +741,58 @@ class TestOrderStockIntegration:
 # ============================================================
 
 class TestOrderPointsIntegration:
-    """订单与积分的集成: 冻结/退还/扣回"""
+    """订单与独立积分账本的集成: 抵扣/退还/扣回"""
 
-    async def test_create_freezes_points(self, seeded_redis, order_service, member_repo):
+    @staticmethod
+    async def _balance() -> int:
+        from services.points_service import PointsService
+        account = await PointsService().get_account(1)
+        return account["totalPoints"]
+
+    async def test_create_freezes_points(self, seeded_redis, order_service):
         """创建订单: 冻结(扣减)积分"""
-        # seed 初始积分 100
-        assert await member_repo.get_points(1) == 100
+        assert await self._balance() == 100
 
-        # 使用 100 积分抵扣
         await order_service.create(1, ITEMS, ADDRESS, use_points=100, remark="")
 
-        # 积分被冻结(扣减为 0)
-        assert await member_repo.get_points(1) == 0
+        assert await self._balance() == 0
 
-    async def test_cancel_refunds_points(self, seeded_redis, order_service, member_repo):
+    async def test_cancel_refunds_points(self, seeded_redis, order_service):
         """取消订单: 退还冻结的积分"""
         create_result = await order_service.create(
             1, ITEMS, ADDRESS, use_points=100, remark=""
         )
         order_id = create_result["orderId"]
-        assert await member_repo.get_points(1) == 0
+        assert await self._balance() == 0
 
         await order_service.cancel(order_id, "不想要了")
 
-        # 积分退还回 100
-        assert await member_repo.get_points(1) == 100
+        assert await self._balance() == 100
 
-    async def test_refund_deducts_consumed_points(self, seeded_redis, order_service, member_repo):
+    async def test_refund_deducts_consumed_points(self, seeded_redis, order_service):
         """退款: 扣回支付时赠送的积分(消费积分)"""
-        # 创建订单(不使用积分抵扣)
         create_result = await order_service.create(1, ITEMS, ADDRESS, use_points=0, remark="")
         order_id = create_result["orderId"]
 
-        # 支付: 会员获得 consumedPoints(= int(actualAmount) = 536)
+        # 一级会员消费返分 = int(¥536 × 1.5 × 1.0) = 804。
         pay_result = await order_service.pay(order_id, "wechat")
         consumed = pay_result["consumedPoints"]
-        assert consumed == 536
+        assert consumed == 804
 
-        # 支付后积分 = 100 + 536
-        assert await member_repo.get_points(1) == 100 + consumed
+        assert await self._balance() == 100 + consumed
 
-        # 完成全流程到退款
         await order_service.ship(order_id, "顺丰速运", "SF12345678")
         await order_service.confirm(order_id)
         review_result = await order_service.review(order_id, 5, "好评")
         reward = review_result["rewardPoints"]
         assert reward == 100
 
-        # 评价后积分 = 100 + consumed + reward
-        points_before_refund = await member_repo.get_points(1)
+        points_before_refund = await self._balance()
         assert points_before_refund == 100 + consumed + reward
 
         await order_service.apply_return(order_id, "质量问题")
         await order_service.refund(order_id)
 
-        # 退款后: 扣回 consumed, use_points=0 无退还
-        # 最终 = 100 + consumed + reward - consumed = 100 + reward
-        points_after_refund = await member_repo.get_points(1)
+        # 扣回消费返分，保留初始积分和评价奖励。
+        points_after_refund = await self._balance()
         assert points_after_refund == 100 + reward

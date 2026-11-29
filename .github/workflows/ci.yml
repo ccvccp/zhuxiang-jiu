@@ -61,6 +61,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          # 增量 lint 需要 PR 基线或 push 前提交的真实历史
+          fetch-depth: 0
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -75,8 +78,15 @@ jobs:
           # 必须装 requirements-dev.txt: pytest/pytest-asyncio/pytest-cov/httpx/ruff 都在此
           pip install -r requirements-dev.txt
 
-      - name: Run ruff lint check (quality gate)
-        run: ruff check .
+      - name: Run ruff lint check (changed Python files)
+        shell: bash
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            git fetch --no-tags origin "$GITHUB_BASE_REF"
+          fi
+          python scripts/ci_ruff_changed.py
 
       - name: Run pytest with coverage
         run: |

@@ -75,6 +75,13 @@ def pipeline(tmp_path, monkeypatch):
             "duration_seconds": int(c["sv73"]["totalDuration"]),
         } for i, c in enumerate(contents, 1)]})
     assert r.status_code == 200, r.text
+    # 发布闸只放行已过三审的分集；集成链路先完成运营审核动作。
+    for episode_number in range(1, 7):
+        reviewed = client.post(
+            "/api/v1/dramas/drama_pipe/episodes/review",
+            headers=ADMIN,
+            json={"episode_number": episode_number, "approved": True})
+        assert reviewed.status_code == 200, reviewed.text
     return {"client": client, "contents": contents, "series": series,
             "repo": shared}
 

@@ -12,3 +12,7 @@ lupa>=2.0
 # ruff: Python linter(CI 质量门禁, 规则见 ruff.toml)
 ruff>=0.6.0
 python-docx>=1.1.0,<2
+# test_asr_stream.py 导入真实 ASR 服务，需要其 WebSocket 客户端依赖
+websockets>=12,<16
+# test_sv73_script.py 导入 dh_batch.py，需要其 SSH 客户端依赖
+paramiko>=3,<4

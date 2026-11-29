@@ -155,7 +155,9 @@ def test_send_code_mock():
         return _MockResp({"Code": "OK", "Message": "OK", "BizId": "B1"})
 
     orig = sms_aliyun.urllib.request.urlopen
+    orig_resolve = sms_aliyun._resolve_ips
     sms_aliyun.urllib.request.urlopen = fake_urlopen
+    sms_aliyun._resolve_ips = lambda: [None]
     saved = {k: os.environ.pop(k, None) for k in sms_aliyun.ENV_KEYS}
     try:
         os.environ.update(ENV_FULL)
@@ -211,6 +213,7 @@ def test_send_code_mock():
             record("网络错误上抛NetworkError", e.code == "NetworkError")
     finally:
         sms_aliyun.urllib.request.urlopen = orig
+        sms_aliyun._resolve_ips = orig_resolve
         for k, v in saved.items():
             if v is None:
                 os.environ.pop(k, None)
@@ -233,6 +236,7 @@ async def test_auth_service_channel():
         def no_call(req, timeout=None):
             raise AssertionError("未配置时不应外呼网关")
         orig = sms_aliyun.urllib.request.urlopen
+        orig_resolve = sms_aliyun._resolve_ips
         sms_aliyun.urllib.request.urlopen = no_call
         try:
             r = await svc.send_sms_code(phone)
@@ -251,6 +255,7 @@ async def test_auth_service_channel():
         def fake_ok(req, timeout=None):
             return _MockResp({"Code": "OK", "BizId": "B2"})
         sms_aliyun.urllib.request.urlopen = fake_ok
+        sms_aliyun._resolve_ips = lambda: [None]
         try:
             r = await svc.send_sms_code(phone2)
             record("配置后走真实通道",
@@ -274,6 +279,7 @@ async def test_auth_service_channel():
                        f"{e}")
         finally:
             sms_aliyun.urllib.request.urlopen = orig
+            sms_aliyun._resolve_ips = orig_resolve
     finally:
         for k, v in saved.items():
             if v is None:

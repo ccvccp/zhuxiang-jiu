@@ -14,8 +14,8 @@
     "cross_check": "deploy/tmp/xcheck_collect.py (false_pos=0 false_neg=0)"
   },
   "summary": {
-    "scanned_test_files": 540,
-    "collectable_by_pytest": 86,
+    "scanned_test_files": 538,
+    "collectable_by_pytest": 84,
     "pytest_collected_nodes": 2713,
     "script_style": 453,
     "helper_module": 1,
@@ -2369,7 +2369,7 @@
     {
       "file": "test_drama85_preflight.py",
       "category": "SCRIPT_STYLE",
-      "lines": 254,
+      "lines": 252,
       "run_cmd": "python test_drama85_preflight.py",
       "cwd": "zhuxiang-jiu/backend",
       "collectable_by_pytest": 0,
@@ -6725,7 +6725,7 @@
     {
       "file": "test_xiaozhu_affirm.py",
       "category": "SCRIPT_STYLE",
-      "lines": 108,
+      "lines": 107,
       "run_cmd": "python test_xiaozhu_affirm.py",
       "cwd": "zhuxiang-jiu/backend",
       "collectable_by_pytest": 0,
@@ -7049,7 +7049,7 @@
     {
       "file": "test_xiaozhu_p49_1.py",
       "category": "SCRIPT_STYLE",
-      "lines": 523,
+      "lines": 521,
       "run_cmd": "python test_xiaozhu_p49_1.py",
       "cwd": "zhuxiang-jiu/backend",
       "collectable_by_pytest": 0,
@@ -7103,7 +7103,7 @@
     {
       "file": "test_xiaozhu_p49_4.py",
       "category": "SCRIPT_STYLE",
-      "lines": 383,
+      "lines": 381,
       "run_cmd": "python test_xiaozhu_p49_4.py",
       "cwd": "zhuxiang-jiu/backend",
       "collectable_by_pytest": 0,
