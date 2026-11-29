@@ -14,8 +14,8 @@
     "cross_check": "deploy/tmp/xcheck_collect.py (false_pos=0 false_neg=0)"
   },
   "summary": {
-    "scanned_test_files": 538,
-    "collectable_by_pytest": 84,
+    "scanned_test_files": 539,
+    "collectable_by_pytest": 85,
     "pytest_collected_nodes": 2713,
     "script_style": 453,
     "helper_module": 1,
