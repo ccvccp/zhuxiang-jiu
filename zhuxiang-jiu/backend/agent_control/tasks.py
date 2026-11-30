@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from .audit import lock_audit_chain, record_task_change
 from .contracts import RevisionView
+from .quota import QuotaService
 
 
 @asynccontextmanager
@@ -71,6 +72,28 @@ class TaskService:
                 ), {"key": dedupe_key})).mappings().first()
                 if existing:
                     return RevisionView(task["id"], existing["id"], existing["revision"], False)
+                replaced_attempt = None
+                if task["current_attempt_id"] is not None:
+                    replaced_attempt = (await active.execute(text(
+                        "SELECT a.id,a.revision_id,r.external_side_effect "
+                        "FROM task_attempts a JOIN task_revisions r ON r.id=a.revision_id "
+                        "WHERE a.id=:attempt AND a.task_id=:task "
+                        "AND a.status IN ('leased','running') FOR UPDATE OF a"
+                    ), {"attempt": task["current_attempt_id"], "task": task["id"]})).mappings().first()
+                next_status = "pending"
+                if replaced_attempt is not None:
+                    next_status = "reconciling" if replaced_attempt["external_side_effect"] else "cancelled"
+                    retired = await active.execute(text(
+                        "UPDATE task_attempts SET status=:status,finished_at=now() "
+                        "WHERE id=:attempt AND task_id=:task AND status IN ('leased','running')"
+                    ), {"status": next_status, "attempt": replaced_attempt["id"], "task": task["id"]})
+                    if retired.rowcount != 1:
+                        raise RuntimeError("active attempt changed during revision replacement")
+                    await QuotaService(self.db).release_attempt_in_session(
+                        active, task["id"], replaced_attempt["id"],
+                    )
+                    if next_status == "cancelled":
+                        next_status = "pending"
                 latest = (await active.execute(text(
                     "SELECT * FROM task_revisions WHERE task_id=:id ORDER BY revision DESC LIMIT 1"
                 ), {"id": task["id"]})).mappings().first()
@@ -82,9 +105,22 @@ class TaskService:
                     "payload": json.dumps(input_payload, sort_keys=True), "hash": input_hash,
                     "actor": created_by, "previous": None if latest is None else latest["id"]})).mappings().one()
                 after = (await active.execute(text(
-                    "UPDATE tasks SET current_revision_id=:revision,status='pending',current_attempt_id=NULL,"
+                    "UPDATE tasks SET current_revision_id=:revision,status=:status,current_attempt_id=NULL,"
                     "state_version=state_version+1,updated_at=now() WHERE id=:task RETURNING *"
-                ), {"revision": inserted["id"], "task": task["id"]})).mappings().one()
+                ), {"revision": inserted["id"], "status": next_status, "task": task["id"]})).mappings().one()
+                payload = {
+                    "revision": revision,
+                    "revision_id": str(inserted["id"]),
+                    "input_hash": input_hash,
+                }
+                if replaced_attempt is not None:
+                    payload.update({
+                        "replaced_attempt_id": str(replaced_attempt["id"]),
+                        "replaced_revision_id": str(replaced_attempt["revision_id"]),
+                        "replaced_attempt_status": (
+                            "reconciling" if replaced_attempt["external_side_effect"] else "cancelled"
+                        ),
+                    })
                 await record_task_change(
                     active,
                     actor=created_by,
@@ -93,10 +129,6 @@ class TaskService:
                     run_id=task["run_id"],
                     before=task,
                     after=after,
-                    payload={
-                        "revision": revision,
-                        "revision_id": str(inserted["id"]),
-                        "input_hash": input_hash,
-                    },
+                    payload=payload,
                 )
                 return RevisionView(task["id"], inserted["id"], revision, True)

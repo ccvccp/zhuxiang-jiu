@@ -299,6 +299,81 @@ async def test_complete_task_lock_orders_revision_upsert_after_old_completion(db
         ), {"id": lease.attempt_id})).scalar_one() == "succeeded"
 
 
+async def test_revision_change_retires_active_attempt_and_releases_quota(db, run_id):
+    from sqlalchemy import text
+    from agent_control.quota import QuotaService
+
+    view = await _ready_task(db, run_id, 32)
+    async with db.session() as session:
+        await session.execute(text(
+            "INSERT INTO quota_accounts(scope_type,scope_key,max_concurrency) "
+            "VALUES('run',:run,1)"
+        ), {"run": run_id})
+    quota = QuotaService(db)
+    old = await ClaimService(db).claim("old-worker", {"develop"}, quota_hook=quota)
+    assert old is not None
+
+    changed = await TaskService(db).upsert_revision(
+        repository_id=1, issue_number=32, task_type="develop", run_id=run_id,
+        input_payload={"body": "replacement"}, created_by="test",
+    )
+
+    async with db.session() as session:
+        task = (await session.execute(text(
+            "SELECT status,current_revision_id,current_attempt_id FROM tasks WHERE id=:id"
+        ), {"id": view.task_id})).mappings().one()
+        assert task["status"] == "pending"
+        assert task["current_revision_id"] == changed.revision_id
+        assert task["current_attempt_id"] is None
+        assert (await session.execute(text(
+            "SELECT status FROM task_attempts WHERE id=:id"
+        ), {"id": old.attempt_id})).scalar_one() == "cancelled"
+        assert (await session.execute(text(
+            "SELECT status FROM quota_reservations WHERE attempt_id=:id"
+        ), {"id": old.attempt_id})).scalar_one() == "released"
+
+    await TaskService(db).mark_ready(view.task_id)
+    new = await ClaimService(db).claim("new-worker", {"develop"}, quota_hook=quota)
+    assert new is not None and new.revision_id == changed.revision_id
+    assert new.fencing_token > old.fencing_token
+    with pytest.raises(StaleLease):
+        await ClaimService(db).complete(old, {"summary": "stale"})
+
+
+async def test_revision_change_with_unknown_side_effect_waits_for_reconciliation(db, run_id):
+    from sqlalchemy import text
+
+    view = await _ready_task(db, run_id, 33)
+    async with db.session() as session:
+        await session.execute(text(
+            "UPDATE task_revisions SET external_side_effect=true WHERE id=:id"
+        ), {"id": view.revision_id})
+    old = await ClaimService(db).claim("old-worker", {"develop"})
+    assert old is not None
+
+    changed = await TaskService(db).upsert_revision(
+        repository_id=1, issue_number=33, task_type="develop", run_id=run_id,
+        input_payload={"body": "replacement after unknown side effect"}, created_by="test",
+    )
+
+    async with db.session() as session:
+        task = (await session.execute(text(
+            "SELECT status,current_revision_id,current_attempt_id FROM tasks WHERE id=:id"
+        ), {"id": view.task_id})).mappings().one()
+        assert task["status"] == "reconciling"
+        assert task["current_revision_id"] == changed.revision_id
+        assert task["current_attempt_id"] is None
+        assert (await session.execute(text(
+            "SELECT status FROM task_attempts WHERE id=:id"
+        ), {"id": old.attempt_id})).scalar_one() == "reconciling"
+
+    assert await ClaimService(db).claim("new-worker", {"develop"}) is None
+    with pytest.raises(ValueError, match="task cannot transition to ready"):
+        await TaskService(db).mark_ready(view.task_id)
+    with pytest.raises(StaleLease):
+        await ClaimService(db).complete(old, {"summary": "stale"})
+
+
 async def _wait_for_upsert_lock_or_completion(db, upsert_task, *, application_name):
     from sqlalchemy import text
 
