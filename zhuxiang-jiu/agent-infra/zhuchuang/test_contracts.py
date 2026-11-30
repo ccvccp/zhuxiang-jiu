@@ -37,3 +37,24 @@ def test_atomic_json_round_trip(tmp_path):
     atomic_write_json(path, {"主题": "验收", "items": [1, 2]})
     assert load_json(path) == {"主题": "验收", "items": [1, 2]}
     assert json.loads(path.read_text(encoding="utf-8"))["主题"] == "验收"
+
+
+def test_manifest_records_complete_backfill_identity():
+    manifest = make_manifest(
+        "主题", "a" * 40, False, "rule", "", "run-1", "now",
+        repository="example/repository", repository_id=42, external_id="zhuchuang:run-1",
+    )
+    assert manifest["repository"] == "example/repository"
+    assert manifest["repository_id"] == 42
+    assert manifest["external_id"] == "zhuchuang:run-1"
+    assert validate_manifest(manifest) == []
+
+
+def test_manifest_rejects_partial_backfill_identity():
+    manifest = make_manifest(
+        "主题", "a" * 40, False, "rule", "", "run-1", "now",
+        repository="example/repository",
+    )
+    errors = validate_manifest(manifest)
+    assert any("repository_id" in error for error in errors)
+    assert any("external_id" in error for error in errors)

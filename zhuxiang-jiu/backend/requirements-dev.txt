@@ -1,5 +1,6 @@
 # 测试依赖(仅本地开发/CI 用, 不进 Docker 生产镜像)
 -r requirements.txt
+# asyncpg/alembic 由 requirements.txt 传递安装,供控制面连接与迁移测试使用
 pytest==8.3.0
 httpx==0.27.0
 pytest-cov==5.0.0
@@ -16,3 +17,5 @@ python-docx>=1.1.0,<2
 websockets>=12,<16
 # test_sv73_script.py 导入 dh_batch.py，需要其 SSH 客户端依赖
 paramiko>=3,<4
+# 真实 Chromium 管理后台验收；浏览器二进制由 PLAYWRIGHT_BROWSERS_PATH 定向到工作区
+playwright>=1.49,<2

@@ -132,3 +132,20 @@ def test_malformed_deployment_entries_return_validation_exit_code(tmp_path):
             assert result.returncode == 2, result.stderr
             assert field in result.stderr
             assert "Traceback" not in result.stderr
+
+
+def test_rule_cli_records_backfill_identity(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    make_repo(repo)
+    result = run(
+        "run", "--topic", "智能验收", "--repo-root", str(repo),
+        "--output-dir", str(tmp_path / "out"), "--generation", "rule",
+        "--repository", "example/repository", "--repository-id", "42",
+        "--external-id", "zhuchuang:cli-fixture",
+    )
+    assert result.returncode == 0, result.stderr
+    manifest = json.loads(result.stdout)
+    assert manifest["repository"] == "example/repository"
+    assert manifest["repository_id"] == 42
+    assert manifest["external_id"] == "zhuchuang:cli-fixture"

@@ -43,5 +43,6 @@ select = ["E9", "F", "UP", "B", "SIM", "RUF012", "RUF015", "RUF100"]
 "*_smoke.py" = ["F401"]
 # routes 的 FastAPI Depends() 是标准模式, B008 误报
 "routes/*.py" = ["B008"]
+"agent_control/routes.py" = ["B008"]
 # services 的 Repository() 构造默认值是项目模式, B008 误报
 "services/*.py" = ["B008"]

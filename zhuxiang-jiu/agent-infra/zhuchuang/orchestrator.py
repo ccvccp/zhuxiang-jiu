@@ -1,3 +1,4 @@
+import copy
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -119,7 +120,7 @@ def _check_resume_tracks(generation, manifest, chapters):
         raise ValueError("恢复章节缺少可识别的实际生成方式")
 
 
-def _run_pipeline_impl(topic="", request="", repo_root=None, output_root=None, generation="auto", model="", client=None, resume_dir=None, run_id="", adapter_factory=ModelAdapter):
+def _run_pipeline_impl(topic="", request="", repo_root=None, output_root=None, generation="auto", model="", client=None, resume_dir=None, run_id="", adapter_factory=ModelAdapter, repository=None, repository_id=None, external_id=None):
     repo_root = Path(repo_root or Path(__file__).resolve().parents[2]).resolve()
     state = repository_state(repo_root)
     if resume_dir:
@@ -144,7 +145,10 @@ def _run_pipeline_impl(topic="", request="", repo_root=None, output_root=None, g
         run_dir = output_root / run_id
         request = redact_text(request)
         evidence = collect_evidence(repo_root, topic, state["commit"])
-        manifest = ensure_lifecycle(make_manifest(topic, state["commit"], state["dirty"], generation, model, run_id, now.isoformat()))
+        manifest = ensure_lifecycle(make_manifest(
+            topic, state["commit"], state["dirty"], generation, model, run_id, now.isoformat(),
+            repository=repository, repository_id=repository_id, external_id=external_id,
+        ))
         manifest["request"] = request
         manifest["artifacts"]["run_dir"] = str(run_dir)
         chapters = build_chapters(topic, request, evidence)
@@ -190,7 +194,7 @@ def _run_pipeline_impl(topic="", request="", repo_root=None, output_root=None, g
     return _save_review_and_render(run_dir, manifest, chapters, evidence)
 
 
-def run_pipeline(topic="", request="", repo_root=None, output_root=None, generation="auto", model="", client=None, resume_dir=None, run_id="", adapter_factory=ModelAdapter):
+def run_pipeline(topic="", request="", repo_root=None, output_root=None, generation="auto", model="", client=None, resume_dir=None, run_id="", adapter_factory=ModelAdapter, repository=None, repository_id=None, external_id=None):
     if resume_dir:
         lock_dir = Path(resume_dir)
     else:
@@ -199,7 +203,12 @@ def run_pipeline(topic="", request="", repo_root=None, output_root=None, generat
         base = Path(repo_root or Path(__file__).resolve().parents[2]).resolve()
         lock_dir = Path(output_root or base / "output" / "zhuchuang") / run_id
     with lifecycle_lock(lock_dir):
-        return _run_pipeline_impl(topic, request, repo_root, output_root, generation, model, client, resume_dir, run_id, adapter_factory)
+        return _run_pipeline_impl(
+            topic=topic, request=request, repo_root=repo_root, output_root=output_root,
+            generation=generation, model=model, client=client, resume_dir=resume_dir,
+            run_id=run_id, adapter_factory=adapter_factory, repository=repository,
+            repository_id=repository_id, external_id=external_id,
+        )
 
 
 def accept_run(run_dir, evidence_path):
@@ -229,6 +238,44 @@ def accept_run(run_dir, evidence_path):
             "source": "acceptance", "reference": str(evidence_path), "summary": f"已导入真实验收证据，结论为 {conclusion}",
         }, datetime.now().astimezone().isoformat())
         invalidate_delivery(run_dir, manifest, "not_delivered", "已接受新证据，旧正式 Word 与新源稿不再对应")
+        return _save_review_and_render(run_dir, manifest, updated, evidence)
+
+
+def update_chapters(run_dir, expected_revision, expected_source_hash, updates):
+    run_dir = Path(run_dir)
+
+    def redact_content(value):
+        if isinstance(value, str):
+            return redact_text(value)
+        if isinstance(value, list):
+            return [redact_content(item) for item in value]
+        if isinstance(value, dict):
+            return {key: redact_content(item) for key, item in value.items()}
+        return copy.deepcopy(value)
+
+    with lifecycle_lock(run_dir):
+        manifest = ensure_lifecycle(load_json(run_dir / "manifest.json"))
+        chapters = load_json(run_dir / "chapters.json")
+        evidence = load_json(run_dir / "evidence.json")
+        if manifest["document"]["revision"] != expected_revision:
+            raise ValueError("document revision 已变化")
+        if source_hash(chapters) != expected_source_hash:
+            raise ValueError("source hash 已变化")
+        if not isinstance(updates, dict) or not updates:
+            raise ValueError("updates 必须包含至少一个章节")
+        if set(updates) - set(STAGES):
+            raise ValueError("只能修改 planning/design/deployment/acceptance")
+        updated = copy.deepcopy(chapters)
+        for stage, patch in updates.items():
+            if not isinstance(patch, dict) or set(patch) != {"content"} or not isinstance(patch["content"], dict):
+                raise ValueError("每章只能提交完整 content 对象")
+            updated[stage]["content"] = redact_content(patch["content"])
+            errors = validate_chapter(stage, updated[stage])
+            if errors:
+                raise ValueError("章节校验失败：" + "；".join(errors))
+        if source_hash(updated) == source_hash(chapters):
+            return manifest
+        invalidate_delivery(run_dir, manifest, "stale", "四章内容已修改，旧审查和 Word 已失效")
         return _save_review_and_render(run_dir, manifest, updated, evidence)
 
 

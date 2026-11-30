@@ -22,6 +22,9 @@ def build_parser():
     run.add_argument("--output-dir")
     run.add_argument("--generation", choices=("auto", "external", "rule"), default="auto")
     run.add_argument("--model", default="")
+    run.add_argument("--repository")
+    run.add_argument("--repository-id", type=int)
+    run.add_argument("--external-id")
     run.add_argument("--resume", help="从既有运行目录恢复；与 --topic 互斥")
     render = sub.add_parser("render", help="按已审查源稿重新生成 Word")
     render.add_argument("--run-dir", required=True)
@@ -54,7 +57,8 @@ def main(argv=None):
             manifest = run_pipeline(
                 topic=args.topic, request=request, repo_root=args.repo_root,
                 output_root=args.output_dir, generation=args.generation,
-                model=args.model, resume_dir=args.resume,
+                model=args.model, resume_dir=args.resume, repository=args.repository,
+                repository_id=args.repository_id, external_id=args.external_id,
             )
             print(json.dumps(manifest, ensure_ascii=False))
             return 0 if manifest["review"]["word_ready"] else 4
