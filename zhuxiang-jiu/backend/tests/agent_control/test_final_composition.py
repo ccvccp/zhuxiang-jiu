@@ -113,6 +113,20 @@ def test_I19_compose_has_default_off_healthy_application_and_worker_topology():
     assert "healthcheck" in services["backend"] and "healthcheck" in worker
 
 
+def test_I19_docker_image_contains_control_plane_and_migration_sources():
+    dockerfile = (ROOT / "zhuxiang-jiu" / "backend" / "Dockerfile").read_text(encoding="utf-8")
+    copy_lines = {
+        " ".join(line.split())
+        for line in dockerfile.splitlines()
+        if line.startswith("COPY ")
+    }
+    assert {
+        "COPY agent_control /app/agent_control",
+        "COPY migrations /app/migrations",
+        "COPY alembic.ini ./",
+    }.issubset(copy_lines)
+
+
 def test_M02_dashboard_exposes_every_safe_operation_control():
     html = (ROOT / "zhuxiang-jiu" / "agent-control-dashboard.html").read_text(encoding="utf-8")
     script = (ROOT / "zhuxiang-jiu" / "js" / "agent-control-dashboard.js").read_text(encoding="utf-8")
