@@ -50,6 +50,9 @@ jobs:
     defaults:
       run:
         working-directory: zhuxiang-jiu/backend
+    env:
+      # 与 pytest conftest 一致：兼容模式 HTTP 用例使用受信任的测试角色头。
+      AUTH_COMPAT_TRUST_HEADERS: "1"
 
     steps:
       - name: Checkout code

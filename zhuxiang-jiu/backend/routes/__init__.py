@@ -142,6 +142,8 @@ from routes.mood_routes import register_mood_routes
 from routes.store_wizard_routes import register_store_wizard_routes
 # 进化观测面(编年史/陈酿指数/Elo 角斗场, 生态地图短板补齐)
 from routes.evolution_routes import register_evolution_routes
+# 持久化 Agent 控制面(严格管理员会话 + 数据库 RBAC)
+from agent_control.routes import register_agent_control_routes
 
 __all__ = [
     # 已有(15)
@@ -230,4 +232,5 @@ __all__ = [
     "register_mood_routes",
     "register_store_wizard_routes",
     "register_evolution_routes",
+    "register_agent_control_routes",
 ]

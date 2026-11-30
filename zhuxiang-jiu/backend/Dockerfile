@@ -35,6 +35,9 @@ COPY repositories   /app/repositories
 COPY routes         /app/routes
 COPY services       /app/services
 COPY scripts        /app/scripts
+COPY agent_control  /app/agent_control
+COPY migrations     /app/migrations
+COPY alembic.ini    ./
 # 品牌资源(36号封面渲染 Noto Sans SC 开源字体 OFL, ~32MB)
 COPY assets         /app/assets
 # 静态数据资源(时空情景感知: ip2region.xdb 离线 IP 库 ~11MB)

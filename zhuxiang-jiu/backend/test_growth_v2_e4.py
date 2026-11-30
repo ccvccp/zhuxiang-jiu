@@ -168,3 +168,77 @@ def test_t6_patrol_registry():
     assert len(rules) == 8
     assert "growth_anomalies" in rules
     assert "host_health" in rules   # 既有项零破坏
+
+
+def test_t7_referral_month_uses_business_timezone():
+    """UTC 存储时间必须先转业务时区，再判断所属月份。"""
+    from datetime import timedelta, timezone
+
+    shanghai = timezone(timedelta(hours=8))
+    assert PromotionService._referral_month_key(
+        "2026-11-30T15:59:59+00:00", shanghai) == "2026-11"
+    assert PromotionService._referral_month_key(
+        "2026-11-30T16:00:00+00:00", shanghai) == "2026-12"
+    assert PromotionService._referral_month_key("not-a-date", shanghai) == ""
+
+
+def test_t8_points_logs_same_timestamp_latest_id_first():
+    """Windows 同时间戳流水仍须与 Redis 一样按写入次序倒序返回。"""
+
+    async def run():
+        from repositories.points_repository import PointsRepository
+
+        repo = PointsRepository()
+        for points in (300, 400):
+            await repo.add_log({
+                "userId": 1,
+                "type": "earn",
+                "source": "traffic79",
+                "points": points,
+                "createdAt": "2026-11-30T12:00:00.000000",
+            })
+        logs = await repo.list_logs(1, source="traffic79")
+        assert [log["points"] for log in logs] == [400, 300]
+
+    asyncio.run(run())
+
+
+def test_t9_referral_tier_uses_shanghai_month_on_utc_server(monkeypatch):
+    """UTC 服务器的月末时刻仍须按上海业务月份计算阶梯奖励。"""
+
+    async def run():
+        import services.promotion_service as promotion_module
+
+        promo = PromotionService()
+        await promo.update_settings({"referralTierElite": 1,
+                                     "referralTierKing": 0},
+                                    admin="t9")
+        inviter = await _mk_member("13900000081")
+        previous_invitee = await _mk_member("13900000082")
+        newcomer = await _mk_member("13900000083")
+        await promo.promo_repo.save_relation({
+            "inviteeMemberId": previous_invitee["id"],
+            "inviterMemberId": inviter["id"],
+            "code": "ZXBJ-T9",
+            "channel": "direct",
+            "status": "valid",
+            "createdAt": "2026-11-30T16:30:00+00:00",
+        })
+
+        class UtcServerDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                utc_now = datetime(2026, 11, 30, 16, 30, tzinfo=UTC)
+                if tz is None:
+                    return utc_now.replace(tzinfo=None)
+                return utc_now.astimezone(tz)
+
+        monkeypatch.setattr(promotion_module, "datetime", UtcServerDateTime)
+        result = await promo._award_referral_points(
+            inviter["id"], newcomer["id"])
+
+        # 上海时间已是 2026-12-01 00:30，该关系应计入当月精英档。
+        assert result is not None
+        assert result["points"] == 400
+
+    asyncio.run(run())

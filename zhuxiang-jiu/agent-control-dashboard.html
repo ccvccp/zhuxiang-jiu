@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'">
+  <meta name="color-scheme" content="light">
+  <title>智能 Agent 控制面</title>
+  <link rel="stylesheet" href="css/agent-control-dashboard.css">
+</head>
+<body>
+  <main class="control-shell">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">PERSISTENT OPERATIONS</p>
+        <h1>智能 Agent 控制面</h1>
+        <p class="subtitle">运行证据、执行权限与资源预算的统一管理入口</p>
+      </div>
+      <button id="refreshButton" class="secondary-button" type="button">刷新数据</button>
+    </header>
+
+    <p id="sessionState" class="session-state" role="status" aria-live="polite">正在验证管理员会话</p>
+
+    <nav class="view-nav" aria-label="控制面视图">
+      <button type="button" data-view="runs" aria-controls="view-runs" aria-selected="false">运行</button>
+      <button type="button" data-view="tasks" aria-controls="view-tasks" aria-selected="true">任务与 attempt</button>
+      <button type="button" data-view="nodes" aria-controls="view-nodes" aria-selected="false">节点</button>
+      <button type="button" data-view="schedules" aria-controls="view-schedules" aria-selected="false">调度</button>
+      <button type="button" data-view="permissions" aria-controls="view-permissions" aria-selected="false">权限</button>
+      <button type="button" data-view="quotas" aria-controls="view-quotas" aria-selected="false">配额</button>
+      <button type="button" data-view="notifications" aria-controls="view-notifications" aria-selected="false">通知</button>
+      <button type="button" data-view="operations" data-protected-control aria-controls="view-operations" aria-selected="false" hidden>受保护操作</button>
+      <button type="button" data-view="audit" aria-controls="view-audit" aria-selected="false">审计</button>
+    </nav>
+
+    <section id="view-runs" data-view-panel="runs" aria-labelledby="runsTitle" hidden>
+      <div class="section-heading"><h2 id="runsTitle">运行</h2><p>运行生命周期、文档修订与暂停状态</p></div>
+      <div id="runsList" class="record-grid"></div>
+    </section>
+
+    <section id="view-tasks" data-view-panel="tasks" aria-labelledby="tasksTitle">
+      <div class="section-heading"><h2 id="tasksTitle">任务与执行</h2><p>乐观版本控制下的任务迁移与 attempt 证据</p></div>
+      <div id="taskList" class="task-grid"></div>
+      <section class="attempt-section" aria-labelledby="attemptsTitle">
+        <h3 id="attemptsTitle">Attempt 明细</h3>
+        <div id="attemptList" class="record-grid"></div>
+      </section>
+    </section>
+
+    <section id="view-nodes" data-view-panel="nodes" aria-labelledby="nodesTitle" hidden>
+      <div class="section-heading"><h2 id="nodesTitle">执行节点</h2><p>调度领导者、积压恢复、活动 worker 与租约到期时间</p></div>
+      <div id="clusterList" class="record-grid"></div>
+      <div id="nodesList" class="record-grid"></div>
+    </section>
+
+    <section id="view-schedules" data-view-panel="schedules" aria-labelledby="schedulesTitle" hidden>
+      <div class="section-heading"><h2 id="schedulesTitle">调度</h2><p>Cron、时区、下次触发与 misfire 策略</p></div>
+      <div id="schedulesList" class="record-grid"></div>
+    </section>
+
+    <section id="view-permissions" data-view-panel="permissions" aria-labelledby="permissionsTitle" hidden>
+      <div class="section-heading"><h2 id="permissionsTitle">权限</h2><p>角色、资源范围、有效期与授权版本</p></div>
+      <div id="grantsList" class="record-grid"></div>
+    </section>
+
+    <section id="view-quotas" data-view-panel="quotas" aria-labelledby="quotasTitle" hidden>
+      <div class="section-heading"><h2 id="quotasTitle">配额</h2><p>预算上限、活动预留与真实用量结算</p></div>
+      <div id="quotasList" class="record-grid"></div>
+    </section>
+
+    <section id="view-notifications" data-view-panel="notifications" aria-labelledby="notificationsTitle" hidden>
+      <div class="section-heading"><h2 id="notificationsTitle">通知</h2><p>事务 outbox 与独立 delivery 状态；仅 dead 或 reconciling 投递可重试</p></div>
+      <div class="audit-filters" data-protected-control hidden>
+        <label>Fresh MFA token<input id="notificationReauthToken" type="password" maxlength="512" autocomplete="off"></label>
+        <label>重试原因<input id="notificationRetryReason" type="text" maxlength="500" autocomplete="off"></label>
+      </div>
+      <div id="notificationsList" class="record-grid"></div>
+    </section>
+
+    <section id="view-operations" data-view-panel="operations" aria-labelledby="operationsTitle" hidden>
+      <div class="section-heading"><h2 id="operationsTitle">受保护操作</h2><p>所有写入均绑定 expectedVersion、requestId、fresh MFA 与操作原因</p></div>
+      <p id="operationStatus" class="session-state" role="status" aria-live="polite">尚未提交受保护操作</p>
+
+      <section id="policyEditor" data-protected-control aria-labelledby="policyEditorTitle" hidden>
+        <h3 id="policyEditorTitle">策略编辑</h3>
+        <div class="audit-filters">
+          <label>策略键<input id="policyKey" type="text" maxlength="200" autocomplete="off" placeholder="auto-merge:owner/repository"></label>
+          <label>仓库 ID<input id="policyRepositoryId" type="number" min="1" value="1"></label>
+          <label>期望版本<input id="policyExpectedVersion" type="number" min="1" value="1"></label>
+          <label><input id="policyEnabled" type="checkbox"> 启用最新策略</label>
+          <label>Fresh MFA token<input id="policyReauthToken" type="password" maxlength="512" autocomplete="off"></label>
+          <label>操作原因<input id="policyReason" type="text" maxlength="500" autocomplete="off"></label>
+        </div>
+        <label>策略配置 JSON<textarea id="policyConfig" rows="6">{"allowed_base":"main","merge_method":"squash","required_checks":[],"redline_globs":[]}</textarea></label>
+        <button id="policySubmit" class="secondary-button" type="button">提交策略版本</button>
+        <div id="policyEditorResult" class="record-grid"></div>
+      </section>
+
+      <section id="quotaEditor" data-protected-control aria-labelledby="quotaEditorTitle" hidden>
+        <h3 id="quotaEditorTitle">配额调整</h3>
+        <div class="audit-filters">
+          <label>配额 ID<input id="quotaId" type="text" maxlength="64" autocomplete="off"></label>
+          <label>期望版本<input id="quotaExpectedVersion" type="number" min="1" value="1"></label>
+          <label>并发上限<input id="quotaMaxConcurrency" type="number" min="0"></label>
+          <label>模型调用上限<input id="quotaMaxModelCalls" type="number" min="0"></label>
+          <label>Token 上限<input id="quotaMaxTokens" type="number" min="0"></label>
+          <label>运行秒数上限<input id="quotaMaxRuntimeSeconds" type="number" min="0"></label>
+          <label>GitHub 调用上限<input id="quotaMaxGithubCalls" type="number" min="0"></label>
+          <label>Fresh MFA token<input id="quotaReauthToken" type="password" maxlength="512" autocomplete="off"></label>
+          <label>操作原因<input id="quotaReason" type="text" maxlength="500" autocomplete="off"></label>
+        </div>
+        <button id="quotaSubmit" class="secondary-button" type="button">调整配额</button>
+      </section>
+
+      <section id="emergencyStopEditor" data-protected-control aria-labelledby="emergencyStopTitle" hidden>
+        <h3 id="emergencyStopTitle">紧急停止</h3>
+        <div class="audit-filters">
+          <label>操作<select id="emergencyOperation"><option value="stop">停止</option><option value="revoke">撤销</option></select></label>
+          <label>范围<select id="emergencyScopeType"><option value="global">全局</option><option value="repository">仓库</option><option value="environment">环境</option></select></label>
+          <label>范围键<input id="emergencyScopeKey" type="text" maxlength="128" autocomplete="off"></label>
+          <label>仓库 ID（环境范围可选）<input id="emergencyRepositoryId" type="number" min="1"></label>
+          <label>期望版本<input id="emergencyExpectedVersion" type="number" min="1" value="1"></label>
+          <label>Fresh MFA token<input id="emergencyReauthToken" type="password" maxlength="512" autocomplete="off"></label>
+          <label>操作原因<input id="emergencyReason" type="text" maxlength="500" autocomplete="off"></label>
+        </div>
+        <button id="emergencySubmit" class="danger-button" type="button">提交紧急停止操作</button>
+      </section>
+
+      <section id="deploymentSummary" data-protected-control aria-labelledby="deploymentSummaryTitle" hidden>
+        <h3 id="deploymentSummaryTitle">部署摘要</h3>
+        <p>先在本地核对完整计划，再验证 fresh MFA；摘要仅显示脱敏副本，不创建审批或执行请求。</p>
+        <label>部署计划 JSON<textarea id="deploymentPlan" rows="12" autocomplete="off"></textarea></label>
+        <label>Fresh MFA token<input id="deploymentReauthToken" type="password" maxlength="512" autocomplete="off"></label>
+        <button id="deploymentSummarySubmit" class="secondary-button" type="button">验证 MFA 并生成摘要</button>
+        <div id="deploymentSummaryResult" class="record-grid"></div>
+      </section>
+
+      <section id="deploymentApproval" data-protected-control aria-labelledby="deploymentApprovalTitle" hidden>
+        <h3 id="deploymentApprovalTitle">部署审批</h3>
+        <label>完整确认字符串<input id="deploymentConfirmation" type="text" maxlength="500" autocomplete="off"></label>
+        <label>操作原因<input id="deploymentApprovalReason" type="text" maxlength="500" autocomplete="off"></label>
+        <button id="deploymentApproveSubmit" class="danger-button" type="button">审批当前摘要</button>
+        <div id="deploymentApprovalResult" class="record-grid"></div>
+      </section>
+
+      <section id="deploymentExecute" data-protected-control aria-labelledby="deploymentExecuteTitle" hidden>
+        <h3 id="deploymentExecuteTitle">Dry-run 执行请求</h3>
+        <p>仅登记 dry_run=true、production=false 的持久请求；此页面不能执行生产部署。</p>
+        <label>审批 ID<input id="deploymentApprovalId" type="text" maxlength="64" autocomplete="off"></label>
+        <label>新的 fresh MFA token<input id="deploymentExecuteReauthToken" type="password" maxlength="512" autocomplete="off"></label>
+        <label>操作原因<input id="deploymentExecuteReason" type="text" maxlength="500" autocomplete="off"></label>
+        <button id="deploymentExecuteSubmit" class="secondary-button" type="button">登记 dry-run 请求</button>
+        <div id="deploymentExecuteResult" class="record-grid"></div>
+      </section>
+    </section>
+
+    <section id="view-audit" data-view-panel="audit" aria-labelledby="auditTitle" hidden>
+      <div class="section-heading"><h2 id="auditTitle">审计</h2><p>只读链式事件、操作者、请求标识与结果</p></div>
+      <div class="audit-filters" aria-label="审计筛选与导出">
+        <label>操作类型<input id="auditAction" type="text" maxlength="128" autocomplete="off" placeholder="例如 task.pause"></label>
+        <label>请求标识<input id="auditRequestId" type="text" maxlength="200" autocomplete="off"></label>
+        <label>结果<input id="auditResult" type="text" maxlength="64" autocomplete="off" placeholder="例如 completed"></label>
+        <label>开始时间<input id="auditFrom" type="datetime-local"></label>
+        <label>结束时间<input id="auditTo" type="datetime-local"></label>
+        <div class="audit-actions">
+          <button id="auditSearch" class="secondary-button" type="button">查询审计</button>
+          <button id="auditExport" class="secondary-button" type="button">导出只读 JSON</button>
+        </div>
+      </div>
+      <div id="auditList" class="record-grid"></div>
+    </section>
+  </main>
+
+  <dialog id="confirmDialog" data-protected-control aria-labelledby="confirmTitle" aria-describedby="confirmImpact" hidden>
+    <div class="dialog-content">
+      <p class="eyebrow">PRIVILEGED ACTION</p>
+      <h2 id="confirmTitle">确认管理操作</h2>
+      <p id="confirmImpact"></p>
+      <label for="confirmReason">操作原因（必填）</label>
+      <textarea id="confirmReason" rows="3" maxlength="500" placeholder="说明触发原因与预期影响"></textarea>
+      <p class="dialog-hint">请求将携带当前版本与唯一 requestId；版本冲突不会重试写入。</p>
+      <div class="dialog-actions">
+        <button id="cancelAction" class="secondary-button" type="button">取消</button>
+        <button id="confirmAction" class="danger-button" type="button">确认执行</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/agent-control-dashboard.js"></script>
+</body>
+</html>

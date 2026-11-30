@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 SCHEMA_VERSION = "1.0"
+DOCX_NAME = "创新规划设计部署验收.docx"
 STAGES = ("planning", "design", "deployment", "acceptance")
 GENERATION_MODES = {"auto", "external", "rule", "mixed"}
 CHAPTER_FIELDS = {
@@ -41,8 +42,8 @@ _ID_COLLECTIONS = (
 )
 
 
-def make_manifest(topic, repo_commit, dirty, generation, model, run_id, now):
-    return {
+def make_manifest(topic, repo_commit, dirty, generation, model, run_id, now, repository=None, repository_id=None, external_id=None):
+    manifest = {
         "schema_version": SCHEMA_VERSION,
         "run_id": run_id,
         "topic": topic,
@@ -57,6 +58,9 @@ def make_manifest(topic, repo_commit, dirty, generation, model, run_id, now):
         "artifacts": {"run_dir": "", "docx": ""},
         "delivery": {"status": "not_delivered", "docx": "", "source_hash": "", "evidence_hash": "", "error": ""},
     }
+    if any(value is not None for value in (repository, repository_id, external_id)):
+        manifest.update(repository=repository, repository_id=repository_id, external_id=external_id)
+    return manifest
 
 
 def validate_manifest(manifest):
@@ -70,6 +74,14 @@ def validate_manifest(manifest):
         errors.append("generation 必须为 auto、external、rule 或 mixed")
     if not isinstance(manifest.get("stages"), dict) or set(manifest.get("stages", {})) != set(STAGES):
         errors.append("stages 必须包含四个固定阶段")
+    identity_keys = ("repository", "repository_id", "external_id")
+    if any(key in manifest for key in identity_keys):
+        if not isinstance(manifest.get("repository"), str) or not manifest["repository"].strip():
+            errors.append("manifest.repository 必须为非空字符串")
+        if type(manifest.get("repository_id")) is not int or manifest["repository_id"] < 1:
+            errors.append("manifest.repository_id 必须为大于等于 1 的整数")
+        if not isinstance(manifest.get("external_id"), str) or not manifest["external_id"].strip():
+            errors.append("manifest.external_id 必须为非空字符串")
     return errors
 
 

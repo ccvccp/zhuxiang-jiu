@@ -98,6 +98,12 @@ async def seeded_redis(redis_client):
     await seed_warehouse_slots(redis_client)
     await seed_members(redis_client)
     await seed_member_addresses(redis_client)
+    # member.points 是遗留字段；服务层积分抵扣读取独立积分账本。
+    from repositories.points_repository import SOURCE_REGISTER
+    from services.points_service import PointsService
+    await PointsService().earn_points(
+        user_id=1, points=100, source=SOURCE_REGISTER,
+        ref_id="seed_member_1", ref_desc="测试会员初始积分")
 
     yield redis_client
 

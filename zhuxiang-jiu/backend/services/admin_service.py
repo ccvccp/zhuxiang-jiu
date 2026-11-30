@@ -494,6 +494,27 @@ class AdminService:
             "twoFactorVerified": True,
         }
 
+    async def reauthenticate(self, user_id: int, password: str,
+                             totp_code: str) -> bool:
+        """Re-prove the current identity without creating another login session."""
+        async with get_lock(f"admin:user:{user_id}"):
+            user = await self.repo.get_user(user_id)
+            if user is None or user.get("status", ADMIN_STATUS_NORMAL) \
+                    != ADMIN_STATUS_NORMAL or not user.get("twoFactorEnabled"):
+                return False
+            if not _verify_admin_pwd(password, user.get("passwordHash", "")):
+                return False
+            matched = verify_totp_counter(
+                user.get("totpSecret", ""), totp_code,
+                last_used_counter=user.get("totpLastCounter"),
+            )
+            if matched is None:
+                return False
+            user["totpLastCounter"] = matched
+            user["updatedAt"] = datetime.utcnow().isoformat()
+            await self.repo.save_user(user)
+            return True
+
     async def verify_session(self, token: str) -> dict | None:
         """校验会话有效性(30分钟无操作过期, 滑动续期)
 

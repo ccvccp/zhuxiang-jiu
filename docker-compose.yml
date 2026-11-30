@@ -278,6 +278,14 @@ services:
       - HOTSPOT_ZHIHU_URL=${HOTSPOT_ZHIHU_URL:-}
       - HOTSPOT_XIAOHONGSHU_API_KEY=${HOTSPOT_XIAOHONGSHU_API_KEY:-}
       - HOTSPOT_XIAOHONGSHU_URL=${HOTSPOT_XIAOHONGSHU_URL:-}
+      # Agent 控制面与调度默认关闭; 启用前须显式提供 PostgreSQL 连接
+      - AGENT_CONTROL_ENABLED=${AGENT_CONTROL_ENABLED:-false}
+      - AGENT_SCHEDULER_ENABLED=${AGENT_SCHEDULER_ENABLED:-false}
+      - AGENT_AUTO_MERGE_MODE=${AGENT_AUTO_MERGE_MODE:-off}
+      - AGENT_PRODUCTION_EXECUTION_ENABLED=${AGENT_PRODUCTION_EXECUTION_ENABLED:-false}
+      # DSN 与密码仅由本地未跟踪的 .env 注入；不得写入 Compose 或镜像。
+      - AGENT_CONTROL_DATABASE_URL=${AGENT_CONTROL_DATABASE_URL:-}
+      - AGENT_CONTROL_LEASE_SECONDS=${AGENT_CONTROL_LEASE_SECONDS:-60}
       # PYTHONUNBUFFERED 已在 Dockerfile 中设置(ENV),此处无需重复
     depends_on:
       redis:
@@ -321,6 +329,46 @@ services:
       retries: 5
       start_period: 30s
 
+  agent-worker:
+    build: ./zhuxiang-jiu/backend
+    command: ["python", "-m", "agent_control.worker"]
+    environment:
+      TZ: "Asia/Shanghai"
+      AGENT_CONTROL_ENABLED: "false"
+      AGENT_SCHEDULER_ENABLED: "false"
+      AGENT_WORKER_ENABLED: "false"
+      AGENT_NOTIFICATIONS_ENABLED: "false"
+      AGENT_MERGE_RECONCILER_ENABLED: "false"
+      AGENT_DEPLOYMENT_CONSUMER_ENABLED: "false"
+      AGENT_AUTO_MERGE_MODE: "off"
+      AGENT_PRODUCTION_EXECUTION_ENABLED: "false"
+      AGENT_CONTROL_DATABASE_URL: ""
+      AGENT_CONTROL_LEASE_SECONDS: "60"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import agent_control.worker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  agent-postgres:
+    image: docker.m.daocloud.io/library/postgres:16-alpine
+    profiles: ["agent-control"]
+    environment:
+      POSTGRES_USER: agent_control
+      POSTGRES_PASSWORD: ${AGENT_POSTGRES_PASSWORD:?set AGENT_POSTGRES_PASSWORD}
+      POSTGRES_DB: agent_control
+      AGENT_CONTROL_SERVICE_PASSWORD: ${AGENT_CONTROL_SERVICE_PASSWORD:?set AGENT_CONTROL_SERVICE_PASSWORD}
+    volumes:
+      - agent-postgres-data:/var/lib/postgresql/data
+      - ./zhuxiang-jiu/backend/scripts/docker-entrypoint-initdb.d/01-agent-control-login.sh:/docker-entrypoint-initdb.d/01-agent-control-login.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent_control -d agent_control"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   redis:
     # 国内网络无法直连 docker.io, 走 DaoCloud 公益镜像站前缀拉取
     # (daemon.json registry-mirrors 在 containerd 存储模式下不生效, 前缀法与配置无关)
@@ -342,3 +390,4 @@ services:
 volumes:
   redis-data:
   hub-media:
+  agent-postgres-data:
