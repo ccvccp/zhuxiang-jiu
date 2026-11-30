@@ -23,6 +23,9 @@ from repositories.member_repository import MemberRepository
 from repositories.product_repository import ProductRepository
 from services.wallet_service import WalletService
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+REFERRAL_BUSINESS_TZ = ZoneInfo("Asia/Shanghai")
 
 logger = logging.getLogger(__name__)
 
@@ -277,8 +280,8 @@ class PromotionService:
     REFERRAL_POINTS_SOURCE = "traffic79"
 
     @staticmethod
-    def _referral_month_key(created_at: str, tz=None) -> str:
-        """把 UTC 存储时间转换到业务本地时区后返回月份键。"""
+    def _referral_month_key(created_at: str, tz=REFERRAL_BUSINESS_TZ) -> str:
+        """把 UTC 存储时间转换到明确的上海业务时区后返回月份键。"""
         try:
             created = datetime.fromisoformat(
                 str(created_at).replace("Z", "+00:00"))
@@ -310,10 +313,10 @@ class PromotionService:
 
             # v2-E4 阶梯: 当月引进数达档 → 档位分值覆盖
             # (referralTierElite=0 关阶梯回基础分; 绑定 createdAt 先转
-            #  业务本地时区再取月份, 与当前月份使用同一时间口径)
+            #  上海业务时区再取月份, 与当前月份使用同一时间口径)
             tier_elite = int(settings.get("referralTierElite", 50) or 0)
             if tier_elite > 0:
-                month_prefix = datetime.now().astimezone().strftime("%Y-%m")
+                month_prefix = datetime.now(REFERRAL_BUSINESS_TZ).strftime("%Y-%m")
                 team = await self.promo_repo.list_team(inviter_id)
                 month_count = len([
                     r for r in team
