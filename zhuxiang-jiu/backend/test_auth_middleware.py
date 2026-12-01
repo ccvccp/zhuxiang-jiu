@@ -35,6 +35,8 @@ import sys
 os.environ["LOCK_MODE"] = "asyncio"
 os.environ["STORE_MODE"] = "asyncio"
 os.environ["AUTH_MODE"] = "compat"
+# 本脚本专门覆盖旧客户端头透传；生产默认仍剥离伪造身份头。
+os.environ["AUTH_COMPAT_TRUST_HEADERS"] = "1"
 
 from core.auth import create_token
 from core.auth_middleware import (
