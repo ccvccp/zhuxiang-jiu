@@ -1073,7 +1073,7 @@
     {
       "file": "test_auth_middleware.py",
       "category": "SCRIPT_STYLE",
-      "lines": 537,
+      "lines": 539,
       "run_cmd": "python test_auth_middleware.py",
       "cwd": "zhuxiang-jiu/backend",
       "collectable_by_pytest": 0,
