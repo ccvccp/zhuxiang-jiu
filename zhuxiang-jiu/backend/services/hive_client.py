@@ -108,8 +108,8 @@ def verify_callback_headers(headers, body: bytes, *, now: int | None = None) -> 
 
     headers 支持 dict 或 Starlette Headers(均可用 .get, 大小写不敏感)。
     """
-    ts = str((headers.get("x-hive-ts") or headers.get("X-Hive-Ts") or "")).strip()
-    sig = str((headers.get("x-hive-sign") or headers.get("X-Hive-Sign") or "")).strip()
+    ts = str(headers.get("x-hive-ts") or headers.get("X-Hive-Ts") or "").strip()
+    sig = str(headers.get("x-hive-sign") or headers.get("X-Hive-Sign") or "").strip()
     if not ts or not sig:
         raise HiveError("E_SIGNATURE", "回调缺少签名头", status=401)
     try:
@@ -166,7 +166,7 @@ async def _request(
         try:
             async with httpx.AsyncClient(timeout=timeout) as client:
                 resp = await client.request(method, url, content=body, headers=headers)
-        except Exception:  # noqa: BLE001 - 网络异常只记日志, 不外泄
+        except Exception:  # 网络异常只记日志, 不外泄
             logger.warning("hive 出站网络异常 path=%s attempt=%s", path, attempt)
             last = HiveError("E_UPSTREAM", "平台不可达, 请稍后重试", status=502)
         else:
