@@ -82,6 +82,7 @@ def _k(entity: str, *parts) -> str:
 # 局部导入: 产品 / 评价 / 分类 / 库存数据源(与 store.py 复用同一份数据, 避免重复维护)
 from repositories.product_repository import (
     _initial_products, _initial_reviews, PRODUCT_CATEGORIES,
+    PRODUCT_INDEX_READY_KEY,
 )
 from repositories.store import (
     _build_initial_inventory, _build_initial_agents,
@@ -268,6 +269,7 @@ async def seed_products(client) -> int:
     """写入产品主信息(Hash, 12 款产品)
 
     Key: zhuxiang:product:{product_id}
+        zhuxiang:product:ids         Set(产品 ID 索引, list_all 免 KEYS 全库扫描)
     嵌套字段(tags/scenes/attributes/images)以 JSON 字符串存储,
     由 ProductRepository._deserialize_product 读取时还原。
     """
@@ -275,6 +277,7 @@ async def seed_products(client) -> int:
     for product in _initial_products():
         mapping = _serialize_product(product)
         await client.hset(_k("product", product["product_id"]), mapping=mapping)
+        await client.sadd(_k("product", "ids"), product["product_id"])
         count += 1
     return count
 
@@ -648,11 +651,8 @@ async def verify_seed(client) -> dict:
     member1_phone_idx = await client.get(_k("member", "phone", "13800000001"))
     addrs_count = await client.hlen(_k("member", "addresses", 1))
 
-    # 产品验证(排除 categories / reviews:* 键)
-    product_keys = [
-        k for k in (await client.keys(_k("product", "*")))
-        if not k.endswith(":product:categories") and ":reviews:" not in k
-    ]
+    # 产品数量直接读 ID 索引, 避免 categories/评价/索引等辅助键污染计数
+    products_count = await client.scard(_k("product", "ids"))
     categories_count = await client.llen(_k("product", "categories"))
     sample_product = await client.hgetall(_k("product", "ZX42-2026L07"))
     reviews_keys = [
@@ -714,7 +714,7 @@ async def verify_seed(client) -> dict:
         "sample_member_1": member1,
         "member1_phone_index": member1_phone_idx,
         "member1_addresses_count": addrs_count,
-        "products_count": len(product_keys),
+        "products_count": products_count,
         "categories_count": categories_count,
         "sample_product_ZX42-2026L07": sample_product,
         "product_reviews_keys_count": len(reviews_keys),
@@ -817,6 +817,8 @@ async def seed(force: bool = False) -> int:
 
         # 4d. 写入产品主信息(12 款产品)
         products_n = await seed_products(client)
+        # 仅完整 seed(前文已清空并全量写入)可标记索引就绪; 单独 seed_products 不可标记
+        await client.set(PRODUCT_INDEX_READY_KEY, "1")
         print(f"[OK] 产品写入: {products_n} 条")
 
         # 4e. 写入产品分类树(5 个顶级分类)
