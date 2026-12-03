@@ -739,7 +739,7 @@ async def verify_seed(client) -> dict:
 
 async def seed(force: bool = False) -> int:
     """主流程(保护性幂等): 已初始化跳过 → (force 或全新库)清空 → 写入 → 验证"""
-    from datetime import datetime, timezone
+    from datetime import datetime, UTC
 
     print("=" * 60)
     print("Redis 数据初始化(seed_redis.py)")
@@ -785,7 +785,7 @@ async def seed(force: bool = False) -> int:
                 has_data = True
                 break
             if has_data:
-                now_iso = datetime.now(timezone.utc).isoformat()
+                now_iso = datetime.now(UTC).isoformat()
                 await client.set(SEED_MARKER_KEY, now_iso)
                 print("[SKIP] 检测到既有数据但无 marker, 补写 marker 并跳过 seed")
                 print("       (保护既有数据不被清空; 重置请用 --force)")
@@ -875,7 +875,7 @@ async def seed(force: bool = False) -> int:
         print("[SUCCESS] Redis 数据初始化完成")
 
         # 写入初始化 marker(此后容器重启将跳过 seed, 保护运行期数据)
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         await client.set(SEED_MARKER_KEY, now_iso)
         print(f"[OK] 初始化 marker 已写入({SEED_MARKER_KEY}={now_iso})")
         print()
