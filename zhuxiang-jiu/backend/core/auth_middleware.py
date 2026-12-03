@@ -243,6 +243,11 @@ PUBLIC_GET_PATTERNS = (
 # confirm 不在其中——设计内登录态(X-Member-Id 由 JWT 注入)
 PUBLIC_POST_PATTERNS = (
     re.compile(r"^/api/entry/qr/[^/]+/(scan|exchange|cancel)$"),
+    # Alertmanager 仅 POST 豁免；路由层独立校验 Bearer Token 并 fail-closed。
+    re.compile(r"^/api/alert/webhook$"),
+    # Hive 平台不携带用户 JWT；路由层使用 X-Hive-Ts + X-Hive-Sign
+    # 对原始请求体执行 HMAC-SHA256 验签。仅两个精确 POST 路径放行。
+    re.compile(r"^/api/hive/callback/(review|task)$"),
 )
 
 

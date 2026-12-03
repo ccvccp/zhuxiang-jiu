@@ -36,6 +36,9 @@ from datetime import UTC
 
 logger = logging.getLogger(__name__)
 
+# 完成标记独立于 product:* 扫描命名空间；Set 非空不代表历史数据已完整回填。
+PRODUCT_INDEX_READY_KEY = _k("product_index", "ready")
+
 
 # ============================================================
 # 评价状态机常量
@@ -461,6 +464,8 @@ class ProductRepository:
             await client.delete(key)
             await client.hset(key,
                               mapping=self._serialize_product(product))
+            # 维护产品 ID 索引(list_all 免 KEYS 全库扫描)
+            await client.sadd(_k("product", "ids"), product_id)
         else:
             self._ensure_store()
             self.store["products"][product_id] = product
@@ -1109,19 +1114,44 @@ class ProductRepository:
         return self._deserialize_product(data)
 
     async def _redis_list_all(self) -> list[dict]:
+        """全量产品: 完整索引就绪后走 Set + pipeline 批量 HGETALL
+
+        索引键 zhuxiang:product:ids(Set) 由 save_product/seed 维护。
+        不用 Set 非空判断完整性, 避免首次写入形成部分索引后漏掉历史商品。
+        完成标记缺失时先全量协调回填; 就绪后不再调用阻塞式 KEYS。
+        """
         client = await get_redis_client()
+        if not await client.get(PRODUCT_INDEX_READY_KEY):
+            return await self._redis_list_all_legacy(client)
+        ids = await client.smembers(_k("product", "ids"))
+        if not ids:
+            return []
+        pipe = client.pipeline(transaction=False)
+        for product_id in sorted(ids):
+            pipe.hgetall(_k("product", product_id))
+        return [self._deserialize_product(data)
+                for data in await pipe.execute() if data]
+
+    async def _redis_list_all_legacy(self, client) -> list[dict]:
+        """索引未完成时全量协调商品 Hash, 回填 ID 并设置完成标记"""
         keys = await client.keys(_k("product", "*"))
         result = []
+        ids = []
         for key in keys:
-            # 排除 categories / reviews:* / review:*(回复/点赞/举报/索引) 键
+            # 排除 categories / ids / reviews:* / review:*(回复/点赞/举报/索引) 键
             # (2026-10-12 修复: 原过滤漏 ":review:" 单数键——回复 List/
             #  点赞 Set/举报 String 会被 hgetall 命中 WRONGTYPE 崩溃)
-            if (key.endswith(":product:categories") or ":reviews:" in key
-                    or ":review:" in key):
+            if (key.endswith(":product:categories")
+                    or key.endswith(":product:ids")
+                    or ":reviews:" in key or ":review:" in key):
                 continue
             data = await client.hgetall(key)
             if data:
                 result.append(self._deserialize_product(data))
+                ids.append(key.rsplit(":", 1)[-1])
+        if ids:
+            await client.sadd(_k("product", "ids"), *ids)
+        await client.set(PRODUCT_INDEX_READY_KEY, "1")
         return result
 
     async def _redis_get_categories(self) -> dict:

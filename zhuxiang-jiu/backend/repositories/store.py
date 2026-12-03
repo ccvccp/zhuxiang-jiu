@@ -266,14 +266,21 @@ def _build_initial_finance() -> dict:
 
 
 def _build_initial_inventory() -> dict:
-    """构建库存初始数据(12 款产品)
+    """构建库存初始数据(13 款在售产品 + 1 个历史兼容键)
 
     保留 ZX42-2026L07(500)/ZX42-2026L05(300) 与原值一致以兼容订单测试,
-    其余 10 款产品补充初始库存。
+    其余产品补充初始库存。
     """
     return {
         "ZX42-2026L07": {"stock": 500, "reserved": 0},
         "ZX42-2026L05": {"stock": 300, "reserved": 0},
+        # [进化 2026-10-19] 45°经典商品 ID 是 ZX45-2026L05, 历史缺失自身库存键
+        # 致商品页"仅剩 0 瓶"(线上实锤); ZX42-2026L05 为历史兼容键予以保留
+        "ZX45-2026L05": {"stock": 300, "reserved": 0},
+        # [进化 2026-10-27] 52°经典 ZX52-2026L08(2026-10-19 上架)同类缺陷:
+        # 商品目录新增但库存种子未同步, 语音"竹香"搜索加购→结算在
+        # checkout 阶段4-库存扣减报"商品不存在"(voice_p1 实锤); 补齐库存键
+        "ZX52-2026L08": {"stock": 300, "reserved": 0},
         "ZX53-2026Z01": {"stock": 200, "reserved": 0},
         "ZX53-2026N10": {"stock": 120, "reserved": 0},
         "ZX53-2026N20": {"stock": 40, "reserved": 0},
@@ -416,7 +423,7 @@ def _build_initial_supply_chain() -> dict:
                         "status": "empty",
                     })
                     loc_id += 1
-    # 仓储库存: 仓1 放全部 12 款(前 12 个库位), 仓2 放 3 款(供多仓调拨演示)
+    # 仓储库存: 仓1 放全部 14 个库存键(含历史兼容键, 前 14 个库位), 仓2 放 3 款
     inv = _build_initial_inventory()
     stock = []
     for idx, pid in enumerate(inv):
