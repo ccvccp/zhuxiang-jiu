@@ -153,9 +153,6 @@ PUBLIC_EXACT = {
     # 竹智·Arch-Agent 架构大脑观测面(态势+竹林隐喻态, 游客可查——
     # 对齐 zyh/synapse/zjian 公开 GET 范式; admin 详情仍走 JWT)
     "/api/arch/observe",
-    # Alertmanager 回调由 routes/pgops_routes.py 独立校验 Bearer Token。
-    # 未配置 PGOPS_ALERT_TOKEN 时路由层 fail-closed；此处不豁免路由验签。
-    "/api/alert/webhook",
 }
 
 # 公开前缀(仅 GET): 游客浏览类接口
@@ -246,6 +243,8 @@ PUBLIC_GET_PATTERNS = (
 # confirm 不在其中——设计内登录态(X-Member-Id 由 JWT 注入)
 PUBLIC_POST_PATTERNS = (
     re.compile(r"^/api/entry/qr/[^/]+/(scan|exchange|cancel)$"),
+    # Alertmanager 仅 POST 豁免；路由层独立校验 Bearer Token 并 fail-closed。
+    re.compile(r"^/api/alert/webhook$"),
     # Hive 平台不携带用户 JWT；路由层使用 X-Hive-Ts + X-Hive-Sign
     # 对原始请求体执行 HMAC-SHA256 验签。仅两个精确 POST 路径放行。
     re.compile(r"^/api/hive/callback/(review|task)$"),

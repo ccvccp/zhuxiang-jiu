@@ -186,6 +186,8 @@ def _request_with_body(body: bytes, headers: dict[str, str]) -> Request:
     ("path", "method", "expected"),
     [
         ("/api/alert/webhook", "POST", True),
+        ("/api/alert/webhook", "GET", False),
+        ("/api/alert/webhook", "PUT", False),
         ("/api/hive/callback/review", "POST", True),
         ("/api/hive/callback/task", "POST", True),
         ("/api/hive/callback/review", "GET", False),
