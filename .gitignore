@@ -235,3 +235,27 @@ zhuxiang-jiu/*.tgz
 zhuxiang-jiu/deploy/_pkg/
 zhuxiang-jiu/deploy/*.tgz
 
+# ============================================================
+# 2026-12-06 仓库重整: 本机运行时/凭证类文件, 绝不入库
+#  - .config/.accesslog/.stats/.trash = JuiceFS 挂载元数据(.config* 含 AccessKey ID)
+#  - *.bak-sv73cred-* / ecs8147-checkkeys.ps1 = 含凭证的脚本备份 / 密钥自检脚本
+#  - .probe-* / .tmp_* = 探针与一次性脚本残留
+# ============================================================
+/.config
+/.config.bak*
+/.accesslog
+/.stats
+/.trash/
+/.probe*
+/.tmp_*
+*.bak-sv73cred-*
+/zhuxiang-jiu/deploy/ecs8147-checkkeys.ps1
+
+
+# ============================================================
+#  2026-12-06 仓库重整(补充): 证件类 docx 本地生成脚本与 Office 锁文件
+#  - /.docxgen/ = 授权函/商标授权等 docx 的本地生成脚本, 内含个人证件号, 绝不入库
+#  - ~$* = Office 打开文档期间生成的属主锁文件
+# ============================================================
+/.docxgen/
+~$*
