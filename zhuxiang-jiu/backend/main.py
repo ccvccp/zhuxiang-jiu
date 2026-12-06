@@ -168,8 +168,6 @@ from routes import (
     register_arch_routes,
     # 时空情景感知模块(P0: IP 城市解析+天气+代理权益+情景问候)
     register_scene_routes,
-    # 持久化 Agent 控制面(严格管理员会话与数据库 RBAC)
-    register_agent_control_routes,
 )
 
 # Hive 任务平台接入(57章 双入口·入口 B): 站点侧统一出站客户端 +
@@ -374,7 +372,6 @@ register_zjian_routes(app)
 register_arch_routes(app)
 # 时空情景感知模块(P0: IP 城市解析+天气+代理权益+情景问候)
 register_scene_routes(app)
-register_agent_control_routes(app)
 # Hive 任务平台接入(57章: 双入口入口 B——三灰度开关默认 off)
 register_hive_routes(app)
 register_security_routes(app)
@@ -561,9 +558,6 @@ app.mount("/media", StaticFiles(directory=_MEDIA_ROOT), name="media")
 # ============================================================
 # 生命周期管理: startup 启动后台调度 / shutdown 时关闭 Redis 连接
 # ============================================================
-
-_agent_control_lifecycle = None
-
 
 @app.on_event("startup")
 async def _on_startup():
@@ -908,22 +902,10 @@ async def _on_startup():
     start_scan_scheduler()
     start_recon_scheduler()
 
-    # Agent 控制面调度双闸: 控制面与 AGENT_SCHEDULER_ENABLED 均显式启用才创建协程。
-    # 引用保存在 app.state；默认配置不会构造 Database，也不会产生生产动作。
-    global _agent_control_lifecycle
-    from agent_control.lifespan import AgentControlLifecycle
-    _agent_control_lifecycle = AgentControlLifecycle(app)
-    await _agent_control_lifecycle.start()
-
 
 @app.on_event("shutdown")
 async def _on_shutdown():
     """应用关闭时清理资源(Redis 连接), 避免连接泄漏"""
-    # Agent shutdown 顺序: 停止新领取→取消并等待安全点→Database.dispose。
-    global _agent_control_lifecycle
-    if _agent_control_lifecycle is not None:
-        await _agent_control_lifecycle.stop()
-        _agent_control_lifecycle = None
     logger.info("应用关闭中, 清理 Redis 连接...")
     # 停止后台调度任务
     from services.xx66_scheduler import stop_schedulers as stop_xx66_schedulers

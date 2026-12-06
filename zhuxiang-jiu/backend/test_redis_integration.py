@@ -1048,7 +1048,7 @@ class TestSupplyChainRepositoryRedis:
         s = next(x for x in reloaded
                  if x["warehouse_id"] == 1 and x["product_id"] == "ZX42-2026L07")
         assert s["stock_qty"] == 777
-        assert len(reloaded) == len(stock)  # 整体回写不增删其他库存记录
+        assert len(reloaded) == 14    # 其余记录不受影响
 
     async def test_full_domain_invalid_rejected(self, sc_seeded_redis, sc_repo):
         """全量域: 非法域名 ValueError"""

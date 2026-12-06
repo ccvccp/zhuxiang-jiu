@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PG 智能群 Agent · 管理员控制台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; background: #f5f6f8; color: #222; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 28px; }
+  .card { background: #fff; border-radius: 8px; padding: 16px 20px; margin: 12px 0;
+          box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .lock-on { color: #c0392b; font-weight: bold; } .lock-off { color: #27ae60; font-weight: bold; }
+  button { padding: 8px 18px; margin-right: 10px; border: 0; border-radius: 6px; cursor: pointer; }
+  .btn-danger { background: #c0392b; color: #fff; } .btn-ok { background: #27ae60; color: #fff; }
+  .btn-plain { background: #e0e3e8; }
+  input, textarea { padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px; margin: 4px 6px 4px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border-bottom: 1px solid #eee; padding: 6px 8px; text-align: left; }
+  #msg { margin: 10px 0; color: #2c3e50; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>竹香酒 PostgreSQL 智能群 Agent · 管理员控制台（仅本机）</h1>
+<div id="msg"></div>
+
+<div class="card">
+  <h2>全局紧急锁</h2>
+  <p>当前状态：<span id="lockState">加载中…</span>　<span id="lockMeta"></span></p>
+  <input id="operator" placeholder="操作人（必填）" size="14">
+  <input id="reason" placeholder="原因" size="30">
+  <button class="btn-danger" onclick="setLock(true)">一键开启紧急锁</button>
+  <button class="btn-ok" onclick="setLock(false)">关闭紧急锁</button>
+  <button class="btn-plain" onclick="loadStatus()">刷新</button>
+</div>
+
+<div class="card">
+  <h2>紧急锁变更历史</h2>
+  <button class="btn-plain" onclick="loadLog()">加载历史</button>
+  <table id="logTable"><thead><tr><th>ID</th><th>状态</th><th>操作人</th><th>原因</th><th>时间</th></tr></thead><tbody></tbody></table>
+</div>
+
+<script>
+const TOKEN = "__NOTIFY_TOKEN__";
+const H = { "Content-Type": "application/json", "X-Notify-Token": TOKEN };
+const $ = id => document.getElementById(id);
+function show(t) { $("msg").textContent = t; }
+
+async function api(path, opts) {
+  const r = await fetch(path, Object.assign({ headers: H }, opts || {}));
+  return r.json();
+}
+async function loadStatus() {
+  try {
+    const d = await api("/api/lock/status");
+    $("lockState").textContent = d.lock_enabled ? "已开启（全部动作强制L0）" : "已关闭";
+    $("lockState").className = d.lock_enabled ? "lock-on" : "lock-off";
+    $("lockMeta").textContent = d.operator ? `最近操作：${d.operator} @ ${d.updated_at || ""}` : "";
+  } catch (e) { show("状态加载失败：" + e); }
+}
+async function setLock(on) {
+  const operator = $("operator").value.trim();
+  if (!operator) { show("请先填写操作人"); return; }
+  if (on && !confirm("确认开启全局紧急锁？所有自治动作将强制降级 L0。")) return;
+  const d = await api(on ? "/api/lock/enable" : "/api/lock/disable",
+    { method: "POST", body: JSON.stringify({ operator, reason: $("reason").value.trim() }) });
+  show(d.code === 0 ? (d.changed ? "操作成功，已通知后台官员群" : "状态未变化（幂等）") : "失败：" + d.message);
+  loadStatus(); loadLog();
+}
+async function loadLog() {
+  const d = await api("/api/emergency-lock/log?limit=50");
+  const tb = $("logTable").querySelector("tbody");
+  tb.innerHTML = "";
+  (d.logs || []).forEach(r => {
+    const tr = document.createElement("tr");
+    [r.id, r.lock_enabled ? "开启" : "关闭", r.operator, r.reason || "", r.updated_at]
+      .forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+}
+loadStatus(); loadLog();
+</script>
+</body>
+</html>

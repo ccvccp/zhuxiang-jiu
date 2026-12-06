@@ -10,7 +10,8 @@
     3. get_node_by_code 可查网站中心节点(SoD 互斥 intact)
 
 运行:
-    python -m pytest test_perm_center.py -v
+    python -m pytest test_perm_center.py -p fakeredis_plugin -v   # 无真 Redis
+    python -m pytest test_perm_center.py -v                       # 有真 Redis
 """
 
 import os
@@ -78,13 +79,7 @@ async def _seed_legacy_nodes(repo: PermRepository):
 
 @pytest.fixture
 def redis_mode(monkeypatch):
-    """使用模块内 FakeRedis，完整套件运行时不得依赖本机 Redis。"""
-    import fakeredis.aioredis
-    import redis.asyncio as redis_async
-
-    fake = fakeredis.aioredis.FakeRedis(
-        decode_responses=True, lua_max_executor_time=5)
-    monkeypatch.setattr(redis_async, "from_url", lambda *args, **kwargs: fake)
+    """Redis 存储模式 + 重置进程级同步标记(须配合 -p fakeredis_plugin)"""
     monkeypatch.setenv("STORE_MODE", "redis")
     pr._NODES_SYNCED = False
     yield

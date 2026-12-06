@@ -31,9 +31,6 @@
 
 import sys
 
-if __name__ == "__main__":
-    # 仅直接执行时处理控制台编码；pytest 导入时不得替换并关闭其捕获流。
-    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 sys.path.insert(0, ".")
 
 PASS = 0

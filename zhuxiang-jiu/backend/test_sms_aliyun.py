@@ -156,8 +156,13 @@ def test_send_code_mock():
 
     orig = sms_aliyun.urllib.request.urlopen
     orig_resolve = sms_aliyun._resolve_ips
+    # 多 IP 轮换(sms_aliyun.py:226, 2026-09-24 跨境 CDN 兜底)后, _post 仅在
+    # ip=None 时才用 urllib.request.urlopen; _resolve_ips() 返回真 IP 会改走
+    # _IPHTTPSConnection 裸 socket, 绕过下面的 mock 真连阿里云 → 假 AK
+    # TESTAKID0000000000 换回 InvalidAccessKeyId.NotFound。
+    # 强制返 [] 使 _send 的 for 循环回落到 [None] 分支, mock 才生效。
+    sms_aliyun._resolve_ips = lambda: []
     sms_aliyun.urllib.request.urlopen = fake_urlopen
-    sms_aliyun._resolve_ips = lambda: [None]
     saved = {k: os.environ.pop(k, None) for k in sms_aliyun.ENV_KEYS}
     try:
         os.environ.update(ENV_FULL)
@@ -240,7 +245,6 @@ async def test_auth_service_channel():
         def no_call(req, timeout=None):
             raise AssertionError("未配置时不应外呼网关")
         orig = sms_aliyun.urllib.request.urlopen
-        orig_resolve = sms_aliyun._resolve_ips
         sms_aliyun.urllib.request.urlopen = no_call
         try:
             r = await svc.send_sms_code(phone)
@@ -259,7 +263,6 @@ async def test_auth_service_channel():
         def fake_ok(req, timeout=None):
             return _MockResp({"Code": "OK", "BizId": "B2"})
         sms_aliyun.urllib.request.urlopen = fake_ok
-        sms_aliyun._resolve_ips = lambda: [None]
         try:
             r = await svc.send_sms_code(phone2)
             record("配置后走真实通道",
@@ -283,7 +286,6 @@ async def test_auth_service_channel():
                        f"{e}")
         finally:
             sms_aliyun.urllib.request.urlopen = orig
-            sms_aliyun._resolve_ips = orig_resolve
     finally:
         sms_aliyun._resolve_ips = orig_resolve
         for k, v in saved.items():

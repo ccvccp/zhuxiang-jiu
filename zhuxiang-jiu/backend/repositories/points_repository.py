@@ -308,10 +308,13 @@ class PointsRepository:
             logs = [l for l in logs if l.get("source") == source]
         if log_type:
             logs = [l for l in logs if l.get("type") == log_type]
-        # Windows 计时精度可能让连续流水共享 createdAt；以自增 ID
-        # 决胜，保持与 Redis LPUSH 相同的“最新写入在前”语义。
-        logs.sort(key=lambda l: (l.get("createdAt", ""),
-                                 int(l.get("id", 0) or 0)), reverse=True)
+        # ★ 二级排序键: createdAt 为微秒精度, 连续快速写入可能完全碰撞;
+        #   list.sort 稳定, reverse=True 只反转比较结果而不反转相等元素的
+        #   原始次序, 而 _mem_add_log 是 append(最旧在前) → 并列时 logs[0]
+        #   会取到较旧那条, 违反"最新在前"契约(Redis 侧 lpush 头插无此问题)。
+        #   id 由 next_log_id 单调自增, 用它兜底保证并列时仍按写入次序倒排。
+        logs.sort(key=lambda l: (l.get("createdAt", ""), l.get("id", 0)),
+                  reverse=True)
         return logs[:limit]
 
     def _mem_sum_earned_logs(self, user_id: int, source: str,

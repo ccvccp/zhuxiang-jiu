@@ -12,11 +12,8 @@
 # Registered adaptations vs design sec.6 (daily patrol, honest, fail-closed):
 #  A1 G3: no write probes (6.3 a/b/c). Verify owner cmdline has --read-only
 #     and owner count==1. Full 3-part proof stays with PC-side P4.
-#  A2 G4: guard-exit / mount-exit255 counted since latest guardian-start,
-#     and rclone.log ERROR lines counted only from latest mount-start
-#     (current session) -- rclone.log is append-only across sessions and
-#     only rotates >4MB while rclone is stopped, so whole-log counts were
-#     permanently polluted by the 2026-11-21 incident (198 stale lines).
+#  A2 G4: guard-exit / mount-exit255 counted since latest guardian-start
+#     (current session), not whole rolled history.
 #  A3 G4 D35 (box3): condition 4 needs PC ecstunnel.log which is not
 #     readable from the box => structural checks only; candidate clusters
 #     => NEEDS-EVIDENCE (exit 2), never auto-exempt.
@@ -252,13 +249,7 @@ L ('G4 guard-exit=' + $guardExit + ' mount-exit255=' + $mountExit + ' (since gua
 $rl = Read-SharedLines $rlog
 $errOk = $false; $d35Pending = $false
 if ($null -eq $rl) { L 'G4 rclone.log UNREADABLE (fail-closed)' } else {
-  # A2 consistency: scope ERROR counting to the CURRENT mount session
-  # (>= latest mount-start). Unparseable lines are kept (fail-closed).
-  $errsAll = @($rl | Where-Object { $_ -match ' ERROR : ' })
-  $errs = $errsAll
-  if ($null -ne $lastMountStart) {
-    $errs = @($errsAll | Where-Object { $et = Parse-Ts $_; ($null -eq $et) -or ($et -ge $lastMountStart) })
-  }
+  $errs = @($rl | Where-Object { $_ -match ' ERROR : ' })
   $d34re = 'ERROR : symlinks not supported without the --links flag: /$'
   $d34Ok = $false
   if (($errs.Count -eq 1) -and ($errs[0] -match $d34re) -and ($null -ne $lastMountStart)) {
@@ -309,7 +300,7 @@ if ($null -eq $rl) { L 'G4 rclone.log UNREADABLE (fail-closed)' } else {
     L ('G4 D35 struct c1=' + $c1 + ' c2=' + $c2 + ' c3=' + $c3 + ' c5=' + $c5 + ' c6=' + $c6 + ' c7=' + $c7 + ' c8=' + $c8 + ' => ' + $structOk)
     if ($structOk) { $d35Pending = $true }
   }
-  L ('G4 rcloneERROR=' + $errs.Count + ' (all=' + $errsAll.Count + ', window=since-mount-start) d34ExemptOk=' + $d34Ok + ' d35Pending=' + $d35Pending + ' errOk=' + $errOk)
+  L ('G4 rcloneERROR=' + $errs.Count + ' d34ExemptOk=' + $d34Ok + ' d35Pending=' + $d35Pending + ' errOk=' + $errOk)
 }
 $g4 = ($bannerOk -and $lbOk -and $g4LogOk -and $errOk)
 L ('G4 => ' + $(if ($g4) { 'PASS' } elseif ($d35Pending) { 'NEEDS-EVIDENCE (D35 cond.4 PC log)' } else { 'FAIL' }))

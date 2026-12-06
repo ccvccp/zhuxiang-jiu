@@ -86,13 +86,16 @@ def pipeline(tmp_path, monkeypatch):
             "duration_seconds": int(c["sv73"]["totalDuration"]),
         } for i, c in enumerate(contents, 1)]})
     assert r.status_code == 200, r.text
-    # 发布闸只放行已过三审的分集；集成链路先完成运营审核动作。
-    for episode_number in range(1, 7):
-        reviewed = client.post(
-            "/api/v1/dramas/drama_pipe/episodes/review",
-            headers=ADMIN,
-            json={"episode_number": episode_number, "approved": True})
-        assert reviewed.status_code == 200, reviewed.text
+
+    # 三审闸(2026-10-17 风险⑥)后新建集默认 pending, 未过审即放送 → 409。
+    # 走真实运营序列: 逐集 admin 过审, 放送闸才放行(与
+    # test_drama_rolling_release.py:62-66 同范式; 闸本身的断言由该文件
+    # 专门覆盖, 本文件只把过审当作链路前置动作)
+    for n in range(1, 7):
+        rr = client.post(f"/api/v1/dramas/{DID}/episodes/review",
+                         headers=ADMIN,
+                         json={"episode_number": n, "approved": True})
+        assert rr.status_code == 200, rr.text
     return {"client": client, "contents": contents, "series": series,
             "repo": shared}
 
