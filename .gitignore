@@ -259,3 +259,7 @@ zhuxiang-jiu/deploy/*.tgz
 # ============================================================
 /.docxgen/
 ~$*
+# Memory dumps (e.g. bluescreen backup) must never be committed
+*.dmp
+# Local monitoring override holds a plaintext password; keep it local only
+docker-compose.monitoring.override.yml
