@@ -20,6 +20,7 @@
     生物凭证(P1): entry:bio:{memberId}
 """
 
+import asyncio
 import hashlib
 import logging
 import secrets
@@ -750,12 +751,12 @@ class EntryService:
         if img:
             try:
                 from services.llm_client import provider_client
-                desc = provider_client.vision(
+                desc = (await provider_client.vision_async(
                     "核验这张刷脸登录自拍帧, 仅以 JSON 回答: "
                     "{\"face\": <true|false 是否清晰人脸照>, "
                     "\"liveness\": <true|false 是否活体迹象"
                     "(动作/眨眼/张嘴/手持当日字条)>}",
-                    f"data:image/jpeg;base64,{img}", "face")
+                    f"data:image/jpeg;base64,{img}", "face"))
                 if not desc:
                     report = {"verdict": "fallback", "degraded": True,
                               "source": "vision_unavailable"}

@@ -252,8 +252,8 @@ async def _llm_review(reply_text: str,
             return None
         user = (f"L2评分摘要: {risk_summary}\n"
                 f"支付语境: {reply_text[:200]}")
-        out = provider_client.chat(
-            _L3_SYSTEM, user, temperature=0)
+        out = (await provider_client.chat_async(
+            _L3_SYSTEM, user, temperature=0))
         if not out:
             return None
         verdict = str(out).strip().lower()

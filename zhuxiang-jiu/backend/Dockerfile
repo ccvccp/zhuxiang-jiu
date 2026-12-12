@@ -42,6 +42,11 @@ COPY alembic.ini    ./
 COPY assets         /app/assets
 # 静态数据资源(时空情景感知: ip2region.xdb 离线 IP 库 ~11MB)
 COPY data           /app/data
+# pgops 策略引擎: 策略目录随源码同源同构建(rego 与 Python 侧 catalog/黑名单交叉校验须一致)
+COPY policy         /app/policy
+# OPA v1.22.0 Linux 版(与宿主机 .tools/opa/opa.exe 同版本); 官方镜像为 distroless,
+# 仅取 /opa 二进制; 国内经 DaoCloud 镜像站拉取
+COPY --from=docker.m.daocloud.io/openpolicyagent/opa:1.22.0 /opa /app/.tools/opa/opa
 
 # 验证关键文件已 COPY(构建时断言,失败立即报错)
 # 用 ls -la 显示实际内容, 方便定位哪个文件丢失
@@ -65,8 +70,10 @@ RUN test -f /app/main.py && \
     test -f /app/routes/__init__.py && \
     test -f /app/services/__init__.py && \
     test -f /app/scripts/__init__.py && \
-    echo "[OK] all __init__.py copied" || \
-    (echo "[FAIL] missing __init__.py" && exit 1)
+    test -f /app/policy/autonomy_shared.rego && \
+    test -x /app/.tools/opa/opa && \
+    echo "[OK] all __init__.py + policy dir + OPA binary copied" || \
+    (echo "[FAIL] missing __init__.py / policy / OPA" && exit 1)
 
 # 验证 import 链(构建时测试,失败立即报错,避免运行时才发现)
 RUN python -c "from core.config import CORS_ORIGINS; print('core import OK')" && \
@@ -75,11 +82,17 @@ RUN python -c "from core.config import CORS_ORIGINS; print('core import OK')" &&
     python -c "from services import AgentService; print('services import OK')" && \
     python -c "import main; print('main import OK')"
 
+# 验证 OPA 可执行且策略目录语法正确(构建时测试,失败立即报错,避免运行时才发现)
+RUN /app/.tools/opa/opa version && \
+    /app/.tools/opa/opa check /app/policy
+
 # 运行时环境
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app \
-    API_MODE=mock
+    API_MODE=mock \
+    PGOPS_POLICY_DIR=/app/policy \
+    PGOPS_OPA_BIN=/app/.tools/opa/opa
 
 EXPOSE 8000
 

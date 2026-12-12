@@ -23,6 +23,7 @@ import json
 from core.helpers import ts
 from repositories.backend import (
     _k, get_in_memory_store, get_redis_client, is_redis_mode,
+    redis_getdel,
 )
 from datetime import UTC
 
@@ -261,7 +262,7 @@ class AiLearningRepository:
         if is_redis_mode():
             client = await get_redis_client()
             key = _k("ai_learning", "snapshot", scorer_id, business_key)
-            data = await client.getdel(key)
+            data = await redis_getdel(client, key)
             return json.loads(data) if data else None
         self._ensure_store()
         return self.store["ai_learning_snapshots"].pop(

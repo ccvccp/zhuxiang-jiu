@@ -28,6 +28,7 @@ LLM 诊断助手(缺口 4):
     告警 dispatch 跳过(观察期); on → 全链含告警触达。
 """
 
+import asyncio
 import json
 import logging
 import os
@@ -197,7 +198,7 @@ async def check_host_health() -> dict:
     """
     import urllib.request
     try:
-        with urllib.request.urlopen(NODE_EXPORTER_URL, timeout=5) as r:
+        with (await asyncio.to_thread(urllib.request.urlopen,NODE_EXPORTER_URL, timeout=5)) as r:
             text = r.read().decode("utf-8", "replace")
     except Exception as exc:
         return {"state": "FAIL", "count": 0,
@@ -463,7 +464,7 @@ async def diagnose(target: str = "all",
     llm_out = None
     from services.llm_client import provider_client
     try:
-        raw = provider_client.chat(DIAGNOSE_SYSTEM, user_prompt)
+        raw = (await provider_client.chat_async(DIAGNOSE_SYSTEM, user_prompt))
         if raw:
             body = raw.strip()
             if body.startswith("```"):

@@ -489,26 +489,26 @@ class AuthService:
                        f"access_token?appid={appid}"
                        f"&secret={secret}&code={code}"
                        "&grant_type=authorization_code")
-                data = _json.loads(_rq.urlopen(
-                    url, timeout=8).read().decode())
+                data = _json.loads((await asyncio.to_thread(_rq.urlopen,
+                    url, timeout=8)).read().decode())
                 return str(data.get("openid") or "")
             if platform == "qq":
                 tok_url = ("https://graph.qq.com/oauth2.0/token"
                            "?grant_type=authorization_code"
                            f"&client_id={appid}"
                            f"&client_secret={secret}&code={code}")
-                tok_raw = _rq.urlopen(
-                    tok_url, timeout=8).read().decode()
+                tok_raw = (await asyncio.to_thread(_rq.urlopen,
+                    tok_url, timeout=8)).read().decode()
                 token = ""
                 for part in tok_raw.split("&"):
                     if part.startswith("access_token="):
                         token = part.split("=", 1)[1]
                 if not token:
                     return ""
-                me_raw = _rq.urlopen(
+                me_raw = (await asyncio.to_thread(_rq.urlopen,
                     f"https://graph.qq.com/oauth2.0/me"
                     f"?access_token={token}",
-                    timeout=8).read().decode()
+                    timeout=8)).read().decode()
                 me = _json.loads(me_raw.replace(
                     "callback(", "").rstrip(");").strip() or "{}")
                 return str(me.get("openid") or "")

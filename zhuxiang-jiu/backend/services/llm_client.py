@@ -63,6 +63,7 @@ ASR 双 provider(P0 小竹 Fun-ASR 接入):
         ...
 """
 
+import asyncio
 import base64
 import json
 import logging
@@ -523,6 +524,10 @@ def log_feature_status() -> None:
 class LLMProviderClient:
     """OpenAI 兼容 /chat/completions 与 /embeddings 客户端(urllib, 纯标准库)"""
 
+    async def chat_async(self, *args, **kwargs):
+        """chat 的异步入口: 同步 urllib 请求移入工作线程, 不阻塞事件循环。"""
+        return await asyncio.to_thread(self.chat, *args, **kwargs)
+
     def chat(self, system: str, user: str,
              temperature: float = 0.3,
              model: str = "",
@@ -712,6 +717,10 @@ class LLMProviderClient:
             logger.warning("intent_classify_parse_fail: %s", exc)
             return None
 
+    async def embed_async(self, *args, **kwargs):
+        """embed 的异步入口: 同步 urllib 请求移入工作线程, 不阻塞事件循环。"""
+        return await asyncio.to_thread(self.embed, *args, **kwargs)
+
     def embed(self, texts: list[str]) -> list[list[list[float]]] | None:
         """批量文本向量化(P3.5), 失败返回 None(调用方回退 2-gram)
 
@@ -784,6 +793,10 @@ class LLMProviderClient:
                     logger.warning("llm_embed_failed(回退2-gram): %s", exc)
                     return None
         return vectors if any(vectors) else None
+
+    async def vision_async(self, *args, **kwargs):
+        """vision 的异步入口: 同步 urllib 请求移入工作线程, 不阻塞事件循环。"""
+        return await asyncio.to_thread(self.vision, *args, **kwargs)
 
     def vision(self, prompt: str, url: str,
                media_type: str = "image",

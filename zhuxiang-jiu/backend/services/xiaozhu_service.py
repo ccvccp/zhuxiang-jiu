@@ -2589,8 +2589,8 @@ class XiaozhuService:
                 "口语化, 不超过70字, 不报价格数字。"
             ).format(str(product.get("name") or "这款产品"),
                      str(text or "").strip()[:60])
-            vision_reply = provider_client.vision(
-                prompt, image, force=True)
+            vision_reply = (await provider_client.vision_async(
+                prompt, image, force=True))
             if not vision_reply:
                 return None
             reply = str(vision_reply).strip()[:80]
@@ -3813,7 +3813,7 @@ class XiaozhuService:
                 f"(action={entry.get('action')})\n"
                 f"小竹回复: {str(entry.get('reply'))[:120]}")
         try:
-            out = provider_client.chat(system, user)
+            out = (await provider_client.chat_async(system, user))
         except Exception as exc:
             logger.warning("voice48_learn_suggest_failed: %s", exc)
             return {"error": "LLM 调用失败"}

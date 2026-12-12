@@ -166,16 +166,19 @@ var Auth = (function () {
         return r;
     }
 
-    /** 登出(本地清除; 后端黑名单为 best-effort, 失败不阻断) */
+    /** 登出(本地清除; 后端吊销访问令牌+刷新令牌为 best-effort, 失败不阻断) */
     async function logout() {
         var s = read();
         clear();
         if (s && s.token) {
             try {
+                // 必须带 JSON 体: 无请求体时后端返回 422, 访问令牌也不会被吊销;
+                // refreshToken 一并提交才能吊销刷新令牌(否则 7 天内仍可换新令牌)
                 await fetch(apiBase() + '/api/auth/logout', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json',
                                'Authorization': 'Bearer ' + s.token },
+                    body: JSON.stringify({ refreshToken: s.refreshToken || null }),
                 });
             } catch (e) { /* best-effort */ }
         }

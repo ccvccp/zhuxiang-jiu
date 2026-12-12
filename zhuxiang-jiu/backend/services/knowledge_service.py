@@ -22,6 +22,7 @@
     - ValueError → 409(状态非法/参数非法/违禁词/重复知识等)
 """
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -348,7 +349,7 @@ class KnowledgeService:
             from services.llm_client import (
                 embedding_enabled, provider_client)
             if embedding_enabled():
-                vecs = provider_client.embed([entry["question"]])
+                vecs = (await provider_client.embed_async([entry["question"]]))
                 if vecs:
                     entry["embedding"] = [round(v, 6) for v in vecs[0]]
         _CACHES["result"].clear()   # P4.2 条目变更失效
@@ -616,8 +617,8 @@ class KnowledgeService:
         results = await self.repo.search_published(
             query_vec, category,
             max(top_k, self.RERANK_POOL_K),
-            query_embedding=self._query_embedding(query))
-        results = self._rerank_results(query, results, top_k)
+            query_embedding=(await asyncio.to_thread(self._query_embedding,query)))
+        results = (await asyncio.to_thread(self._rerank_results,query, results, top_k))
         out = []
         for entry, sim in results:
             if sim < min_similarity:
@@ -680,7 +681,7 @@ class KnowledgeService:
         done = 0
         for start in range(0, len(entries), EMBED_BATCH_SIZE):
             batch = entries[start:start + EMBED_BATCH_SIZE]
-            vecs = provider_client.embed([e["question"] for e in batch])
+            vecs = (await provider_client.embed_async([e["question"] for e in batch]))
             if not vecs or len(vecs) != len(batch):
                 continue
             for e, v in zip(batch, vecs, strict=False):
@@ -897,10 +898,10 @@ class KnowledgeService:
             样本落库(P1): 否决入负例库, 双师一致高分入黄金标准库
             (样本仅为建议数据, 不自动流转——人工 review/publish 铁律)。
         """
-        candidates = self._dual_generate(question, hits)
+        candidates = (await asyncio.to_thread(self._dual_generate,question, hits))
         if not candidates:
             return None
-        scored = self._dual_judge(question, hits, candidates)
+        scored = (await asyncio.to_thread(self._dual_judge,question, hits, candidates))
         winners = [s for s in scored if s["verdict"] == "pass"]
         # 样本落库(best-effort, 失败不阻断)
         await self._dual_record_samples(question, scored, bool(winners))
@@ -1067,7 +1068,7 @@ class KnowledgeService:
             query_vec, category,
             max(self.RAG_TOP_K, self.RERANK_POOL_K),
             query_embedding=q_emb)
-        return self._rerank_results(question, results, self.RAG_TOP_K)
+        return (await asyncio.to_thread(self._rerank_results,question, results, self.RAG_TOP_K))
 
     @staticmethod
     def _category_flagged(result: dict, category: str | None,
@@ -1097,7 +1098,7 @@ class KnowledgeService:
         query_vec = tokenize(question)
         # 语义轨判定: 查询向量化成功 → embedding 分级阈值,
         # 失败/关闭(None → 2-gram) → n-gram 分级阈值(量纲不同)
-        q_emb = self._query_embedding(question)
+        q_emb = (await asyncio.to_thread(self._query_embedding,question))
         results = await self._rag_recall(question, query_vec, q_emb,
                                          category)
         category_fallback = False
@@ -1154,8 +1155,8 @@ class KnowledgeService:
                                                   category_fallback)
                 logger.info("knowledge_dual_fallback_single_track")
             if provider == "llm":
-                answer = self._rag_llm_synthesize(
-                    question, hits, persona_system)
+                answer = (await asyncio.to_thread(self._rag_llm_synthesize,
+                    question, hits, persona_system))
                 if answer is None:
                     logger.info(
                         "knowledge_rag_llm_fallback_rule_synthesize")
@@ -1574,7 +1575,7 @@ class KnowledgeService:
         url = (url or "").strip()
         effective = provider
         if provider == "llm":
-            desc = self._image_vision_describe(title, description, url)
+            desc = (await asyncio.to_thread(self._image_vision_describe,title, description, url))
             if desc is not None:
                 description = desc
             else:
@@ -1640,10 +1641,10 @@ class KnowledgeService:
         valid = [s for s in (segments or [])
                  if (s.get("desc") or "").strip()]
         if provider == "llm" and not valid:
-            auto = self._video_vision_segments(url)
+            auto = (await asyncio.to_thread(self._video_vision_segments,url))
             if not auto:
                 # P3.6: GLM-4V 直接理解失败 → 本地抽帧+ASR 回退链
-                auto = self._video_local_analyze(url)
+                auto = (await asyncio.to_thread(self._video_local_analyze,url))
                 if auto:
                     logger.info("knowledge_video_local_analyze_used")
             if auto:
@@ -2013,8 +2014,12 @@ class KnowledgeService:
                     # 生产实证; 带联系信息后同 IP 直接过)
                     "User-Agent": "ZhuxiangKnowledgeBot/1.0 "
                                   "(+https://zyjiu.com)"})
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                raw = resp.read().decode("utf-8", errors="ignore")
+            def _fetch() -> str:
+                # 阻塞 IO 入工作线程: 源不可达时 urlopen 超时 15s,
+                # 直接跑在事件循环上会冻结整个后端(2026-12-10 实证)
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    return resp.read().decode("utf-8", errors="ignore")
+            raw = await asyncio.to_thread(_fetch)
         except Exception as exc:
             raise ValueError(f"抓取失败({source['url']}): {exc}") \
                 from None
@@ -2022,7 +2027,7 @@ class KnowledgeService:
         content = extract_html_text(raw)
         effective = provider
         if provider == "llm":
-            cleaned = self._crawl_llm_clean(content)
+            cleaned = (await asyncio.to_thread(self._crawl_llm_clean,content))
             if cleaned:
                 content = cleaned
             else:

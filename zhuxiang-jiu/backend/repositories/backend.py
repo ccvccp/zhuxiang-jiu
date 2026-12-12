@@ -103,3 +103,23 @@ def _k(entity: str, *parts) -> str:
         _k("inventory", "ZX42-2026L07") → "zhuxiang:inventory:ZX42-2026L07"
     """
     return KEY_PREFIX + entity + ":" + ":".join(str(p) for p in parts)
+
+
+# GETDEL 需 Redis 6.2+; Redis 5.0 报 unknown command。回退 Lua 脚本保持
+# 「取出即删除」的原子语义(一次性令牌/快照消费的防重放不降级)。
+_GETDEL_LUA = (
+    "local v = redis.call('get', KEYS[1]) "
+    "if v then redis.call('del', KEYS[1]) end "
+    "return v")
+
+
+async def redis_getdel(client, key: str):
+    """取出并删除 key(GETDEL); 服务端不支持时回退原子 Lua 脚本"""
+    try:
+        return await client.getdel(key)
+    except Exception as exc:
+        from redis.exceptions import ResponseError
+        if (not isinstance(exc, ResponseError)
+                or "unknown command" not in str(exc).lower()):
+            raise
+    return await client.eval(_GETDEL_LUA, 1, key)

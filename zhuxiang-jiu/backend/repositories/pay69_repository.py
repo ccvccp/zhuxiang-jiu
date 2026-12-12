@@ -23,7 +23,7 @@ import time
 
 from repositories.backend import (
     get_in_memory_store, get_redis_client,
-    is_redis_mode, _k,
+    is_redis_mode, _k, redis_getdel,
 )
 
 # 通道流滚动窗口截断倍数(容量×2——
@@ -861,7 +861,7 @@ class Pay69Repository:
         语义防重放)"""
         if is_redis_mode():
             client = await get_redis_client()
-            data = await client.getdel(
+            data = await redis_getdel(client,
                 _k("pay69", "challenge",
                    challenge))
             return json.loads(data) if data \
@@ -1180,7 +1180,7 @@ class Pay69Repository:
         调用——单次防重放)"""
         if is_redis_mode():
             client = await get_redis_client()
-            data = await client.getdel(
+            data = await redis_getdel(client,
                 _k("pay69", "mconfirm", token))
             return json.loads(data) \
                 if data else None

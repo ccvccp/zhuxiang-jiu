@@ -42,20 +42,24 @@ scrape_configs:
 
   # ============================
   # cAdvisor (容器指标)
+  # 2026-12-12: 本机 Windows Docker Desktop 下 cAdvisor 取不到数据,
+  # 且镜像源 gcr.io 国内不可达, 已在 override 中隔离, 此处同步停用
   # ============================
-  - job_name: 'docker'
-    static_configs:
-      - targets: ['cadvisor:8080']
-        labels:
-          service: 'containers'
-          env: 'local'
+  # - job_name: 'docker'
+  #   static_configs:
+  #     - targets: ['cadvisor:8080']
+  #       labels:
+  #         service: 'containers'
+  #         env: 'local'
 
   # ============================
   # Backend 应用
+  # 2026-12-12: 本机实际运行的是 zhuxiang-jiu-backend-1 (非 compose 内的 backend),
+  # 已接入 zhuxiang-jiu_default 网络, 故直接抓容器名
   # ============================
   - job_name: 'backend'
     static_configs:
-      - targets: ['backend:8000']
+      - targets: ['zhuxiang-jiu-backend-1:8000']
         labels:
           service: 'backend'
           env: 'local'
@@ -65,12 +69,14 @@ scrape_configs:
   # 自进化系统指标端点 (P1-8, 2026-11-14)
   # scripts/metrics_exporter.py 于 ECS 本机 127.0.0.1:18100 起 /metrics
   # 统一标签六元组在导出器侧强制(metrics_caliber.v1.yaml collection_rules)
+  # 2026-12-12: 该导出器只在 ECS 上运行, PC 本机没有, 故本地停用;
+  #             如需在 ECS 侧启用, 取消下面注释
   # ============================
-  - job_name: 'selfevo'
-    static_configs:
-      - targets: ['127.0.0.1:18100']
-        labels:
-          service: 'selfevo'
-          env: 'local'
-    metrics_path: '/metrics'
+  # - job_name: 'selfevo'
+  #   static_configs:
+  #     - targets: ['127.0.0.1:18100']
+  #       labels:
+  #         service: 'selfevo'
+  #         env: 'local'
+  #   metrics_path: '/metrics'
 

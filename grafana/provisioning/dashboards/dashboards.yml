@@ -8,4 +8,6 @@ providers:
     disableDeletion: false
     updateIntervalSeconds: 30
     options:
-      path: /var/lib/grafana/dashboards
+      # 2026-12-12: 原路径 /var/lib/grafana/dashboards 未被 compose 挂载,
+      # 改为已被挂载的 provisioning 目录, 面板随配置一起生效
+      path: /etc/grafana/provisioning/dashboards

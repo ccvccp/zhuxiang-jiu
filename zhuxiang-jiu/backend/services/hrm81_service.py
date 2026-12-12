@@ -756,9 +756,9 @@ async def capacity_proposal(mode: str | None = None) -> dict:
     llm_out = None
     try:
         from services.llm_client import provider_client
-        raw = provider_client.chat(
+        raw = (await provider_client.chat_async(
             PROPOSAL_SYSTEM,
-            json.dumps(data, ensure_ascii=False, default=str)[:12000])
+            json.dumps(data, ensure_ascii=False, default=str)[:12000]))
         if raw:
             body = raw.strip()
             if body.startswith("```"):

@@ -211,7 +211,7 @@ class Growth80Service:
         )
         try:
             from services.llm_client import provider_client
-            text = provider_client.chat(COPY_SYSTEM, user_prompt)
+            text = (await provider_client.chat_async(COPY_SYSTEM, user_prompt))
             if text:
                 copy = text.strip().strip('"“”').strip()
                 if 5 <= len(copy) <= 120:
