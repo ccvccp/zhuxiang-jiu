@@ -57,6 +57,24 @@ master              ← 唯一可部署分支，受保护，AI 不得直接推�
 - `master` 已开启 GitHub 分支保护：**只能通过 Pull Request 合并**，直接 `git push origin master` 会被服务端拒绝（`GH006: Changes must be made through a pull request`）。本地 `git merge` 后直推这条路已不存在。
 - 保护同时禁止：force push、删除分支、绕过规则（含管理员）。
 
+### 自动合并（2026-12-13 起已授权）
+
+人已明确授权：AI 完成开发后**可以自己开 PR 并合并，不需要人手动点**。唯一执行方式：
+
+```powershell
+powershell -File scripts\ai-merge.ps1 -Agent <trae|kimi|doubao> -Title "<type>(<scope>): 摘要"
+```
+
+脚本内置五道闸门，任一不通过立即停手，不产生任何远端改动：
+
+1. 只在本人 `dev/*` 分支
+2. 工作区必须干净
+3. 不落后 `master`
+4. 每个提交署名完整
+5. 不触碰禁区文件（`.env`、密钥、`*.tar`、`data/`、日志等）
+
+**禁止绕过脚本**：不得本地 merge 后直推（GH006 会拒），不得 `--admin` 强合，不得关闭分支保护。脚本拒绝时必须交回人工判断，不得改用其他手段硬推。
+
 ---
 
 ## 3. 开始工作前的固定动作
