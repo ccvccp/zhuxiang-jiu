@@ -49,7 +49,9 @@ LIMIT 20
 def collect_host_metrics(timeout_sec: int = 30) -> dict:
     """PowerShell CIM 采集，输出单行 JSON。失败抛异常由调用方记录。"""
     proc = subprocess.run(
-        ["powershell", "-NoProfile", "-NonInteractive", "-File", str(HOST_METRICS_PS1)],
+        # -ExecutionPolicy Bypass：服务以 LocalSystem 运行时默认 Restricted 会拒绝执行 .ps1
+        ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+         "-File", str(HOST_METRICS_PS1)],
         capture_output=True, text=True, timeout=timeout_sec,
     )
     if proc.returncode != 0:
