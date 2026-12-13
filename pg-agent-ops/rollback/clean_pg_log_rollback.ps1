@@ -1,0 +1,19 @@
+# clean_pg_log_rollback.ps1 - log deletion is irreversible; record an honest marker.
+param([string]$state_dir = '')
+$ErrorActionPreference = 'Stop'
+function Emit-Result([bool]$ok, [string]$msg, [bool]$rb) {
+    [PSCustomObject]@{ success=$ok; message=$msg; rollback_triggered=$rb
+        action_key='clean_pg_log'; timestamp=(Get-Date).ToUniversalTime().ToString('o')
+    } | ConvertTo-Json -Compress
+}
+try {
+    if (-not $state_dir) { $state_dir = Join-Path (Split-Path $PSScriptRoot -Parent) 'logs\action_state' }
+    New-Item -ItemType Directory -Path $state_dir -Force | Out-Null
+    $marker = Join-Path $state_dir ("clean_pg_log_rollback_{0}.json" -f (Get-Date -Format 'yyyyMMddHHmmss'))
+    '{"note":"deleted log files cannot be restored; retention>=7d kept as safety margin"}' |
+        Set-Content -Path $marker -Encoding ASCII
+    Emit-Result $true "irreversible action; marker recorded: $marker" $true
+} catch {
+    Emit-Result $false $_.Exception.Message $false
+    exit 1
+}
