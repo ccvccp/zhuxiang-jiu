@@ -72,10 +72,26 @@ if (-not $GhExe) {
     Fail '找不到 GitHub CLI (gh)。请执行 winget install --id GitHub.cli 后重新打开终端再试。'
 }
 
-$gitCommon = (& git -C $Site.Dir rev-parse --git-common-dir 2>$null)
-if ($LASTEXITCODE -ne 0) { Fail "找不到 git 仓库: $($Site.Dir)" }
-$gitCommon = ($gitCommon | Select-Object -First 1).Trim()
+# 日志统一写到主仓库的 .git 目录。worktree 下 .git 是"指针文件"而非目录,
+# 往它下面写文件会报"找不到路径的一部分", 因此必须解析出公共 .git 目录:
+#   1) 优先 --path-format=absolute (Git 2.31+), 直接给绝对路径
+#   2) 老版本 git 回落 --git-common-dir, 若为相对路径则相对工位目录解析
+#   3) 若拿到的仍是 worktree 指针文件, 顺着 gitdir 上溯两级
+$gitCommon = (& git -C $Site.Dir rev-parse --path-format=absolute --git-common-dir 2>$null)
+if ($LASTEXITCODE -ne 0 -or -not $gitCommon) {
+    $gitCommon = (& git -C $Site.Dir rev-parse --git-common-dir 2>$null)
+}
+if ($LASTEXITCODE -ne 0 -or -not $gitCommon) { Fail "找不到 git 仓库: $($Site.Dir)" }
+$gitCommon = (($gitCommon | Select-Object -First 1) -as [string]).Trim()
 if (-not [System.IO.Path]::IsPathRooted($gitCommon)) { $gitCommon = Join-Path $Site.Dir $gitCommon }
+$gitCommon = [System.IO.Path]::GetFullPath($gitCommon)
+if (Test-Path -LiteralPath $gitCommon -PathType Leaf) {
+    # 指针文件是 UTF-8 无 BOM, Windows PowerShell 5.1 默认按 GBK 读取会把
+    # 中文路径解码成乱码, 必须显式指定 -Encoding UTF8
+    $pointer = (Get-Content -LiteralPath $gitCommon -TotalCount 1 -Encoding UTF8) -replace '^gitdir:\s*', ''
+    if ($pointer) { $gitCommon = Split-Path (Split-Path $pointer.Trim() -Parent) -Parent }
+}
+if (-not (Test-Path -LiteralPath $gitCommon -PathType Container)) { Fail "无法定位 .git 目录: $gitCommon" }
 $logPath = Join-Path $gitCommon 'ai-merge.log'
 
 Write-Host ''
@@ -227,9 +243,14 @@ if ($syncFail.Count -gt 0) {
     Write-Host "=== 完成: PR #$prNum 已合并, master = $final ===" -ForegroundColor Green
 }
 
-"$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`t$Agent`tPR#$prNum`tmaster=$final`t$ahead commits`t$Title" |
-    Out-File -FilePath $logPath -Append -Encoding utf8
-Write-Host "  合并记录: $logPath" -ForegroundColor Gray
+# 合并已经成功, 日志写失败不应影响退出码, 只提示
+$logLine = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`t$Agent`tPR#$prNum`tmaster=$final`t$ahead commits`t$Title`r`n"
+try {
+    [System.IO.File]::AppendAllText($logPath, $logLine, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "  合并记录: $logPath" -ForegroundColor Gray
+} catch {
+    Write-Host "  [!] 合并已完成, 但写入日志失败: $($_.Exception.Message)" -ForegroundColor Yellow
+}
 
 if ($syncFail.Count -gt 0) { exit 2 }
 exit 0
