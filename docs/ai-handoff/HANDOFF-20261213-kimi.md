@@ -41,3 +41,4 @@
 无。
 
 [ai:kimi]
+- ai-merge.ps1 已兼容 PowerShell 5.1 与无 gh PATH 环境（PR #16/#17）
