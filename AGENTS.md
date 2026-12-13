@@ -54,6 +54,8 @@ master              ← 唯一可部署分支，受保护，AI 不得直接推�
 - **禁止** `git push --force` 到 `master` 或他人的 `dev/*`。
 - **禁止** AI 自行合并到 `master`。合并必须由人执行，或由人明确授权一次。
   授权仅对当次有效，不得理解为长期通行证。
+- `master` 已开启 GitHub 分支保护：**只能通过 Pull Request 合并**，直接 `git push origin master` 会被服务端拒绝（`GH006: Changes must be made through a pull request`）。本地 `git merge` 后直推这条路已不存在。
+- 保护同时禁止：force push、删除分支、绕过规则（含管理员）。
 
 ---
 
