@@ -82,7 +82,7 @@ Ok "待合并 $ahead 个提交"
 # ---------- 闸门 3: 署名完整 ----------
 $unsigned = @()
 foreach ($h in (& git -C $Site.Dir log --no-merges --format='%H' "origin/master..HEAD")) {
-    $msg = & git -C $Site.Dir log -1 --format='%B' $h
+    $msg = ((& git -C $Site.Dir log -1 --format='%B' $h) -join "`n")
     if ($msg -notmatch '\[ai:(trae|kimi|doubao|human)\]') { $unsigned += $h.Substring(0, 8) }
 }
 if ($unsigned.Count -gt 0) { Fail ("以下提交缺少 AI 署名: " + ($unsigned -join ', ')) }
