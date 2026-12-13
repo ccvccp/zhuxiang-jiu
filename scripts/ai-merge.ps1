@@ -44,9 +44,11 @@ function Fail($msg) {
 function Step($msg) { Write-Host "  -> $msg" -ForegroundColor Cyan }
 function Ok($msg)   { Write-Host "  [OK] $msg" -ForegroundColor Green }
 
-$gitDir = (& git -C $Site.Dir rev-parse --git-dir 2>$null)
+$gitCommon = (& git -C $Site.Dir rev-parse --git-common-dir 2>$null)
 if ($LASTEXITCODE -ne 0) { Fail "找不到 git 仓库: $($Site.Dir)" }
-$logPath = Join-Path $gitDir 'ai-merge.log'
+$gitCommon = $gitCommon.Trim()
+if (-not [System.IO.Path]::IsPathRooted($gitCommon)) { $gitCommon = Join-Path $Site.Dir $gitCommon }
+$logPath = Join-Path $gitCommon 'ai-merge.log'
 
 Write-Host ''
 Write-Host "=== 自动合并: $Agent ($($Site.Branch)) ===" -ForegroundColor Cyan
