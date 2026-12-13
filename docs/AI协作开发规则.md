@@ -118,11 +118,23 @@ git push origin dev/trae     # 或 dev/kimi / dev/doubao
 docs/ai-handoff/HANDOFF-20261213-doubao.md
 ```
 
-### 3.4 合并到主干（人来做，或人授权一次）
+### 3.4 合并到主干（必须走 PR）
 
-推荐 GitHub Pull Request：`dev/<工具名>` → `master` → 人工 review → 合并。
+`master` 已开启分支保护，本地 `git merge` 后直推会被 GitHub 拒绝（`GH006`）。唯一通道是 Pull Request：
 
-合并后三个工位各自同步：
+```powershell
+git push origin dev/<工具名>
+
+gh pr create --base master --head dev/<工具名> `
+  --title "docs(collab): 一句话说明" `
+  --body "改了什么、为什么、验证了什么"
+
+gh pr merge <PR编号> --merge
+```
+
+- 审批人数要求为 0（单人仓库无法自我审批），但**必须经过 PR**，合并动作本身有记录可追溯。
+- PR 里能看到完整 diff，是"防 AI 一时冲动"的实际防线。
+- 合并后三个工位各自同步：
 
 ```powershell
 git fetch --all
