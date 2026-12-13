@@ -1,3 +1,7 @@
 # Shell 脚本固定 LF: 这些脚本在 Linux 容器/服务器上执行(挂载或 COPY 进镜像),
 # CRLF 会报 "bad interpreter: /bin/sh^M"。本机 core.autocrlf=true, 检出时会被转成 CRLF。
 *.sh text eol=lf
+
+# Git 钩子脚本固定 LF: 由 Git 内置 sh 执行, CRLF 会报 "bad interpreter: /bin/sh^M"
+# 注意 commit-msg 无扩展名, 不会被 *.sh 命中, 需单独指定
+.githooks/* text eol=lf
