@@ -423,7 +423,7 @@ def _build_initial_supply_chain() -> dict:
                         "status": "empty",
                     })
                     loc_id += 1
-    # 仓储库存: 仓1 放全部 13 款(前 13 个库位), 仓2 放 3 款(供多仓调拨演示)
+    # 仓储库存: 仓1 放全部 14 个库存键(含历史兼容键, 前 14 个库位), 仓2 放 3 款
     inv = _build_initial_inventory()
     stock = []
     for idx, pid in enumerate(inv):

@@ -1,0 +1,1 @@
+# pytest 根 conftest：确保仓库根目录进入 sys.path

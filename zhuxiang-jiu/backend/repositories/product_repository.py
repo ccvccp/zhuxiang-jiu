@@ -36,6 +36,9 @@ from datetime import UTC
 
 logger = logging.getLogger(__name__)
 
+# 完成标记独立于 product:* 扫描命名空间；Set 非空不代表历史数据已完整回填。
+PRODUCT_INDEX_READY_KEY = _k("product_index", "ready")
+
 
 # ============================================================
 # 评价状态机常量
@@ -1140,12 +1143,15 @@ class ProductRepository:
         """全量产品: 走产品 ID 索引 Set + pipeline 批量 HGETALL
 
         索引键 zhuxiang:product:ids(Set) 由 save_product/seed 维护。
-        不再用 KEYS(实测生产 326k key 时单次 ≈23ms 且阻塞 Redis 服务端);
-        索引缺失(历史数据)时回退 KEYS 并自愈写入索引。
+        不再用 KEYS(实测生产 326k key 时单次 ≈23ms 且阻塞 Redis 服务端)。
+        Set 非空不代表历史数据已完整回填(可能只含新写入的部分商品), 故以
+        完成标记 PRODUCT_INDEX_READY_KEY 判定首次对账是否完成; 标记缺失或
+        索引为空时回退 KEYS, 自愈写入索引并置标记(此后不再扫描)。
         """
         client = await get_redis_client()
+        ready = await client.get(PRODUCT_INDEX_READY_KEY)
         ids = await client.smembers(_k("product", "ids"))
-        if not ids:
+        if not ready or not ids:
             return await self._redis_list_all_legacy(client)
         pipe = client.pipeline(transaction=False)
         for product_id in sorted(ids):
@@ -1154,7 +1160,7 @@ class ProductRepository:
                 for data in await pipe.execute() if data]
 
     async def _redis_list_all_legacy(self, client) -> list[dict]:
-        """索引缺失时的兜底扫描(仅首次), 顺带把产品 ID 补进索引"""
+        """索引未就绪/缺失时的兜底扫描(仅首次), 顺带把产品 ID 补进索引并置完成标记"""
         keys = await client.keys(_k("product", "*"))
         result = []
         ids = []
@@ -1172,6 +1178,8 @@ class ProductRepository:
                 ids.append(key.rsplit(":", 1)[-1])
         if ids:
             await client.sadd(_k("product", "ids"), *ids)
+        # 完成标记独立于 product:* 扫描命名空间, 不会被 KEYS 命中
+        await client.set(PRODUCT_INDEX_READY_KEY, "1")
         return result
 
     async def _redis_get_categories(self) -> dict:

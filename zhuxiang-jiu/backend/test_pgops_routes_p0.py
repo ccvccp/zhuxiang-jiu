@@ -195,13 +195,13 @@ def test_every_get_route_declares_admin_dependency(path):
 
 
 def test_webhook_is_jwt_exempt_but_observation_surface_is_not():
-    """PUBLIC_EXACT 只放行机器回调, 观测面一条都不许进
+    """机器回调仅按方法豁免(webhook 只放 POST), 观测面不得进豁免名单
 
     不放行 webhook ⇒ JWTAuthMiddleware 会把它的 Bearer 当 JWT 校验并 401, 请求
     根本到不了路由(等于回到死链); 但豁免不等于无鉴权, Token 校验由路由层承担。
     反过来, 任何 /api/pgops/* 进了 PUBLIC_EXACT 就是匿名可读运维内部状态。
     """
-    assert "/api/alert/webhook" in auth_middleware.PUBLIC_EXACT
+    assert auth_middleware.is_public_path("/api/alert/webhook", "POST")  # 仅 POST 豁免
     leaked = [p for p in auth_middleware.PUBLIC_EXACT if p.startswith("/api/pgops/")]
     assert leaked == [], f"观测面不得匿名可达: {leaked}"
 

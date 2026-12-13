@@ -1,0 +1,6 @@
+# 与 zhuxiang-jiu/backend 静态门禁同口径
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E9", "F", "UP", "B", "SIM", "RUF012", "RUF015", "RUF100"]
