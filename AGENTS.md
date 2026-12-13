@@ -1,8 +1,9 @@
-# AGENTS.md — AI 协作开发总约定
+# AGENTS.md — AI 协作开发总约定（三方版）
 
-> 本文件是**所有 AI 工具（Trae / Kimi / 其他）进入本仓库后必须先读的第一份文件**。
+> 本文件是**所有 AI 工具（Trae / Kimi / 豆包 / 其他）进入本仓库后必须先读的第一份文件**。
 > 详细规则见 `docs/AI协作开发规则.md`；编辑器侧行为规则见 `.trae/rules/`。
 > 本文件优先级高于任何 AI 的默认习惯，冲突时以本文件为准。
+> 版本 v2.0 ｜ 2026-12-13 ｜ 由双 AI 版升级为三方版
 
 ---
 
@@ -17,22 +18,25 @@ PC 上的 `D:\网站架构设计` 是**唯一权威副本**，三台 ECS 通过 
 
 **同一时刻，一个工作目录只能由一个 AI 工具操作。**
 
-| 工具 | 固定工作目录 | 固定分支 |
-|---|---|---|
-| Trae | `D:\网站架构设计` | `dev/trae` |
-| Kimi | `D:\网站架构设计-kimi` | `dev/kimi` |
+| 工具 | 固定工作目录 | 固定分支 | 定位 |
+|---|---|---|---|
+| Trae | `D:\网站架构设计` | `dev/trae` | 主工位，后端 / 部署 / 编排 |
+| Kimi | `D:\网站架构设计-kimi` | `dev/kimi` | 小程序前端与文档 |
+| 豆包 | `D:\网站架构设计-doubao` | `dev/doubao` | AI 运维：pg-agent-ops / 监控 / 钩子 |
 
-- 两个目录通过 `git worktree` 共享同一个 `.git` 对象库，但工作区、索引、HEAD 完全独立。
+- 三个目录通过 `git worktree` 共享同一个 `.git` 对象库，但工作区、索引、HEAD 完全独立。
 - **禁止**两个 AI 打开同一个目录同时操作。
-- **禁止**用 `git clone` 建第二份副本（会产生两个独立仓库，无法共享分支与对象）。
-- 新建 Kimi 侧工作区：`powershell -File scripts\ai-worktree.ps1 -Init`
+- **禁止**用 `git clone` 建第二份副本（会产生独立仓库，无法共享分支与对象）。
+- 查看三个工位状态：`powershell -File scripts\ai-worktree.ps1`
+- 新建某个工位：`powershell -File scripts\ai-worktree.ps1 -Agent kimi -Init`（`trae` / `kimi` / `doubao`）
+- 一次性建好三方工位：`powershell -File scripts\ai-worktree.ps1 -Agent all -Init`
 
 ### 只读挂载的连锁约束
 
-ECS 三台只挂载 `D:\网站架构设计`，**看不到 Kimi 的工作区**。
+ECS 三台只挂载 `D:\网站架构设计`，**看不到 Kimi 与豆包的工作区**。
 
-因此：**Kimi 的改动必须先合入 `master`，再由 Trae 侧 `git pull` 拉下，ECS 才能看到。**
-这是硬性顺序，不能跳过。
+因此：**Kimi 或豆包的改动必须先合入 `master`，再由主工位 `git pull` 拉下，ECS 才能看到。**
+这是硬性顺序，不能跳过。三方通用。
 
 ---
 
@@ -40,14 +44,16 @@ ECS 三台只挂载 `D:\网站架构设计`，**看不到 Kimi 的工作区**。
 
 ```
 master              ← 唯一可部署分支，受保护，AI 不得直接推送
-├── dev/trae        ← Trae 常驻分支
-└── dev/kimi        ← Kimi 常驻分支
+├── dev/trae        ← Trae 常驻分支（主工位）
+├── dev/kimi        ← Kimi 常驻分支
+└── dev/doubao      ← 豆包常驻分支
 ```
 
 - 所有 AI 只向自己的 `dev/<工具名>` 分支提交与推送。
 - 大任务可在自己的 dev 分支下再开 `feature/<工具名>-<主题>`，完成后合回自己的 dev 分支。
 - **禁止** `git push --force` 到 `master` 或他人的 `dev/*`。
 - **禁止** AI 自行合并到 `master`。合并必须由人执行，或由人明确授权一次。
+  授权仅对当次有效，不得理解为长期通行证。
 
 ---
 
@@ -76,7 +82,7 @@ git pull --rebase origin master    # 先吸收主干最新
 
 - `type`：`feat` / `fix` / `refactor` / `docs` / `chore` / `test` / `perf`
 - 署名行 `[ai:xxx]` **必须存在**，取值 `[ai:trae]`、`[ai:kimi]`、`[ai:doubao]`、`[ai:human]` 之一。
-  由 `.githooks/commit-msg` 强制校验，缺失会被拒绝提交。
+  由 `.githooks/commit-msg` 强制校验，缺失或写错（如 `[ai:gpt]`）都会被拒绝提交。
 - 人手工提交时写 `[ai:human]`。
 - 一次提交只做一件事，不要混合无关改动。
 - 禁止 `--no-verify` 跳过钩子。
@@ -99,11 +105,14 @@ fix(backend): 修正订单状态机并发更新丢单
 |---|---|---|
 | `zhuxiang-jiu/backend/` | Trae | 后端核心逻辑，改动需跑测试 |
 | `zhuxiang-jiu/deploy/` | Trae | 部署脚本与隧道件，**高危，改动前必须问人** |
-| `prometheus/` `grafana/` | Trae | 监控配置 |
-| `taro-app/` | Kimi | 小程序前端 |
-| `docs/` `*.md`（根目录文档） | Kimi | 设计文档、复盘、说明 |
-| `scripts/` | 共享 | 新建文件可用，改已有文件先沟通 |
 | `docker-compose*.yml` | Trae | 容器编排，改动影响全局 |
+| `taro-app/` | Kimi | 小程序前端 |
+| `docs/`（除 `ai-handoff/`） | Kimi | 设计文档、复盘、说明 |
+| `docs/ai-handoff/` | 共享 | 各方写自己的交接单，不改他人已归档的 |
+| `prometheus/` `grafana/` | 豆包 | 监控配置与面板（自 v2.0 起由 Trae 移交豆包） |
+| `pg-agent-ops/` | 豆包 | PG 运维 Agent，改动需跑 `pytest` |
+| `.githooks/` | 豆包 | 提交校验钩子，改动后必须实测一次拒绝/放行 |
+| `scripts/` | 共享 | 新建文件可用，改已有文件先沟通 |
 
 **绝对禁区（任何 AI 都不得改）**：
 
@@ -118,17 +127,17 @@ fix(backend): 修正订单状态机并发更新丢单
 1. 冲突由**后合并的一方**解决。
 2. 解决时逐处阅读双方意图，**禁止**用 `checkout --ours` / `checkout --theirs` 整文件覆盖。
 3. `backend/`、`docker-compose*.yml` 的冲突必须报告给人，不得自行裁决。
-4. 解决后必须验证：后端改动跑 `pytest`，前端改动跑构建，配置改动跑 `docker compose config`。
+4. 解决后必须验证：后端改动跑 `pytest`，前端改动跑构建，配置改动跑 `docker compose config`，监控改动跑 `docker compose config` 或 `promtool check config`。
 
 ---
 
 ## 7. 交接机制（跨 AI 传递上下文）
 
-两个 AI 的会话上下文互不相通。**换手前必须留交接单。**
+各 AI 的会话上下文互不相通。**换手前必须留交接单。**
 
 - 位置：`docs/ai-handoff/HANDOFF-<YYYYMMDD>-<工具名>.md`
 - 必含：本次改了什么、当前分支与提交、未完成的点、踩到的坑、下一步建议
-- 接手方开工前**先读最新一份交接单**
+- 接手方开工前**先读最新一份交接单**（按日期取最新，不区分是谁写的）
 
 模板见 `docs/ai-handoff/_TEMPLATE.md`。
 
@@ -145,7 +154,7 @@ fix(backend): 修正订单状态机并发更新丢单
 
 ## 9. 完成后自检清单
 
-- [ ] 提交信息带 `[ai:trae]` 或 `[ai:kimi]`
+- [ ] 提交信息带 `[ai:trae]` / `[ai:kimi]` / `[ai:doubao]` 之一
 - [ ] 已推送到自己的 `dev/*` 分支
 - [ ] 没有误改他人领地文件（或已在提交信息中说明）
 - [ ] 已写交接单（如果工作未完成）
@@ -180,7 +189,7 @@ fix(backend): 修正订单状态机并发更新丢单
 必须**同时**满足以下全部条件，缺一不可：
 
 1. 人明确下达指令
-2. 通知另一个 AI 停手，且两个 worktree 都 `git status` 干净
+2. 通知其他 AI 停手，且三个工位都 `git status` 干净
 3. 先建备份分支：`git branch backup/before-rewrite-<日期>`
 4. 只由一个工具执行
 5. 推送用 `--force-with-lease`，**绝不用 `--force`**
