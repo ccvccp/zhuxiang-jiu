@@ -9,8 +9,14 @@
 
 ## 0. 一句话背景
 
-竹香酒 / 信值电商全站：Node.js + PostgreSQL + Redis，Docker 容器化。
+竹香酒 / 信值电商全站：Python（FastAPI）+ Node.js（Taro）+ PostgreSQL + Redis，Docker 容器化。
 PC 上的 `D:\网站架构设计` 是**唯一权威副本**，三台 ECS 通过 rclone + WinFsp **只读挂载**它。
+
+### 本机工具链（HX-C512）
+
+- Node：系统默认 v26（current）。taro 构建异常时用 `scripts\with-node22.ps1 "npm run build:weapp"` 切到 Node 22 LTS（装在 `D:\tools\nodejs-22`，不改系统环境）。
+- Python：`C:\Python312`；`zhuxiang-jiu/backend` 与 `pg-agent-ops` 各用独立 `.venv`（backend 含 fastapi/asyncpg/sqlalchemy 等 38 个包，pgops 含 flask/psycopg2 及 pytest）。
+- **三个工位的依赖各自独立**：worktree 不共享 `node_modules` 和 `.venv`。新建工位后必须补装，否则开发命令跑不起来。
 
 ---
 
