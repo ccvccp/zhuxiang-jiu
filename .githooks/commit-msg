@@ -1,0 +1,53 @@
+#!/bin/sh
+# ============================================================
+# commit-msg 钩子：强制 AI 署名
+# 规则见 AGENTS.md 第 4 节
+# 允许的署名：[ai:trae] / [ai:kimi] / [ai:human]
+# 安装：git config core.hooksPath .githooks
+# ============================================================
+
+MSG_FILE="$1"
+
+if [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
+    exit 0
+fi
+
+FIRST_LINE=$(head -n 1 "$MSG_FILE")
+
+# 放行 Git 自动生成的提交
+case "$FIRST_LINE" in
+    Merge*|Revert*|"fixup!"*|"squash!"*|"amend!"*)
+        exit 0
+        ;;
+esac
+
+# 空提交信息交给 Git 自己处理
+if [ -z "$(echo "$FIRST_LINE" | tr -d '[:space:]')" ]; then
+    exit 0
+fi
+
+if grep -qE '\[ai:(trae|kimi|doubao|human)\]' "$MSG_FILE"; then
+    exit 0
+fi
+
+echo ""
+echo "=============================================="
+echo "  提交被拒绝：缺少 AI 署名"
+echo "=============================================="
+echo ""
+echo "  本仓库要求每次提交标明是谁做的。请在提交信息"
+echo "  的最后另起一行写入以下三者之一："
+echo ""
+echo "    [ai:trae]    由 Trae 完成"
+echo "    [ai:kimi]    由 Kimi 完成"
+echo "    [ai:doubao]  由豆包完成"
+echo "    [ai:human]   人工完成"
+echo ""
+echo "  正确示例："
+echo "    fix(backend): 修正订单状态机并发更新丢单"
+echo ""
+echo "    [ai:kimi]"
+echo ""
+echo "  规则见 AGENTS.md 第 4 节。"
+echo ""
+exit 1
