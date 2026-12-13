@@ -19,6 +19,7 @@ import logging
 import sys
 import time
 from datetime import date, datetime
+from pathlib import Path
 
 from config import CFG
 
@@ -26,10 +27,20 @@ log = logging.getLogger("pg_agent.main")
 
 
 def _setup_logging():
+    from logging.handlers import RotatingFileHandler
+    handlers = [logging.StreamHandler(sys.stdout)]
+    try:
+        log_dir = Path(CFG.PG_AGENT_HOME) / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        handlers.append(RotatingFileHandler(
+            log_dir / "pg_agent.log", maxBytes=10 * 1024 * 1024,
+            backupCount=5, encoding="utf-8"))
+    except Exception:
+        pass
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(name)s %(levelname)s %(message)s",
-        handlers=[logging.StreamHandler(sys.stdout)])
+        handlers=handlers)
 
 
 def run_loop():

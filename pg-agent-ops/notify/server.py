@@ -218,8 +218,19 @@ def create_app(async_send: bool = True) -> Flask:
 
 
 def main():
+    from logging.handlers import RotatingFileHandler
+    handlers = [logging.StreamHandler()]
+    try:
+        log_dir = Path(CFG.PG_AGENT_HOME) / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        handlers.append(RotatingFileHandler(
+            log_dir / "notify.log", maxBytes=10 * 1024 * 1024,
+            backupCount=5, encoding="utf-8"))
+    except Exception:
+        pass
     logging.basicConfig(level=logging.INFO,
-                        format="%(asctime)s %(name)s %(levelname)s %(message)s")
+                        format="%(asctime)s %(name)s %(levelname)s %(message)s",
+                        handlers=handlers)
     if not CFG.NOTIFY_API_TOKEN:
         log.error("NOTIFY_API_TOKEN 未配置：服务将以 fail-closed 模式拒绝所有 API 调用")
     app = create_app()
