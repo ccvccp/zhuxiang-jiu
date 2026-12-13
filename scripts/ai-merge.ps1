@@ -83,7 +83,7 @@ Write-Host "=== 自动合并: $Agent ($($Site.Branch)) ===" -ForegroundColor Cya
 Write-Host "  gh: $GhExe" -ForegroundColor DarkGray
 
 # gh 登录态检查: token 过期时宁可提前退出, 不要等到 PR 阶段才报错
-$authOut = & $GhExe auth status 2>&1
+$authOut = @(& $GhExe auth status 2>&1 | ForEach-Object { "$_" })
 if ($LASTEXITCODE -ne 0) {
     Fail ("gh 未登录或 token 失效, 请先执行 gh auth login。`n    " + (($authOut | Select-Object -First 2) -join "`n    "))
 }
@@ -158,14 +158,14 @@ if (-not $Title) { $Title = (& git -C $Site.Dir log -1 --format='%s' 2>$null) }
 if (-not $Body)  { $Body  = "自动合并: $Agent 工位 $($Site.Branch) 的 $ahead 个提交。`n`n[ai:$Agent]" }
 
 Step "push origin $($Site.Branch)"
-$pushOut = & git -C $Site.Dir push origin $Site.Branch 2>&1
+$pushOut = @(& git -C $Site.Dir push origin $Site.Branch 2>&1 | ForEach-Object { "$_" })
 $pushOut | Select-Object -Last 2
 if ($LASTEXITCODE -ne 0) { Fail ('推送失败。' + (($pushOut | Select-Object -Last 3) -join ' | ')) }
 Ok '推送完成'
 
 # ---------- 开 PR (已有则复用) ----------
 $prNum = $null
-$existOut = & $GhExe pr list --repo ccvccp/zhuxiang-jiu --head $Site.Branch --base master --state open --json number --jq '.[0].number' 2>$null
+$existOut = @(& $GhExe pr list --repo ccvccp/zhuxiang-jiu --head $Site.Branch --base master --state open --json number --jq '.[0].number' 2>&1 | ForEach-Object { "$_" })
 if ($LASTEXITCODE -eq 0 -and $existOut) {
     $cand = ($existOut | Select-Object -First 1).Trim()
     if ($cand -match '^\d+$') { $prNum = $cand }
@@ -174,7 +174,7 @@ if ($prNum) {
     Ok "复用已有 PR #$prNum"
 } else {
     Step '创建 PR'
-    $createOut = & $GhExe pr create --repo ccvccp/zhuxiang-jiu --base master --head $Site.Branch --title $Title --body $Body 2>&1
+    $createOut = @(& $GhExe pr create --repo ccvccp/zhuxiang-jiu --base master --head $Site.Branch --title $Title --body $Body 2>&1 | ForEach-Object { "$_" })
     if ($LASTEXITCODE -ne 0) {
         Fail ('创建 PR 失败: ' + (($createOut | Select-Object -Last 3) -join ' | '))
     }
@@ -193,7 +193,7 @@ if ($NoMerge) {
 
 # ---------- 合并 ----------
 Step "合并 PR #$prNum"
-$mergeOut = & $GhExe pr merge $prNum --repo ccvccp/zhuxiang-jiu --merge 2>&1
+$mergeOut = @(& $GhExe pr merge $prNum --repo ccvccp/zhuxiang-jiu --merge 2>&1 | ForEach-Object { "$_" })
 $mergeOut | Select-Object -Last 3
 if ($LASTEXITCODE -ne 0) { Fail "PR #$prNum 合并失败, 请到页面查看原因" }
 Ok 'PR 已合并'
@@ -204,14 +204,14 @@ $syncFail = @()
 foreach ($d in $AllDirs) {
     if (-not (Test-Path -LiteralPath $d)) { $syncFail += "$d (目录不存在)"; continue }
     & git -C $d fetch -q origin 2>$null
-    $rbOut = & git -C $d rebase origin/master 2>&1
+    $rbOut = @(& git -C $d rebase origin/master 2>&1 | ForEach-Object { "$_" })
     if ($LASTEXITCODE -ne 0) {
         $syncFail += "$d (rebase 失败)"
         $rbOut | Select-Object -Last 3 | ForEach-Object { Write-Host "      $_" -ForegroundColor Yellow }
         continue
     }
     $br = (& git -C $d rev-parse --abbrev-ref HEAD 2>$null).Trim()
-    $pushSync = & git -C $d push origin $br 2>&1
+    $pushSync = @(& git -C $d push origin $br 2>&1 | ForEach-Object { "$_" })
     if ($LASTEXITCODE -ne 0) {
         $syncFail += "$d (push $br 失败)"
         $pushSync | Select-Object -Last 2 | ForEach-Object { Write-Host "      $_" -ForegroundColor Yellow }
