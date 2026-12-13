@@ -271,3 +271,118 @@ git worktree remove D:\网站架构设计-kimi
 | `.githooks/commit-msg` | 强制 AI 署名 | git 自动执行 |
 | `.trae/rules/*.md` | Trae 专属行为规则 | Trae |
 | `docs/ai-handoff/` | 交接单存放 | 两个 AI 互相读 |
+
+---
+
+## 十、修改历史代码与旧项目
+
+### 10.1 一个关键区分
+
+「修改以前的项目」在日常语境里混着三件完全不同的事，做法相反，先对号入座：
+
+| 你实际想做的 | 性质 | 危险度 |
+|---|---|---|
+| 改三个月前写的一个模块 | 普通开发，只是文件比较老 | 低 |
+| 撤销一个已经合进主干的错误提交 | 用反向提交抵消 | 中 |
+| 修改提交历史本身（改信息、合并、删除提交） | **改写历史** | 高，原则上禁止 |
+
+绝大多数情况都属于第一种，按正常流程走 `dev/*` 分支即可，不需要任何特殊操作。
+
+### 10.2 为什么不能改写历史
+
+本仓库现状：2002 个提交，2026-08-19 至今，远程有多条分支，三台 ECS 依赖它。
+
+改写历史会同时引爆三件事：
+
+1. **worktree 双工位崩坏** —— 两个工位共享同一个对象库，历史一变，另一个工位的 HEAD 指向一个不存在的提交，`git status` 直接报错。
+2. **GitHub PR 全部失效** —— 已有 PR 引用的 commit hash 不存在了。
+3. **全量重新同步** —— 所有机器必须重新克隆，而不是 pull。
+
+代价远大于收益。所以规则是：**已推到远程的提交，只追加，不改写。**
+
+### 10.3 正确操作对照
+
+| 需求 | 命令 | 说明 |
+|---|---|---|
+| 撤销已推送的提交 | `git revert <hash>` | 生成一个反向提交，历史保留，最安全 |
+| 搬运旧提交到当前分支 | `git cherry-pick <hash>` | 只取那个提交的改动 |
+| 改本地未推送的提交信息 | `git commit --amend` | 仅在还没 push 时可用 |
+| 找回误删的提交 | `git reflog` → `git cherry-pick <hash>` | reflog 保留 90 天 |
+| 撤销 merge | `git revert -m 1 <merge-hash>` | 不要用 reset |
+
+**禁止清单**：
+
+- `git reset --hard` 后强推
+- 对已推送的提交 `git rebase -i`
+- `git push --force`（只能用 `--force-with-lease`，且必须人授权）
+- 删除远程分支
+
+### 10.4 万一必须改写
+
+五个条件全部满足才能动手：
+
+```powershell
+# 1. 两个工位都干净
+git -C D:\网站架构设计 status --short
+git -C D:\网站架构设计-kimi status --short
+
+# 2. 建备份分支（这条最重要，是后悔药）
+git branch backup/before-rewrite-20261213
+
+# 3. 通知另一个 AI 停手
+
+# 4. 单人操作，改完推送用
+git push --force-with-lease origin <分支名>
+```
+
+`--force-with-lease` 比 `--force` 安全：如果远程在你操作期间被别人推过，它会拒绝，避免覆盖他人工作。
+
+### 10.5 仓库里现存的遗留问题
+
+**a) 废弃的双主线 `origin/main`**
+
+`origin/main` 停留在 8 月的旧状态，`master` 已领先它 1915 个提交。它是个历史残留，但名字极易误导——**任何 AI 都不得以 `main` 为基准开发**，一律用 `master`。
+
+**b) `agent/*` 遗留分支**
+
+仓库里有 6 条旧的 `agent/*` 分支，是此前并行开发的产物：
+
+| 分支 | 最后提交 | 未合并提交 |
+|---|---|---|
+| `agent/inventory-redis-compat` | 2026-12-04 | **9 个** |
+| `agent/1-kimi-work-team` | 2026-11-27 | 0 |
+| `agent/external-json-recovery` | 2026-11-28 | 0 |
+| 其余 3 条 | 2026-11-27~30 | 需逐条核查 |
+
+**`agent/inventory-redis-compat` 上有 9 个提交没有合进 master**，可能是未完成的库存 Redis 兼容工作。处理建议：
+
+```powershell
+# 逐条列出所有未合并分支，不要凭印象删
+git for-each-ref --format="%(refname:short)" refs/remotes/origin | ForEach-Object {
+    $n = git rev-list --count "origin/master..$_"
+    if ($n -gt 0) { "$_ 未合并 $n 个提交" }
+}
+
+# 看那 9 个提交到底是什么
+git log --oneline origin/master..origin/agent/inventory-redis-compat
+```
+
+确认无用后再删除分支，删除是远程操作，需人确认。
+
+**c) 没有标签**
+
+2000 个提交一个 tag 都没有，出问题想回滚某个"稳定版本"时没有锚点。建议现在打一个：
+
+```powershell
+git tag -a v1.0-stable-20261213 -m "双 AI 协作规则落地时的稳定基线" master
+git push origin v1.0-stable-20261213
+```
+
+### 10.6 想改的是**另一个** GitHub 项目
+
+本规则只约束 `zhuxiang-jiu`。如果要在别的仓库工作：
+
+- 用**完全独立的目录**，绝不放进 `D:\网站架构设计`
+- 每个仓库自己维护一份 `AGENTS.md`
+- 不要把两个仓库的 worktree 挂进同一个 `.git`
+- 路径示例：`D:\其他项目` 与 `D:\其他项目-kimi`
