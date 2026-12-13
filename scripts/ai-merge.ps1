@@ -146,10 +146,12 @@ Step "合并 PR #$prNum"
 if ($LASTEXITCODE -ne 0) { Fail "PR #$prNum 合并失败, 请到页面查看原因" }
 
 $newMaster = (& git -C $MainDir rev-parse --short origin/master 2>$null)
-Step '同步三个工位'
+Step '同步并推送三个工位'
 foreach ($d in $AllDirs) {
     & git -C $d fetch -q origin 2>$null
     & git -C $d rebase origin/master 2>&1 | Out-Null
+    $br = (& git -C $d rev-parse --abbrev-ref HEAD).Trim()
+    & git -C $d push origin $br 2>&1 | Out-Null
 }
 
 $final = (& git -C $MainDir rev-parse --short origin/master)
